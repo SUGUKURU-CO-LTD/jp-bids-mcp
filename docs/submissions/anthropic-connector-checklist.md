@@ -135,7 +135,7 @@ Maintains only short-lived in-memory search cache (TTL 10 minutes) and OAuth aut
 |---|---|
 | Company name | スグクル株式会社 / Sugukuru Inc. |
 | Company website | `https://sugu-kuru.co.jp` |
-| Service page | `https://sugu-kuru.co.jp/services/jp-bids-mcp` |
+| Service page | `https://mcp.bid-jp.com` |
 | Primary contact | `info@sugu-kuru.co.jp` / `mcp@bid-jp.com` |
 
 ---

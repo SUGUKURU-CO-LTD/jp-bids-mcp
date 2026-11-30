@@ -7,7 +7,7 @@
     "name": "スグクル株式会社",
     "url": "https://sugu-kuru.co.jp"
   },
-  "homepage": "https://sugu-kuru.co.jp/services/jp-bids-mcp",
+  "homepage": "https://mcp.bid-jp.com",
   "repository": "https://github.com/sugukurukabe/koko-call-mcp",
   "license": "Apache-2.0",
   "keywords": ["procurement", "japan", "bids"],
@@ -28,7 +28,7 @@
           "選択CSV",
           "AI Bid Workspace"
         ],
-        "websiteURL": "https://sugu-kuru.co.jp/services/jp-bids-mcp",
+        "websiteURL": "https://mcp.bid-jp.com",
         "supportURL": "https://sugu-kuru.co.jp/contact",
         "privacyPolicyURL": "https://mcp.bid-jp.com/privacy",
         "termsOfServiceURL": "https://mcp.bid-jp.com/terms",
