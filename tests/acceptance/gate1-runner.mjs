@@ -2140,6 +2140,13 @@ export async function runT08() {
         : `T08-E FAIL: ${browserReport.failureReason ?? "Theme/mobile/keyboard/egress check failed"}`,
     };
 
+    if (!t08ePass) {
+      console.error(
+        "[gate1-runner] T08-E diagnostic:",
+        JSON.stringify(subResults["T08-E"].evidenceValue),
+      );
+    }
+
     const allT08RuntimePass = t08cPass && t08dPass && t08ePass;
     outcome = {
       id: "T08",
