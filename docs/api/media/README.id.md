@@ -129,14 +129,14 @@ Konfigurasi `claude_desktop_config.json` (paket npm standar):
 ### 2. Build dari Kode Sumber & Profil Pengembang `full_local`
 
 ```bash
-git clone https://github.com/sugukurukabe/koko-call-mcp.git
-cd koko-call-mcp
+git clone https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp.git
+cd jp-bids-mcp
 npm install
 npm run check
 ```
 
 - **Runtime Lokal Standar (`node dist/server.js`)**: Menerapkan `TokenBucketRateLimiter` (`<= 1 req/dtk`), tanpa penyimpanan PDF lampiran, dan log khusus `stderr`.
-- **Profil Pengembang (`JP_BIDS_PROFILE=full_local`)**: Membuka total 22 alat referensi lokal (termasuk ekspor kalender ICS, paket tinjauan internal, draf pertanyaan, pencarian tersimpan, dan Investor Radar — lihat [`docs/investor-radar.md`](docs/investor-radar.md)).
+- **Profil Pengembang (`JP_BIDS_PROFILE=full_local`, khusus lokal/self-hosted)**: Membuka total 22 alat referensi lokal (termasuk ekspor kalender ICS, paket tinjauan internal, draf pertanyaan, pencarian tersimpan, dan Investor Radar — lihat [`docs/investor-radar.md`](docs/investor-radar.md)). Endpoint publik `https://mcp.bid-jp.com/mcp` selalu berjalan pada profil `public_mvp` (hanya 7 alat publik gratis).
 
 ### 3. Demo Mock Offline (M1–M3-B) & Pengujian Penerimaan Gate 1
 

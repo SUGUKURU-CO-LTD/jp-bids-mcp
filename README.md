@@ -154,14 +154,14 @@ npx --yes @modelcontextprotocol/inspector
 ### 2. Build from Source & Optional `full_local` Developer Profile
 
 ```bash
-git clone https://github.com/sugukurukabe/koko-call-mcp.git
-cd koko-call-mcp
+git clone https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp.git
+cd jp-bids-mcp
 npm install
 npm run check
 ```
 
 - **Standard Local Runtime (`node dist/server.js`)**: Enforces `TokenBucketRateLimiter` (`<= 1 req/sec`), zero attachment persistence, and `stderr`-only logging.
-- **Extended Local Profile (`JP_BIDS_PROFILE=full_local`)**: Self-hosted local profile unlocking 15 additional reference tools (22 total), including ICS calendar export, internal review packets, draft questions, saved searches, and Investor Radar ticker mapping ([docs/investor-radar.md](docs/investor-radar.md); not investment advice).
+- **Extended Local Profile (`JP_BIDS_PROFILE=full_local`, local/self-hosted only)**: Local-only developer profile unlocking 15 additional reference tools (22 total), including ICS calendar export, internal review packets, draft questions, saved searches, and Investor Radar ticker mapping ([docs/investor-radar.md](docs/investor-radar.md); not investment advice). The hosted endpoint `https://mcp.bid-jp.com/mcp` always runs `public_mvp` with only the 7 free public tools.
 
 ### 3. Offline Mock Demo (M1–M3-B) & Gate 1 Acceptance Runner
 

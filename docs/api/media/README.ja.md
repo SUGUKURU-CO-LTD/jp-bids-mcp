@@ -148,14 +148,14 @@ npx --yes jp-bids-export --prefecture 鹿児島県 --category 役務 --query シ
 リポジトリをクローンしてビルドする場合：
 
 ```bash
-git clone https://github.com/sugukurukabe/koko-call-mcp.git
-cd koko-call-mcp
+git clone https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp.git
+cd jp-bids-mcp
 npm install
 npm run build
 ```
 
 - **通常ローカル起動 (`node dist/server.js`)**: `TokenBucketRateLimiter`（既定 `<= 1 req/sec`）、添付PDF非保存、`stderr` 専用ログでKKJ検索APIへ接続します。
-- **開発者用フルプロファイル (`JP_BIDS_PROFILE=full_local`)**: 自己ホスト・ローカル検証限定で、ICSカレンダー出力・社内検討パック・質問書ドラフト・保存検索・Investor Radar（上場銘柄名寄せ）を含む全22ツールが有効になります（詳細: [`docs/investor-radar.md`](docs/investor-radar.md)）。
+- **開発者用フルプロファイル (`JP_BIDS_PROFILE=full_local`・ローカル専用)**: 自己ホスト・ローカル検証限定で、ICSカレンダー出力・社内検討パック・質問書ドラフト・保存検索・Investor Radar（上場銘柄名寄せ）を含む全22ツールが有効になります（詳細: [`docs/investor-radar.md`](docs/investor-radar.md)）。公開エンドポイント `https://mcp.bid-jp.com/mcp` は常に `public_mvp`（公開7ツールのみ）で稼働します。
 
 ### 3. オフラインモック検証・受入試験（M1〜M3-B / Gate 1）
 
