@@ -166,7 +166,7 @@ npm run build
   "mcpServers": {
     "jp-bids-mock": {
       "command": "node",
-      "args": ["/path/to/koko-call-mcp/examples/mock-stdio-server.mjs"]
+      "args": ["/path/to/jp-bids-mcp/examples/mock-stdio-server.mjs"]
     }
   }
 }
