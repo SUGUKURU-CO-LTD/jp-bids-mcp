@@ -23,7 +23,7 @@ published_at: "2026-10-22 15:00"
 
 - **接続URL**: `https://mcp.bid-jp.com/mcp`
 - **利用料金**: 無料（※Claudeの利用料金は別途発生する場合があります）
-- **公式案内**: [スグクル株式会社 サービス紹介ページ](https://sugu-kuru.co.jp/services/jp-bids-mcp)
+- **公式案内**: [JP Bids MCP 公式ページ](https://mcp.bid-jp.com)
 
 ### 接続手順
 1. Claude（Web版またはDesktop版）のメニューから「カスタマイズ」>「コネクタ」を開く
