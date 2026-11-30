@@ -23,7 +23,7 @@ const card = {
   },
   authentication: {
     required: true,
-    schemes: ["oauth2", "api_key"],
+    schemes: ["oauth2"],
     transports: {
       stdio: { required: false },
       streamable_http: { required: true },
