@@ -172,7 +172,7 @@ To test UI rendering and all 35 Gate 1 acceptance sub-conditions locally with **
   "mcpServers": {
     "jp-bids-mock": {
       "command": "node",
-      "args": ["/path/to/koko-call-mcp/examples/mock-stdio-server.mjs"]
+      "args": ["/path/to/jp-bids-mcp/examples/mock-stdio-server.mjs"]
     }
   }
 }

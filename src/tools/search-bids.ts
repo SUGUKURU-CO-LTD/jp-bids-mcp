@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { KkjClient, KkjSearchParams } from "../api/kkj-client.js";
-import { BidSearchResultSchema } from "../domain/bid.js";
+import { type Bid, BidSearchResultSchema } from "../domain/bid.js";
 import { signBidRef } from "../domain/bid-ref.js";
 import {
   CategorySchema,
@@ -193,20 +193,39 @@ export function formatSearchSummary(result: z.infer<typeof BidSearchResultSchema
   return lines.join("\n");
 }
 
-// structuredContentが大きくなりすぎないよう100件でキャップする
-// Cap structuredContent at 100 bids to prevent oversized responses
-// Batasi structuredContent pada 100 tender agar respons tidak terlalu besar
+// structuredContentが大きくなりすぎないよう100件でキャップし、一覧では長文のprojectDescriptionを要約長に切り詰める
+// Cap structuredContent at 100 bids and truncate long projectDescription in list responses (full text remains in get_bid_detail)
+// Batasi structuredContent pada 100 tender dan ringkas projectDescription panjang pada respons daftar
 const STRUCTURED_CONTENT_BID_CAP = 100;
+export const LIST_PROJECT_DESCRIPTION_MAX_CHARS = 400;
+const PROJECT_DESCRIPTION_TRUNCATION_SUFFIX = "…（省略: 全文は get_bid_detail で確認できます）";
+
+function truncateListBidDescription(bid: Bid): Bid {
+  const desc = bid.projectDescription;
+  if (!desc || desc.length <= LIST_PROJECT_DESCRIPTION_MAX_CHARS) {
+    return bid;
+  }
+  return {
+    ...bid,
+    projectDescription: `${desc.slice(0, LIST_PROJECT_DESCRIPTION_MAX_CHARS)}${PROJECT_DESCRIPTION_TRUNCATION_SUFFIX}`,
+  };
+}
 
 export function capSearchResult(
   result: z.infer<typeof BidSearchResultSchema>,
 ): z.infer<typeof BidSearchResultSchema> {
+  const cappedBids = result.bids
+    .slice(0, STRUCTURED_CONTENT_BID_CAP)
+    .map(truncateListBidDescription);
   if (result.bids.length <= STRUCTURED_CONTENT_BID_CAP) {
-    return addPaginationMetadata(result);
+    return addPaginationMetadata({
+      ...result,
+      bids: cappedBids,
+    });
   }
   return addPaginationMetadata({
     ...result,
-    bids: result.bids.slice(0, STRUCTURED_CONTENT_BID_CAP),
+    bids: cappedBids,
     returnedCount: STRUCTURED_CONTENT_BID_CAP,
     query: {
       ...result.query,

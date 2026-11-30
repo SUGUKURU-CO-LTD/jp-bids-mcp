@@ -807,4 +807,46 @@ describe("Investor Radar tools", () => {
     await client.close();
     await server.close();
   });
+
+  it("truncates long projectDescription in list tools while keeping full text in get_bid_detail", async () => {
+    const longDescription = "あ".repeat(40000);
+    const xml = [
+      "<Results><SearchResults><SearchHits>1</SearchHits><SearchResult>",
+      "<ResultId>1</ResultId><Key>KKJ-LONG-001</Key>",
+      "<ProjectName>長文仕様案件</ProjectName><OrganizationName>鹿児島県</OrganizationName>",
+      `<ProjectDescription>${longDescription}</ProjectDescription>`,
+      "</SearchResult></SearchResults></Results>",
+    ].join("");
+    const kkjClient = new KkjClient({
+      rateLimitPerSecond: 1000,
+      fetchImpl: async () => new Response(xml, { status: 200 }),
+    });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const server = createJpBidsServer({ kkjClient, profile: "public_mvp" });
+    const client = new Client({ name: "long-desc-truncation-test", version: "0.1.0" });
+    await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
+
+    for (const toolName of ["search_bids", "list_recent_bids", "search_bids_app"] as const) {
+      const args = toolName === "list_recent_bids" ? { days: 7 } : { query: "長文" };
+      const res = await client.callTool({ name: toolName, arguments: args });
+      expect(res.isError).not.toBe(true);
+      const bids = (res.structuredContent as { bids: Array<{ projectDescription?: string }> }).bids;
+      expect(bids).toHaveLength(1);
+      expect(bids[0]?.projectDescription?.length).toBeLessThan(500);
+      expect(bids[0]?.projectDescription).toContain("get_bid_detail");
+    }
+
+    const detailRes = await client.callTool({
+      name: "get_bid_detail",
+      arguments: { bid_key: "KKJ-LONG-001" },
+    });
+    expect(detailRes.isError).not.toBe(true);
+    const detailBids = (
+      detailRes.structuredContent as { bids: Array<{ projectDescription?: string }> }
+    ).bids;
+    expect(detailBids[0]?.projectDescription).toBe(longDescription);
+
+    await client.close();
+    await server.close();
+  });
 });

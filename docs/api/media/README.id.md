@@ -147,7 +147,7 @@ Untuk mereproduksi panel UI di Claude Desktop atau menjalankan seluruh 35 sub-ko
   "mcpServers": {
     "jp-bids-mock": {
       "command": "node",
-      "args": ["/path/to/koko-call-mcp/examples/mock-stdio-server.mjs"]
+      "args": ["/path/to/jp-bids-mcp/examples/mock-stdio-server.mjs"]
     }
   }
 }
