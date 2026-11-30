@@ -1078,9 +1078,12 @@ export async function verifyUiBrowserAcceptance(options = {}) {
     await capturePng("01-startup-welcome.png");
 
     // Check B: Keyboard focus & Enter/click activation on first example chip -> triggers search_bids_app
+    await cdp.send("Page.bringToFront", {}, sessionId);
+    await evalHost('document.querySelector("iframe")?.focus(); true;');
     const focusAndActivateResult = await evalIframe(`(() => {
       const chip = document.querySelector("button.example-chip");
       if (!chip) return { focused: false };
+      window.focus();
       chip.focus();
       const isFocused = document.activeElement === chip;
       const keyEvt = new KeyboardEvent("keydown", { key: "Enter", code: "Enter", bubbles: true, cancelable: true });
