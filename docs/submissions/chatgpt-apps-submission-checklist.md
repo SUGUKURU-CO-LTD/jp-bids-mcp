@@ -2,15 +2,16 @@
 # OpenAI ChatGPT Apps Directory Submission Checklist
 # Daftar Periksa Pengajuan OpenAI ChatGPT Apps Directory
 
-> 申請ポータル: `platform.openai.com` → Dashboard → Apps  
+> 申請ポータル: `platform.openai.com` → Dashboard → Plugins (`JP Bids`)  
 > 対象タイプ: Universal MCP server（単一の公開エンドポイント）  
 > 参照元: `https://developers.openai.com/apps-sdk/deploy/submission`、`https://developers.openai.com/apps-sdk/app-submission-guidelines`  
 > 最新のローカル準備状況・残課題正本: [`OPENAI_SUBMISSION_LOCAL_PREPARATION_20261021.md`](./OPENAI_SUBMISSION_LOCAL_PREPARATION_20261021.md)  
-> 申請日: 未提出 (`NOT_SUBMITTED`)  
+> 申請日: `2026-12-01 JST` 提出済み（**`SUBMITTED_IN_REVIEW`** / 審査ステータス: **`In review`** / 公開状態: **`Not published`** / 審査完了予定目安: `2026-12-14`）  
+> 識別子: パッケージ **`1.0.1`** / Plugin ID: `plugin_asdk_app_6ad8e8bdc3a88191936d95c86de9eedf` / Release ID: `pluginrel_ad9063c7be848191a9c186faec457d36` / Submission ID: `appsub_6ad8e8bdc3d881918b903483ed0d1b05` / Case ID: **`C-OhjkNa7dfksZ`**  
 > 対象公開バージョン: `0.10.2` (`JP_BIDS_PROFILE=public_mvp` / Cloudflare エッジ `mcp.bid-jp.com` + Cloud Run `jp-bids-mcp-00091-jiq` 稼働済み・npm `jp-bids-mcp@0.10.2`・MCP Registry `0.10.2` 公開済み)
 
-> **ローカルパッケージ検査の状態に関する重要事項**:
-> `node scripts/build-openai-package.mjs`（6ファイル構成ZIP・65項目のローカル構造/画像/ZIP検査）の判定ステータスは **`LOCAL_PARTIAL_VALIDATION_WITH_SCHEMA_WARNING_NOT_SUBMITTED`** であり、コアプラグインスキーマと OpenAI 拡張フィールドの差異に関するスキーマ警告 **`CORE_MCP_OPENAI_EXTENSION_MISMATCH`** を含みます。これはローカル構造検査の通過であり、OpenAI 申請ポータルでの互換性確認・提出完了・審査合格を意味しません。また、現行 `0.10.2` ビルドにおける実 ChatGPT クライアント上での描画・操作検証、KKJ二次利用条件根拠確認（`OAI-01/04`）、Organization/Business Verification、ドメインチャレンジ検証、提出 Case ID 取得は未完了の残課題です。
+> **審査状態とローカル検査の区別に関する重要事項**:
+> `node scripts/build-openai-package.mjs`（6ファイル構成ZIP・65項目のローカル構造/画像/ZIP検査）の判定ステータスは **`LOCAL_PARTIAL_VALIDATION_WITH_SCHEMA_WARNING_NOT_SUBMITTED`**（`CORE_MCP_OPENAI_EXTENSION_MISMATCH` 警告付き）ですが、OpenAI Platform ポータル上ではパッケージ `1.0.1` の登録・Organization/Domain 検証・MCP/Skill スキャン・実機デモ動画登録を経て `2026-12-01 JST` に **`Submit for review`** を完了しました（現在 **`In review` / `Not published`**、Case ID: `C-OhjkNa7dfksZ`）。なお、「審査提出済み（`In review`）」は「承認・公開済み」を意味しません。KKJ 二次利用条件の法務ドキュメント整理（`OAI-01/04`）は引き続き別項目として管理します。
 
 > **公式ドキュメントに載っていない実務上の要点**（コミュニティ報告に基づく）は「⚠️ 未文書化」と明記する。ダッシュボードのUIは変わりうるため、実際の画面表示を優先すること。
 
@@ -40,10 +41,10 @@
 | プライバシーポリシー・利用規約が公開URL | ✅ | `https://mcp.bid-jp.com/privacy` / `/terms` |
 | サポート連絡先 | ✅ | `mcp@bid-jp.com`（またはGitHub Issues） |
 | KKJ 二次利用・第三者提供条件の事前確認（OAI-01/04） | ⚠️ 未完了（要確認: 壁さん） | `OPENAI_SUBMISSION_LOCAL_PREPARATION_20261021.md` §OAI-01 参照 |
-| OpenAI Organization データレジデンシー = Global（EUではない） | ⚠️ 未確認（要確認: 壁さん） | 壁さんがDashboardで確認。EUだと提出不可 |
-| Organization/個人 verification 完了 | ⚠️ 未完了（要対応: 壁さん） | §2参照 |
-| ドメイン所有確認エンドポイント実装 & ポータルチャレンジ検証 | ⚠️ コード実装済み・ポータル検証未実施 | `GET /.well-known/openai-apps-challenge` 実装済み。申請時のトークン設定・Verify Domain 操作は未実施 |
-| `0.10.2` バンドルでの実 ChatGPT 接続・UI・動画・スクリーンショット確認 | ⚠️ 未実施 | ローカル模擬ブラウザ（13項目）およびエッジ経由 OAuth/MCP E2E のみ完了。過去版（2026-10-24 `9afe0c6`）の実機記録で代用せず、現行 `0.10.2` 本番で実 ChatGPT 再確認・撮影を行う |
+| OpenAI Organization データレジデンシー = Global（EUではない） | ✅ 確認済み | `SUGUKURU CO LTD` 組織で提出受付済み |
+| Organization/個人 verification 完了 | ✅ `Verified` | OpenAI Platform 上で `Verified` を確認（`2026-12-01 JST`） |
+| ドメイン所有確認エンドポイント実装 & ポータルチャレンジ検証 | ✅ `Domain verified` | OpenAI Platform 上で `Domain verified` を確認（`2026-12-01 JST`） |
+| `0.10.2` バンドルでの実 ChatGPT 接続・UI・動画・スクリーンショット確認 | ✅ `2026-12-01 JST` 完了 | 本番 ChatGPT Web（カスタム MCP `https://mcp.bid-jp.com/mcp`）で OAuth 接続・`AI Bid Workspace` 3件表示・要件整理・選択順2件16列CSV・代理応募拒否の全5シーン MP4（`293.07s` / `1440x900` / `SHA-256: 8DC6325C...`）を取得し、`Review information` へ登録・提出済み（`In review`、Case ID: `C-OhjkNa7dfksZ`） |
 
 ---
 
@@ -174,11 +175,11 @@ OpenAIはAPIやブラウザ自動操作からの本人確認を許可してい�
 
 1. `npm run build && npm test && npm run lint` および `node scripts/build-openai-package.mjs` が通ることを確認
 2. 本番エンドポイントの公開7ツール（`search_bids` / `list_recent_bids` / `get_bid_detail` / `rank_bids` / `extract_bid_requirements` / `export_bid_shortlist` / `search_bids_app`）を過剰アクセスにならない最小回数で確認
-3. §2 の Organization Verification を完了させる（壁さん）
-4. §4 で認証方式を決定し、実際にダッシュボードから接続テストする
-5. ダッシュボードで「Add MCP server」→ Scan Tools を実行し、公開7ツールの `readOnlyHint`/`destructiveHint`/`idempotentHint`/`openWorldHint` が期待通り読み取られるか確認
+3. §2 の Organization Verification を完了させる（✅ `Verified`）
+4. §4 で認証方式を決定し、実際にダッシュボードから接続テストする（✅ `Configured` / `Authorized`）
+5. ダッシュボードで「Add MCP server」→ Scan Tools を実行し、公開7ツールの `readOnlyHint`/`destructiveHint`/`idempotentHint`/`openWorldHint` が期待通り読み取られるか確認（✅ `No findings in the latest MCP scan.`）
 6. §5 のjustificationを貼る。`openWorldHint: true` に対する指摘が来た場合は §5 の対処方針に従う
-7. §6〜9 のApp Info・スクリーンショット・動画・テストケースを入力
-8. 全チェックボックスを確認しSubmit for review
-9. 確認メールのCase IDを `docs/submissions/mcp-directories.md` に記録
-10. 審査中はサーバーのライブ挙動（ツール名・スキーマ・OAuth構成）を変えない
+7. §6〜9 のApp Info・スクリーンショット・動画・テストケースを入力（✅ `2026-12-01 JST` 完了）
+8. 全チェックボックスを確認しSubmit for review（✅ `2026-12-01 JST` 提出完了、`In review`）
+9. 確認メールのCase IDを `docs/submissions/mcp-directories.md` に記録（✅ `C-OhjkNa7dfksZ` 記録済み）
+10. 審査中はサーバーのライブ挙動（ツール名・スキーマ・OAuth構成）を変えない（⚠️ 審査完了まで継続厳守）
