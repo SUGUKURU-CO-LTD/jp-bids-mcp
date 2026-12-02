@@ -2,6 +2,7 @@ import { useApp } from "@modelcontextprotocol/ext-apps/react";
 import {
   Component,
   type ErrorInfo,
+  type KeyboardEvent,
   type ReactNode,
   useEffect,
   useMemo,
@@ -12,6 +13,15 @@ import { createRoot } from "react-dom/client";
 import { type Bid, type BidSearchResult, BidSearchResultSchema } from "../domain/bid.js";
 import { VERSION } from "../lib/version.js";
 import {
+  type BidCardViewModel,
+  DEFAULT_WORKSPACE_FILTER,
+  filterAndSortCards,
+  getPriorityDisplay,
+  toWorkspaceViewModel,
+  type WorkspaceFilterState,
+  type WorkspaceViewModel,
+} from "./bid-workspace-view-model.js";
+import {
   auditTokens,
   extractCsvFromToolResult,
   extractJsonFromToolResult,
@@ -20,6 +30,17 @@ import {
   resetDiagnosticReport,
   updateDiagnosticReport,
 } from "./export-diagnostics.js";
+import {
+  AgenticToolStateCard,
+  extractInlineInspection,
+  extractInlineInspectionFromBundle,
+  InlineBidInspector,
+  type InlineInspectionData,
+  ScoreBreakdownPopover,
+  type ToolProgressState,
+} from "./workspace-inspector.js";
+import { runScopedTransition } from "./workspace-motion.js";
+import "./search-results.css";
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -53,31 +74,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override render() {
     if (this.state.hasError) {
       return (
-        <div
-          style={{
-            padding: "16px",
-            color: "#dc2626",
-            background: "#fef2f2",
-            borderRadius: "8px",
-            margin: "16px",
-          }}
-        >
-          <h3 style={{ margin: "0 0 8px 0" }}>AI Bid Workspace 初期化エラー</h3>
-          <p style={{ margin: "0 0 12px 0", fontSize: "14px" }}>
+        <div className="error-boundary-card" role="alert">
+          <h3 className="error-boundary-title">官公需入札ワークスペース 初期化エラー</h3>
+          <p className="error-boundary-message">
             {this.state.errorMessage ?? "予期せぬエラーが発生しました。"}
           </p>
-          <button
-            type="button"
-            onClick={this.handleReset}
-            style={{
-              padding: "6px 12px",
-              background: "#2563eb",
-              color: "#fff",
-              border: "none",
-              borderRadius: "4px",
-              cursor: "pointer",
-            }}
-          >
+          <button type="button" className="btn-retry" onClick={this.handleReset}>
             再試行
           </button>
         </div>
@@ -86,13 +88,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return this.props.children;
   }
 }
-
-import {
-  type BidCardViewModel,
-  toWorkspaceViewModel,
-  type WorkspaceViewModel,
-} from "./bid-workspace-view-model.js";
-import "./search-results.css";
 
 interface ToolResultLike {
   structuredContent?: unknown;
@@ -199,9 +194,9 @@ export function WelcomeScreen({ onSelectExample, disabled = false }: WelcomeScre
         <div className="welcome-icon" aria-hidden="true">
           🔍
         </div>
-        <h2 className="welcome-title">AI Bid Workspace</h2>
+        <h2 className="welcome-title">官公需入札ワークスペース</h2>
         <p className="welcome-desc">
-          官公需入札を検索して追跡判断・公式資料確認・案件比較まで一気に進められるワークスペースです。
+          AI Bid Workspace — 官公需入札を検索して追跡判断・公式資料確認・案件比較まで一気に進められるワークスペースです。
         </p>
         <div className="welcome-examples">
           <p className="welcome-examples-label">入力例をクリックして試す / Example prompts</p>
@@ -230,6 +225,28 @@ export interface WorkspaceContentProps {
   onRetry?: () => void;
 }
 
+function readToolInputPreview(payload: unknown): Partial<ToolProgressState> {
+  if (typeof payload !== "object" || payload === null) return {};
+  const record = payload as Record<string, unknown>;
+  const rawArgs =
+    typeof record.arguments === "object" && record.arguments !== null
+      ? (record.arguments as Record<string, unknown>)
+      : record;
+  const query = typeof rawArgs.query === "string" ? rawArgs.query : undefined;
+  const prefecture =
+    typeof rawArgs.prefecture === "string"
+      ? rawArgs.prefecture
+      : Array.isArray(rawArgs.prefecture) && typeof rawArgs.prefecture[0] === "string"
+        ? rawArgs.prefecture.join("・")
+        : undefined;
+  const category = typeof rawArgs.category === "string" ? rawArgs.category : undefined;
+  return {
+    ...(query ? { partialQuery: query } : {}),
+    ...(prefecture ? { partialPrefecture: prefecture } : {}),
+    ...(category ? { partialCategory: category } : {}),
+  };
+}
+
 export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
   const [result, setResult] = useState<BidSearchResult | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceViewModel | null>(null);
@@ -246,11 +263,22 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
   const [isSearching, setIsSearching] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [manualExportData, setManualExportData] = useState<ManualExportState | null>(null);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [filterState, setFilterState] = useState<WorkspaceFilterState>(DEFAULT_WORKSPACE_FILTER);
+  const [toolProgress, setToolProgress] = useState<ToolProgressState>({ phase: "idle" });
+  const [inlineInspectOpen, setInlineInspectOpen] = useState(false);
+  const [isInspecting, setIsInspecting] = useState(false);
+  const [inlineInspection, setInlineInspection] = useState<InlineInspectionData | null>(null);
+  const [inlineInspectError, setInlineInspectError] = useState<string | null>(null);
   const exportSeqRef = useRef(0);
+  const inspectSeqRef = useRef(0);
+  const laneListRef = useRef<HTMLUListElement>(null);
+  const workbenchRef = useRef<HTMLElement>(null);
 
   const applySearchResult = (structuredContent: unknown) => {
     setHasReceivedInitialResult(true);
     setIsWaitingTooLong(false);
+    setToolProgress({ phase: "ready" });
     if (!isBidSearchResult(structuredContent)) {
       setError("Tool result did not include JP Bids structured content.");
       return;
@@ -260,8 +288,14 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     setSelectedKey(structuredContent.bids[0]?.key ?? null);
     setSelectedBidKeys([]);
     setRankingScores(new Map());
+    setFilterState(DEFAULT_WORKSPACE_FILTER);
     exportSeqRef.current++;
+    inspectSeqRef.current++;
     setManualExportData(null);
+    setInlineInspectOpen(false);
+    setInlineInspection(null);
+    setInlineInspectError(null);
+    setIsInspecting(false);
     setError(null);
     setIsSearching(false);
   };
@@ -273,10 +307,10 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
   } = useApp({
     appInfo: {
       name: "jp-bids-workspace",
-      title: "AI Bid Workspace",
+      title: "官公需入札ワークスペース (JP Bids)",
       version: VERSION,
       description:
-        "Interactive workspace for JP Bids MCP — search, rank, extract, and compare bids.",
+        "Interactive workspace for 官公需入札ワークスペース (JP Bids) — search, rank, extract, and compare bids.",
     },
     capabilities: { availableDisplayModes: ["inline", "fullscreen"] },
     strict: true,
@@ -285,9 +319,26 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
       app.onerror = (err: unknown) => {
         console.warn("[JP Bids Workspace] App error:", err);
       };
-      app.addEventListener("toolinput", () => {
+      app.addEventListener("toolinputpartial", (partialParams: unknown) => {
+        const preview = readToolInputPreview(partialParams);
+        setToolProgress((prev) => ({
+          ...prev,
+          ...preview,
+          phase: "streaming_input",
+        }));
+        setIsSearching(true);
+        setError(null);
+      });
+      app.addEventListener("toolinput", (inputParams: unknown) => {
         exportSeqRef.current++;
+        inspectSeqRef.current++;
         setManualExportData(null);
+        setInlineInspectOpen(false);
+        const preview = readToolInputPreview(inputParams);
+        setToolProgress({
+          ...preview,
+          phase: "searching",
+        });
         setIsSearching(true);
         setError(null);
       });
@@ -295,6 +346,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
         applySearchResult(toolResult.structuredContent);
       });
       app.addEventListener("toolcancelled", () => {
+        setToolProgress({ phase: "idle" });
         setIsSearching(false);
       });
       app.addEventListener("hostcontextchanged", (context) => {
@@ -306,6 +358,10 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     },
   });
 
+  const visibleCards = useMemo(
+    () => (workspace ? filterAndSortCards(workspace.cards, rankingScores, filterState) : []),
+    [workspace, rankingScores, filterState],
+  );
   const selectedCard = useMemo(
     () => workspace?.cards.find((card) => card.key === selectedKey) ?? null,
     [workspace, selectedKey],
@@ -323,6 +379,46 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     const bidMap = new Map(result.bids.map((bid) => [bid.key, bid]));
     return selectedBidKeys.map((k) => bidMap.get(k)).filter((b): b is Bid => Boolean(b));
   }, [result, selectedBidKeys]);
+
+  const handleSelectCard = (key: string) => {
+    if (key === selectedKey) return;
+    inspectSeqRef.current++;
+    setInlineInspectOpen(false);
+    setInlineInspection(null);
+    setInlineInspectError(null);
+    setIsInspecting(false);
+    runScopedTransition(workbenchRef.current, () => {
+      setSelectedKey(key);
+    });
+  };
+
+  const updateFilterWithTransition = (updater: (prev: WorkspaceFilterState) => WorkspaceFilterState) => {
+    runScopedTransition(laneListRef.current, () => {
+      setFilterState(updater);
+    });
+  };
+
+  const handleLaneKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    if (visibleCards.length === 0) return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const triggers = Array.from(
+      laneListRef.current?.querySelectorAll<HTMLButtonElement>(".bid-card-trigger") ?? [],
+    );
+    if (triggers.length === 0) return;
+    const activeIndex = triggers.findIndex((btn) => btn === document.activeElement);
+    if (activeIndex === -1) return;
+    event.preventDefault();
+    const nextIndex =
+      event.key === "ArrowDown"
+        ? Math.min(triggers.length - 1, activeIndex + 1)
+        : Math.max(0, activeIndex - 1);
+    const nextTrigger = triggers[nextIndex];
+    const nextCard = visibleCards[nextIndex];
+    if (nextTrigger && nextCard) {
+      nextTrigger.focus();
+      handleSelectCard(nextCard.key);
+    }
+  };
 
   const toggleSelectCard = (key: string, checked: boolean) => {
     setSelectedBidKeys((prev) => {
@@ -367,12 +463,26 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     applyHostTheme(context?.theme);
   }, [app]);
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (manualExportData) {
+        setManualExportData(null);
+      } else if (inlineInspectOpen) {
+        setInlineInspectOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [manualExportData, inlineInspectOpen]);
+
   return (
-    <main className="workspace">
+    <main className="workspace" data-density={density}>
       <header className="ws-header">
         <div>
-          <p className="eyebrow">JP Bids MCP</p>
-          <h1>AI Bid Workspace</h1>
+          <p className="eyebrow">JP Bids · v{VERSION}</p>
+          <h1>官公需入札ワークスペース</h1>
         </div>
         <form
           className="ws-search-form"
@@ -380,6 +490,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
             e.preventDefault();
             exportSeqRef.current++;
             setManualExportData(null);
+            setToolProgress({ partialQuery: searchInput.trim(), phase: "searching" });
             void handleInAppSearch(
               app,
               searchInput.trim(),
@@ -390,7 +501,11 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
             );
           }}
         >
+          <label htmlFor="ws-search-input" className="visually-hidden">
+            官公需入札キーワード検索
+          </label>
           <input
+            id="ws-search-input"
             className="ws-search-input"
             type="search"
             value={searchInput}
@@ -407,6 +522,15 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
           </button>
         </form>
         <div className="ws-header-right">
+          <button
+            type="button"
+            className="density-btn"
+            aria-pressed={density === "compact"}
+            onClick={() => setDensity((prev) => (prev === "compact" ? "comfortable" : "compact"))}
+            title="表示密度を標準とコンパクトで切り替えます"
+          >
+            {density === "compact" ? "標準表示" : "高密度"}
+          </button>
           {availableDisplayModes.includes("fullscreen") && (
             <button
               className="btn-icon"
@@ -415,83 +539,81 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                 void handleToggleDisplayMode(app, displayMode, setDisplayMode, setActionMessage)
               }
               title={displayMode === "fullscreen" ? "Inline" : "Fullscreen"}
+              aria-label={displayMode === "fullscreen" ? "インライン表示へ戻す" : "全画面表示に切り替え"}
             >
               {displayMode === "fullscreen" ? "↙" : "↗"}
             </button>
           )}
-          <span className="status-dot">{isConnected ? "●" : "○"}</span>
+          <span
+            className={`status-dot ${isConnected ? "connected" : "connecting"}`}
+            role="img"
+            aria-label={isConnected ? "ホストに接続済み" : "ホストへ接続中"}
+            title={isConnected ? "接続済み" : "接続中"}
+          >
+            {isConnected ? "●" : "○"}
+          </span>
         </div>
       </header>
 
       {appError ? (
-        <div className="notice error">
+        <div className="notice error" role="alert">
           <p>ホストとの接続に失敗しました: {appError.message}</p>
           {onRetry && (
-            <button
-              type="button"
-              className="btn-retry"
-              onClick={onRetry}
-              style={{
-                marginTop: "8px",
-                padding: "6px 12px",
-                background: "#2563eb",
-                color: "#fff",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-              }}
-            >
+            <button type="button" className="btn-retry" onClick={onRetry}>
               再接続
             </button>
           )}
         </div>
       ) : null}
 
-      {error && <div className="notice error">{error}</div>}
-      {actionMessage && <div className="notice compact">{actionMessage}</div>}
+      {error && (
+        <div className="notice error" role="alert">
+          {error}
+        </div>
+      )}
+      {actionMessage && (
+        <div className="notice compact" role="status" aria-live="polite" aria-atomic="true">
+          {actionMessage}
+        </div>
+      )}
       {manualExportData && (
         <ManualExportPanel data={manualExportData} onClose={() => setManualExportData(null)} />
       )}
-      {isSearching && !workspace && <div className="notice">検索中…</div>}
+      {isSearching && !workspace && (
+        <AgenticToolStateCard
+          progress={toolProgress}
+          isConnected={isConnected}
+          isWaitingTooLong={isWaitingTooLong}
+          onRetry={onRetry}
+        />
+      )}
 
       {!workspace ? (
         !appError &&
         (!isConnected ? (
-          <div className="notice connecting">ワークスペースに接続中…</div>
+          <AgenticToolStateCard
+            progress={toolProgress}
+            isConnected={false}
+            isWaitingTooLong={false}
+            onRetry={onRetry}
+          />
         ) : !hasReceivedInitialResult ? (
           <>
-            <div className="notice waiting">
-              <p>検索結果を受信中…</p>
-              {isWaitingTooLong && (
-                <div style={{ marginTop: "8px", fontSize: "13px", color: "#475569" }}>
-                  <p>ホストからの初期化応答または検索結果の送信に時間がかかっています。</p>
-                  {onRetry && (
-                    <button
-                      type="button"
-                      className="btn-retry"
-                      onClick={onRetry}
-                      style={{
-                        marginTop: "6px",
-                        padding: "4px 10px",
-                        background: "#2563eb",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer",
-                      }}
-                    >
-                      再接続を試す
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+            {!isSearching && (
+              <AgenticToolStateCard
+                progress={toolProgress}
+                isConnected={isConnected}
+                isWaitingTooLong={isWaitingTooLong}
+                onRetry={onRetry}
+              />
+            )}
             {!isSearching && (
               <WelcomeScreen
                 disabled={isSearching || !isConnected}
                 onSelectExample={(prompt) => {
                   exportSeqRef.current++;
                   setManualExportData(null);
+                  setToolProgress({ phase: "searching" });
                   void handleSelectExamplePrompt(
                     app,
                     prompt,
@@ -511,6 +633,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
             onSelectExample={(prompt) => {
               exportSeqRef.current++;
               setManualExportData(null);
+              setToolProgress({ phase: "searching" });
               void handleSelectExamplePrompt(
                 app,
                 prompt,
@@ -524,14 +647,72 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
           />
         ))
       ) : (
-        <div className={`ws-body${isSearching ? " ws-body--loading" : ""}`}>
+        <div className={`ws-body${isSearching ? " ws-body--loading" : ""}`} aria-busy={isSearching}>
           {/* Priority Lane */}
-          <aside className="priority-lane">
+          <aside className="priority-lane" aria-label="入札案件一覧">
             <div className="lane-header">
               <span className="lane-title">案件一覧</span>
               <span className="lane-count">
-                {workspace.returnedCount} / {workspace.totalHits}
+                {visibleCards.length !== workspace.cards.length
+                  ? `${visibleCards.length} / ${workspace.returnedCount} (${workspace.totalHits})`
+                  : `${workspace.returnedCount} / ${workspace.totalHits}`}
               </span>
+            </div>
+
+            {/* Quick Filter & Sort Strip */}
+            <div className="lane-filters" role="group" aria-label="クイック絞り込みと並び替え">
+              <button
+                type="button"
+                className={`filter-chip ${filterState.onlyActiveDeadline ? "active" : ""}`}
+                aria-pressed={filterState.onlyActiveDeadline}
+                onClick={() =>
+                  updateFilterWithTransition((prev) => ({
+                    ...prev,
+                    onlyActiveDeadline: !prev.onlyActiveDeadline,
+                  }))
+                }
+              >
+                期限内
+              </button>
+              <button
+                type="button"
+                className={`filter-chip ${filterState.onlyWithPdf ? "active" : ""}`}
+                aria-pressed={filterState.onlyWithPdf}
+                onClick={() =>
+                  updateFilterWithTransition((prev) => ({
+                    ...prev,
+                    onlyWithPdf: !prev.onlyWithPdf,
+                  }))
+                }
+              >
+                PDFあり
+              </button>
+              <button
+                type="button"
+                className={`filter-chip ${filterState.sortBy === "score_desc" ? "active" : ""}`}
+                aria-pressed={filterState.sortBy === "score_desc"}
+                onClick={() =>
+                  updateFilterWithTransition((prev) => ({
+                    ...prev,
+                    sortBy: prev.sortBy === "score_desc" ? "default" : "score_desc",
+                  }))
+                }
+              >
+                スコア順
+              </button>
+              <button
+                type="button"
+                className={`filter-chip ${filterState.sortBy === "deadline_asc" ? "active" : ""}`}
+                aria-pressed={filterState.sortBy === "deadline_asc"}
+                onClick={() =>
+                  updateFilterWithTransition((prev) => ({
+                    ...prev,
+                    sortBy: prev.sortBy === "deadline_asc" ? "default" : "deadline_asc",
+                  }))
+                }
+              >
+                締切順
+              </button>
             </div>
 
             {/* Selection & Batch Actions Bar */}
@@ -554,7 +735,10 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                     void handleRankSelected(
                       app,
                       selectedBids,
-                      setRankingScores,
+                      (updater) =>
+                        runScopedTransition(laneListRef.current, () => {
+                          setRankingScores(updater);
+                        }),
                       setIsComparing,
                       setActionMessage,
                     )
@@ -606,80 +790,102 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
               </div>
             </div>
 
-            <div className="lane-cards">
+            <ul
+              ref={laneListRef}
+              className="lane-cards"
+              onKeyDown={handleLaneKeyDown}
+            >
               {workspace.cards.length === 0 ? (
-                <div className="lane-empty" role="status">
+                <li className="lane-empty" role="status">
                   該当する入札公告はありません（0件）
-                </div>
+                </li>
+              ) : visibleCards.length === 0 ? (
+                <li className="lane-empty" role="status">
+                  <p>絞り込み条件に一致する案件はありません（0件）。</p>
+                  <button
+                    type="button"
+                    className="btn-link"
+                    onClick={() =>
+                      updateFilterWithTransition(() => DEFAULT_WORKSPACE_FILTER)
+                    }
+                  >
+                    フィルタをリセット
+                  </button>
+                </li>
               ) : (
-                workspace.cards.map((card) => {
+                visibleCards.map((card) => {
                   const scoreInfo = rankingScores.get(card.key);
+                  const activePriority = scoreInfo
+                    ? scoreInfo.priority
+                    : card.serverScore !== undefined
+                      ? (card.priorityLabel ?? "review")
+                      : null;
+                  const activeScore = scoreInfo ? scoreInfo.score : card.serverScore;
+                  const priorityDisplay = activePriority
+                    ? getPriorityDisplay(activePriority)
+                    : null;
+                  const isActiveCard = card.key === selectedKey;
+
                   return (
-                    <button
+                    <li
                       key={card.key}
-                      type="button"
-                      className={`bid-card ${card.key === selectedKey ? "selected" : ""}`}
-                      onClick={() => setSelectedKey(card.key)}
+                      className={`bid-card ${isActiveCard ? "selected" : ""}`}
+                      data-bid-key={card.key}
                     >
-                      <div className="bid-card-header">
-                        <span className="card-checkbox-label">
+                      <div className="bid-card-row">
+                        <label className="card-checkbox-label">
                           <input
                             type="checkbox"
                             className="card-checkbox"
                             checked={selectedBidKeys.includes(card.key)}
-                            onClick={(e) => e.stopPropagation()}
                             onChange={(e) => toggleSelectCard(card.key, e.target.checked)}
                             aria-label={`${card.projectName} を選択`}
                           />
-                        </span>
-                        <div className="card-priority">
-                          {scoreInfo ? (
-                            <>
-                              <span className={`priority-badge ${scoreInfo.priority}`}>
-                                {scoreInfo.priority === "pursue"
-                                  ? "追う"
-                                  : scoreInfo.priority === "review"
-                                    ? "要確認"
-                                    : "見送り"}
-                              </span>
-                              <span className="card-score">{scoreInfo.score}点</span>
-                            </>
-                          ) : card.serverScore !== undefined ? (
-                            <>
-                              <span className={`priority-badge ${card.priorityLabel ?? "review"}`}>
-                                {card.priorityLabel === "pursue"
-                                  ? "追う"
-                                  : card.priorityLabel === "review"
-                                    ? "要確認"
-                                    : "見送り"}
-                              </span>
-                              <span className="card-score">{card.serverScore}点</span>
-                            </>
-                          ) : (
-                            <span className="priority-badge unranked">未評価</span>
-                          )}
-                        </div>
+                        </label>
+                        <button
+                          type="button"
+                          className="bid-card-trigger"
+                          aria-pressed={isActiveCard}
+                          onClick={() => handleSelectCard(card.key)}
+                        >
+                          <div className="bid-card-header">
+                            <div className="card-priority">
+                              {priorityDisplay && activePriority && activeScore !== undefined ? (
+                                <>
+                                  <span className={`priority-badge ${activePriority}`}>
+                                    {priorityDisplay.icon} {priorityDisplay.label}
+                                  </span>
+                                  <span className="card-score">{activeScore}点</span>
+                                </>
+                              ) : (
+                                <span className="priority-badge unranked">未評価</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="card-project">{card.projectName}</div>
+                          <div className="card-meta">
+                            <span>{card.organizationName}</span>
+                            <span>{card.prefectureName}</span>
+                          </div>
+                          <div className="card-deadline">
+                            {card.hasPdf && <span className="tag pdf">PDF</span>}
+                            <span className={`tag ${card.deadlineUrgency}`}>
+                              {card.daysUntilDeadline !== null
+                                ? card.daysUntilDeadline < 0
+                                  ? "! 期限切れ"
+                                  : card.deadlineUrgency === "urgent"
+                                    ? `! 残${card.daysUntilDeadline}日`
+                                    : `${card.daysUntilDeadline}日`
+                                : "期限不明"}
+                            </span>
+                          </div>
+                        </button>
                       </div>
-                      <div className="card-project">{card.projectName}</div>
-                      <div className="card-meta">
-                        <span>{card.organizationName}</span>
-                        <span>{card.prefectureName}</span>
-                      </div>
-                      <div className="card-deadline">
-                        {card.hasPdf && <span className="tag pdf">PDF</span>}
-                        <span className={`tag ${card.deadlineUrgency}`}>
-                          {card.daysUntilDeadline !== null
-                            ? card.daysUntilDeadline < 0
-                              ? "期限切れ"
-                              : `${card.daysUntilDeadline}日`
-                            : "期限不明"}
-                        </span>
-                      </div>
-                    </button>
+                    </li>
                   );
                 })
               )}
-            </div>
+            </ul>
             <div className="lane-actions">
               <button
                 type="button"
@@ -721,197 +927,254 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
           </aside>
 
           {/* Selected Bid Workbench */}
-          {selectedCard && selectedBid ? (
-            <section className="workbench">
-              <div className="wb-header">
-                <h2>{selectedCard.projectName}</h2>
-                <div className="wb-meta">
-                  <span>{selectedCard.organizationName}</span>
-                  <span>{selectedCard.prefectureName}</span>
-                  <span>{selectedCard.category}</span>
+          <div className="workbench-container">
+            {selectedCard && selectedBid ? (
+              <section ref={workbenchRef} className="workbench" aria-label="選択案件の詳細ワークベンチ">
+                <div className="wb-header">
+                  <h2>{selectedCard.projectName}</h2>
+                  <div className="wb-meta">
+                    <span>{selectedCard.organizationName}</span>
+                    <span>{selectedCard.prefectureName}</span>
+                    <span>{selectedCard.category}</span>
+                  </div>
                 </div>
-              </div>
 
-              {/* Summary */}
-              <div className="wb-summary">
-                <div className="summary-item">
-                  <span className="label">提出期限</span>
-                  <strong className={selectedCard.deadlineUrgency}>
-                    {selectedCard.submissionDeadline}
-                  </strong>
+                {/* Summary Bento 2.0 */}
+                <div className="wb-summary">
+                  <div className="summary-item">
+                    <span className="label">提出期限</span>
+                    <strong className={selectedCard.deadlineUrgency}>
+                      {selectedCard.submissionDeadline}
+                    </strong>
+                  </div>
+                  <div className="summary-item">
+                    <span className="label">開札</span>
+                    <strong>{selectedCard.openingDate}</strong>
+                  </div>
+                  <div className="summary-item">
+                    <span className="label">公告日</span>
+                    <strong>{selectedCard.cftIssueDate}</strong>
+                  </div>
+                  <div className="summary-item">
+                    <span className="label">サーバー評価</span>
+                    <div className="summary-score-row">
+                      <strong>
+                        {selectedScore
+                          ? `${selectedScore.score}点 / ${getPriorityDisplay(selectedScore.priority).label}`
+                          : selectedCard.serverScore !== undefined
+                            ? `${selectedCard.serverScore}点 / ${selectedCard.priorityLabel ?? "-"}`
+                            : "未評価（選択比較で評価）"}
+                      </strong>
+                      {selectedScore && selectedScore.reasons.length > 0 && (
+                        <ScoreBreakdownPopover
+                          score={selectedScore.score}
+                          priority={selectedScore.priority}
+                          reasons={selectedScore.reasons}
+                        />
+                      )}
+                    </div>
+                  </div>
                 </div>
-                <div className="summary-item">
-                  <span className="label">開札</span>
-                  <strong>{selectedCard.openingDate}</strong>
-                </div>
-                <div className="summary-item">
-                  <span className="label">公告日</span>
-                  <strong>{selectedCard.cftIssueDate}</strong>
-                </div>
-                <div className="summary-item">
-                  <span className="label">サーバー評価</span>
-                  <strong>
-                    {selectedScore
-                      ? `${selectedScore.score}点 / ${
-                          selectedScore.priority === "pursue"
-                            ? "追う"
-                            : selectedScore.priority === "review"
-                              ? "要確認"
-                              : "見送り"
-                        }`
-                      : selectedCard.serverScore !== undefined
-                        ? `${selectedCard.serverScore}点 / ${selectedCard.priorityLabel ?? "-"}`
-                        : "未評価（選択比較で評価）"}
-                  </strong>
-                </div>
-              </div>
 
-              {selectedScore && selectedScore.reasons.length > 0 && (
-                <div className="notice compact">
-                  <strong>サーバー評価理由:</strong> {selectedScore.reasons.join(" / ")}
-                </div>
-              )}
+                {selectedScore && selectedScore.reasons.length > 0 && (
+                  <div className="notice compact">
+                    <strong>サーバー評価理由:</strong> {selectedScore.reasons.join(" / ")}
+                  </div>
+                )}
 
-              {/* Action Dock — Only Approved Public Tools & Local Actions */}
-              <div className="action-dock">
-                <button
-                  type="button"
-                  className="action-btn primary"
-                  onClick={() =>
-                    void handleToolAction(
-                      app,
-                      selectedBid,
-                      "extract_bid_requirements",
-                      "要件抽出",
-                      "この案件の参加要件を抽出してください。",
-                      setActionMessage,
-                    )
-                  }
-                  title="extract_bid_requirements を呼び出し、参加資格要件を抽出します"
-                >
-                  📄 要件抽出
-                </button>
-                <button
-                  type="button"
-                  className="action-btn"
-                  onClick={() =>
-                    void handleToolAction(
-                      app,
-                      selectedBid,
-                      "get_bid_detail",
-                      "詳細取得",
-                      "この案件の詳細情報を取得してください。",
-                      setActionMessage,
-                    )
-                  }
-                  title="get_bid_detail を呼び出し、公式詳細情報を取得します"
-                >
-                  🔍 詳細取得
-                </button>
-                {selectedCard.officialUrl && (
+                {/* Action Dock — Only Approved Public Tools & Local Actions */}
+                <div className="action-dock">
+                  <button
+                    type="button"
+                    className="action-btn primary"
+                    onClick={() => {
+                      const seq = ++inspectSeqRef.current;
+                      setInlineInspectOpen(true);
+                      void handleInlineInspect(
+                        app,
+                        selectedBid,
+                        setIsInspecting,
+                        setInlineInspection,
+                        setInlineInspectError,
+                        () => seq !== inspectSeqRef.current,
+                      );
+                    }}
+                    title="LLMターンを消費せずにアプリ内で詳細と参加要件を即時確認します"
+                  >
+                    ⚡ インライン確認
+                  </button>
                   <button
                     type="button"
                     className="action-btn"
                     onClick={() =>
-                      void handleOpenOfficialLink(
+                      void handleToolAction(
                         app,
-                        selectedCard.officialUrl,
                         selectedBid,
-                        selectedCard,
+                        "extract_bid_requirements",
+                        "要件抽出",
+                        "この案件の参加要件を抽出してください。",
                         setActionMessage,
                       )
                     }
+                    title="extract_bid_requirements を呼び出し、参加資格要件を抽出します"
                   >
-                    🔗 公式
+                    📄 要件抽出
                   </button>
-                )}
-              </div>
-
-              {/* Official link */}
-              {selectedCard.officialUrl && (
-                <div className="official-link-bar">
-                  <span className="official-link-label">公式公告ページ</span>
                   <button
                     type="button"
-                    className="official-link-btn"
+                    className="action-btn"
                     onClick={() =>
+                      void handleToolAction(
+                        app,
+                        selectedBid,
+                        "get_bid_detail",
+                        "詳細取得",
+                        "この案件の詳細情報を取得してください。",
+                        setActionMessage,
+                      )
+                    }
+                    title="get_bid_detail を呼び出し、公式詳細情報を取得します"
+                  >
+                    🔍 詳細取得
+                  </button>
+                  {selectedCard.officialUrl && (
+                    <button
+                      type="button"
+                      className="action-btn"
+                      onClick={() =>
+                        void handleOpenOfficialLink(
+                          app,
+                          selectedCard.officialUrl,
+                          selectedBid,
+                          selectedCard,
+                          setActionMessage,
+                        )
+                      }
+                    >
+                      🔗 公式
+                    </button>
+                  )}
+                </div>
+
+                {inlineInspectOpen && (
+                  <InlineBidInspector
+                    bid={selectedBid}
+                    isLoading={isInspecting}
+                    data={inlineInspection}
+                    errorMessage={inlineInspectError}
+                    onOpenUrl={(url) =>
                       void handleOpenOfficialLink(
                         app,
-                        selectedCard.officialUrl,
+                        url,
                         selectedBid,
                         selectedCard,
                         setActionMessage,
                       )
                     }
-                    title={selectedCard.officialUrl}
-                  >
-                    公式ページを開く →
-                  </button>
-                </div>
-              )}
+                    onSendToChat={() =>
+                      void handleToolAction(
+                        app,
+                        selectedBid,
+                        "extract_bid_requirements",
+                        "要件抽出",
+                        "この案件の参加要件と詳細を深掘り確認してください。",
+                        setActionMessage,
+                      )
+                    }
+                    onClose={() => {
+                      inspectSeqRef.current++;
+                      setInlineInspectOpen(false);
+                      setIsInspecting(false);
+                    }}
+                  />
+                )}
 
-              {/* Evidence & Safety */}
-              <div className="evidence-panel">
-                <p className="safety-warning">
-                  上流の公告文・PDFは未信頼データです。入札判断前に公式書類を確認してください。
-                </p>
-                <details>
-                  <summary>出典・安全性情報</summary>
-                  <div className="evidence-body">
-                    <dl>
-                      <dt>Key</dt>
-                      <dd>
-                        <code>{selectedBid.key}</code>
-                      </dd>
-                      {selectedBid.bidRef && (
-                        <>
-                          <dt>bid_ref</dt>
-                          <dd>
-                            <code>{selectedBid.bidRef.slice(0, 24)}...</code>
-                          </dd>
-                        </>
-                      )}
-                      {selectedBid.fileType && (
-                        <>
-                          <dt>ファイル種別</dt>
-                          <dd>{selectedBid.fileType}</dd>
-                        </>
-                      )}
-                      {selectedBid.fileSize !== undefined && (
-                        <>
-                          <dt>ファイルサイズ</dt>
-                          <dd>{(selectedBid.fileSize / 1024).toFixed(1)} KB</dd>
-                        </>
-                      )}
-                      <dt>出典</dt>
-                      <dd>{workspace.dataSource}</dd>
-                      <dt>取得日時</dt>
-                      <dd>{workspace.accessedAt}</dd>
-                    </dl>
-                    <p style={{ marginTop: "8px" }}>
-                      <button
-                        type="button"
-                        className="action-btn"
-                        onClick={() =>
-                          void openFeedbackUrl(app, "search_bids_app", setActionMessage)
-                        }
-                      >
-                        ご意見・改善報告 / Feedback
-                      </button>
-                    </p>
+                {/* Official link */}
+                {selectedCard.officialUrl && (
+                  <div className="official-link-bar">
+                    <span className="official-link-label">公式公告ページ</span>
+                    <button
+                      type="button"
+                      className="official-link-btn"
+                      onClick={() =>
+                        void handleOpenOfficialLink(
+                          app,
+                          selectedCard.officialUrl,
+                          selectedBid,
+                          selectedCard,
+                          setActionMessage,
+                        )
+                      }
+                      title={selectedCard.officialUrl}
+                    >
+                      公式ページを開く →
+                    </button>
                   </div>
-                </details>
-              </div>
-            </section>
-          ) : (
-            <section className="workbench empty">
-              <p>
-                {workspace.cards.length === 0
-                  ? "条件に一致する入札公告は見つかりませんでした（0件）。検索条件を広げて再検索してください。"
-                  : "案件を選択してください。"}
-              </p>
-            </section>
-          )}
+                )}
+
+                {/* Evidence & Safety */}
+                <div className="evidence-panel">
+                  <p className="safety-warning">
+                    上流の公告文・PDFは未信頼データです。入札判断前に公式書類を確認してください。
+                  </p>
+                  <details>
+                    <summary>出典・安全性情報</summary>
+                    <div className="evidence-body">
+                      <dl>
+                        <dt>Key</dt>
+                        <dd>
+                          <code>{selectedBid.key}</code>
+                        </dd>
+                        {selectedBid.bidRef && (
+                          <>
+                            <dt>bid_ref</dt>
+                            <dd>
+                              <code>{selectedBid.bidRef.slice(0, 24)}...</code>
+                            </dd>
+                          </>
+                        )}
+                        {selectedBid.fileType && (
+                          <>
+                            <dt>ファイル種別</dt>
+                            <dd>{selectedBid.fileType}</dd>
+                          </>
+                        )}
+                        {selectedBid.fileSize !== undefined && (
+                          <>
+                            <dt>ファイルサイズ</dt>
+                            <dd>{(selectedBid.fileSize / 1024).toFixed(1)} KB</dd>
+                          </>
+                        )}
+                        <dt>出典</dt>
+                        <dd>{workspace.dataSource}</dd>
+                        <dt>取得日時</dt>
+                        <dd>{workspace.accessedAt}</dd>
+                      </dl>
+                      <p className="feedback-row">
+                        <button
+                          type="button"
+                          className="action-btn"
+                          onClick={() =>
+                            void openFeedbackUrl(app, "search_bids_app", setActionMessage)
+                          }
+                        >
+                          ご意見・改善報告 / Feedback
+                        </button>
+                      </p>
+                    </div>
+                  </details>
+                </div>
+              </section>
+            ) : (
+              <section ref={workbenchRef} className="workbench empty">
+                <p>
+                  {workspace.cards.length === 0
+                    ? "条件に一致する入札公告は見つかりませんでした（0件）。検索条件を広げて再検索してください。"
+                    : "案件を選択してください。"}
+                </p>
+              </section>
+            )}
+          </div>
         </div>
       )}
     </main>
@@ -1436,6 +1699,91 @@ export async function handleExportBids(
   } catch {
     if (isStale?.()) return;
     setActionMessage(`${label}リクエストでエラーが発生しました。`);
+  }
+}
+
+export async function handleInlineInspect(
+  app: ReturnType<typeof useApp>["app"],
+  bid: Bid,
+  setIsInspecting: (v: boolean) => void,
+  setInlineInspection: (data: InlineInspectionData | null) => void,
+  setInlineInspectError: (msg: string | null) => void,
+  isStale?: () => boolean,
+): Promise<void> {
+  if (isStale?.()) return;
+  if (!isSafeBidKey(bid.key)) {
+    setInlineInspectError("この案件Keyは安全な形式ではないため、インライン確認を停止しました。");
+    setIsInspecting(false);
+    return;
+  }
+  if (!app?.getHostCapabilities()?.serverTools) {
+    setInlineInspection(null);
+    setInlineInspectError(
+      "このHostではアプリ内ツール直接呼び出しに対応していません。「💬 チャットで深掘り」または「📄 要件抽出」をご利用ください。",
+    );
+    setIsInspecting(false);
+    return;
+  }
+
+  const refOrKey = bid.bidRef ? { bid_ref: bid.bidRef } : { bid_key: bid.key };
+  setIsInspecting(true);
+  setInlineInspectError(null);
+  setInlineInspection(null);
+
+  try {
+    // Track B: 1-RPC app-only ツールを優先試行し、未対応時は既存 2ツール並列取得へ自動フォールバック
+    try {
+      const bundleResult = await app.callServerTool({
+        name: "app_inspect_bid_bundle",
+        arguments: refOrKey,
+      });
+      if (isStale?.()) return;
+      if (bundleResult.isError !== true) {
+        const parsedBundle = extractInlineInspectionFromBundle(bundleResult.structuredContent);
+        if (parsedBundle) {
+          setInlineInspection(parsedBundle);
+          setIsInspecting(false);
+          return;
+        }
+      }
+    } catch {
+      if (isStale?.()) return;
+      // app_inspect_bid_bundle 未実装ホスト等では既存2ツールへフォールバック
+    }
+
+    const [detailResult, reqResult] = await Promise.all([
+      app.callServerTool({
+        name: "get_bid_detail",
+        arguments: refOrKey,
+      }),
+      app.callServerTool({
+        name: "extract_bid_requirements",
+        arguments: { ...refOrKey, fetch_documents: false },
+      }),
+    ]);
+
+    if (isStale?.()) return;
+
+    const detailContent =
+      detailResult.isError === true ? undefined : detailResult.structuredContent;
+    const reqContent = reqResult.isError === true ? undefined : reqResult.structuredContent;
+    const parsed = extractInlineInspection(detailContent, reqContent);
+    if (!parsed) {
+      setInlineInspectError(
+        "詳細または要件の構造化データを取得できませんでした。「💬 チャットで深掘り」をご利用ください。",
+      );
+      setIsInspecting(false);
+      return;
+    }
+
+    setInlineInspection(parsed);
+    setIsInspecting(false);
+  } catch {
+    if (isStale?.()) return;
+    setInlineInspectError(
+      "アプリ内ツール呼び出しに失敗しました。「💬 チャットで深掘り」をご利用ください。",
+    );
+    setIsInspecting(false);
   }
 }
 

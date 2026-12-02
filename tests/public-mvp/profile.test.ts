@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { isToolVisibilityAppOnly } from "@modelcontextprotocol/ext-apps/app-bridge";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import request from "supertest";
@@ -28,6 +29,8 @@ const EXPECTED_PUBLIC_MVP_TOOLS = [
   "export_bid_shortlist",
   "search_bids_app",
 ].sort();
+
+const EXPECTED_APP_ONLY_TOOLS = ["app_inspect_bid_bundle"].sort();
 
 const EXCLUDED_PRO_TOOLS = [
   "explain_bid_fit",
@@ -84,8 +87,15 @@ describe("U2-R: Public MVP Profile & Zero Billing Acceptance (S01, S02, S03, S04
     const [ct1, st1] = InMemoryTransport.createLinkedPair();
     await Promise.all([serverExplicit.connect(st1), client1.connect(ct1)]);
     const list1 = await client1.listTools();
-    const toolNames1 = list1.tools.map((t) => t.name).sort();
-    expect(toolNames1).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    const modelTools1 = list1.tools
+      .filter((t) => !isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    const appTools1 = list1.tools.filter((t) => isToolVisibilityAppOnly(t));
+    expect(modelTools1).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    expect(appTools1.map((t) => t.name).sort()).toEqual(EXPECTED_APP_ONLY_TOOLS);
+    expect(appTools1[0]?.annotations?.readOnlyHint).toBe(true);
+    expect(appTools1[0]?.annotations?.destructiveHint).toBe(false);
     await client1.close();
     await serverExplicit.close();
 
@@ -95,8 +105,16 @@ describe("U2-R: Public MVP Profile & Zero Billing Acceptance (S01, S02, S03, S04
     const [ct2, st2] = InMemoryTransport.createLinkedPair();
     await Promise.all([serverDefault.connect(st2), client2.connect(ct2)]);
     const list2 = await client2.listTools();
-    const toolNames2 = list2.tools.map((t) => t.name).sort();
-    expect(toolNames2).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    const modelTools2 = list2.tools
+      .filter((t) => !isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    const appTools2 = list2.tools
+      .filter((t) => isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    expect(modelTools2).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    expect(appTools2).toEqual(EXPECTED_APP_ONLY_TOOLS);
     await client2.close();
     await serverDefault.close();
   });
@@ -148,9 +166,20 @@ describe("U2-R: Public MVP Profile & Zero Billing Acceptance (S01, S02, S03, S04
       throw new Error(`HTTP /mcp failed with ${res.status}: ${res.text}`);
     }
 
-    const tools = (res.body?.result?.tools ?? []) as Array<{ name: string }>;
-    const toolNames = tools.map((t) => t.name).sort();
-    expect(toolNames).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    const tools = (res.body?.result?.tools ?? []) as Array<{
+      name: string;
+      _meta?: Record<string, unknown>;
+    }>;
+    const modelToolNames = tools
+      .filter((t) => !isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    const appToolNames = tools
+      .filter((t) => isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    expect(modelToolNames).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    expect(appToolNames).toEqual(EXPECTED_APP_ONLY_TOOLS);
   });
 
   it("S02: excluded tools are not registered and direct tools/call returns tool not found", async () => {
@@ -361,10 +390,18 @@ describe("U2-R: Public MVP Profile & Zero Billing Acceptance (S01, S02, S03, S04
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await Promise.all([server.connect(st), client.connect(ct)]);
 
-    // Tools list must strictly match 7 public MVP tools
+    // Tools list must strictly match 7 model-visible tools + 1 read-only app-only helper
     const toolList = await client.listTools();
-    const toolNames = toolList.tools.map((t) => t.name).sort();
-    expect(toolNames).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    const modelToolNames = toolList.tools
+      .filter((t) => !isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    const appToolNames = toolList.tools
+      .filter((t) => isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    expect(modelToolNames).toEqual(EXPECTED_PUBLIC_MVP_TOOLS);
+    expect(appToolNames).toEqual(EXPECTED_APP_ONLY_TOOLS);
 
     // Call export_bid_shortlist with successful mock search
     const exportRes = await client.callTool({

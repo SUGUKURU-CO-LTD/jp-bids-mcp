@@ -172,3 +172,90 @@ function computePriorityLabel(score: number): BidCardViewModel["priorityLabel"] 
   }
   return "skip";
 }
+
+export type WorkspaceSortMode = "default" | "score_desc" | "deadline_asc";
+
+export interface WorkspaceFilterState {
+  onlyActiveDeadline: boolean;
+  onlyWithPdf: boolean;
+  category: string;
+  sortBy: WorkspaceSortMode;
+}
+
+export const DEFAULT_WORKSPACE_FILTER: WorkspaceFilterState = {
+  onlyActiveDeadline: false,
+  onlyWithPdf: false,
+  category: "all",
+  sortBy: "default",
+};
+
+export interface CardScoreLookup {
+  readonly score: number;
+  readonly priority: "pursue" | "review" | "skip";
+}
+
+/**
+ * WCAG 1.4.1（色のみに依存しない情報伝達）向けの非色依存ラベルと記号を返す。
+ */
+export function getPriorityDisplay(priority: "pursue" | "review" | "skip"): {
+  icon: string;
+  label: string;
+} {
+  if (priority === "pursue") {
+    return { icon: "★", label: "追う" };
+  }
+  if (priority === "review") {
+    return { icon: "▲", label: "要確認" };
+  }
+  return { icon: "−", label: "見送り" };
+}
+
+/**
+ * 案件カード一覧を純粋関数として絞り込み・並び替えする（元配列は変更しない）。
+ */
+export function filterAndSortCards(
+  cards: readonly BidCardViewModel[],
+  rankingScores: ReadonlyMap<string, CardScoreLookup>,
+  filter: WorkspaceFilterState,
+): BidCardViewModel[] {
+  const filtered = cards.filter((card) => {
+    if (filter.onlyActiveDeadline && card.deadlineUrgency === "overdue") {
+      return false;
+    }
+    if (filter.onlyWithPdf && !card.hasPdf) {
+      return false;
+    }
+    if (filter.category !== "all" && card.category !== filter.category) {
+      return false;
+    }
+    return true;
+  });
+
+  if (filter.sortBy === "default") {
+    return filtered;
+  }
+
+  return [...filtered].sort((a, b) => {
+    if (filter.sortBy === "score_desc") {
+      const scoreA = rankingScores.get(a.key)?.score ?? a.serverScore ?? -1;
+      const scoreB = rankingScores.get(b.key)?.score ?? b.serverScore ?? -1;
+      if (scoreA !== scoreB) {
+        return scoreB - scoreA;
+      }
+      return 0;
+    }
+
+    const daysA =
+      a.daysUntilDeadline !== null && a.daysUntilDeadline >= 0
+        ? a.daysUntilDeadline
+        : Number.POSITIVE_INFINITY;
+    const daysB =
+      b.daysUntilDeadline !== null && b.daysUntilDeadline >= 0
+        ? b.daysUntilDeadline
+        : Number.POSITIVE_INFINITY;
+    if (daysA !== daysB) {
+      return daysA - daysB;
+    }
+    return 0;
+  });
+}

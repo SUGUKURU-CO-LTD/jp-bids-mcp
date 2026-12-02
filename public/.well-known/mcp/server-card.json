@@ -2212,14 +2212,7 @@
             "additionalProperties": false
           }
         },
-        "required": [
-          "format",
-          "filename",
-          "rankedCount",
-          "columns",
-          "attribution",
-          "scoringPolicy"
-        ],
+        "required": ["format", "filename", "rankedCount", "columns", "attribution", "scoringPolicy"],
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false
       },
@@ -2234,7 +2227,7 @@
     {
       "name": "search_bids_app",
       "title": "AI Bid Workspace",
-      "description": "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントではAI Bid Workspaceとして検索結果を表示する。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。",
+      "description": "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントでは官公需入札ワークスペース（AI Bid Workspace）として検索結果を表示する。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。Search Japanese public tenders and render the interactive MCP Apps workspace UI (or return text + structuredContent fallback). Cari tender pengadaan pemerintah Jepang dan tampilkan ruang kerja UI interaktif MCP Apps.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2642,6 +2635,293 @@
       "_meta": {
         "ui": {
           "resourceUri": "ui://jp-bids/search-results.html"
+        },
+        "ui/resourceUri": "ui://jp-bids/search-results.html"
+      }
+    },
+    {
+      "name": "app_inspect_bid_bundle",
+      "title": "アプリ内入札詳細・要件一括取得",
+      "description": "MCP Apps UI（官公需入札ワークスペース）専用の読み取り専用ヘルパー。1回の呼び出しで bid_ref または bid_key から詳細・参加要件チェックリスト・不足項目を返す（PDF本文は取得・保存しない）。App-only read-only helper returning bid detail and metadata requirement checklist in one RPC. Alat khusus UI (read-only) untuk detail tender dan daftar persyaratan metadata dalam satu panggilan.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bid_ref": {
+            "description": "search_bids_app / rank_bids が返した署名付き bid_ref トークン（優先）",
+            "type": "string",
+            "minLength": 1
+          },
+          "bid_key": {
+            "description": "search_bids_app が返した入札 Key",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bid": {
+            "type": "object",
+            "properties": {
+              "resultId": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "externalDocumentUri": {
+                "type": "string"
+              },
+              "projectName": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string"
+              },
+              "fileType": {
+                "type": "string"
+              },
+              "fileSize": {
+                "type": "number",
+                "minimum": 0
+              },
+              "lgCode": {
+                "type": "string"
+              },
+              "prefectureName": {
+                "type": "string"
+              },
+              "cityCode": {
+                "type": "string"
+              },
+              "cityName": {
+                "type": "string"
+              },
+              "organizationName": {
+                "type": "string"
+              },
+              "certification": {
+                "type": "string"
+              },
+              "cftIssueDate": {
+                "type": "string"
+              },
+              "periodEndTime": {
+                "type": "string"
+              },
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["物品", "工事", "役務"]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "procedureType": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "location": {
+                "type": "string"
+              },
+              "tenderSubmissionDeadline": {
+                "type": "string"
+              },
+              "openingTendersEvent": {
+                "type": "string"
+              },
+              "itemCode": {
+                "type": "string"
+              },
+              "projectDescription": {
+                "type": "string"
+              },
+              "attachments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "uri": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name", "uri"],
+                  "additionalProperties": false
+                }
+              },
+              "bidRef": {
+                "type": "string"
+              },
+              "attachmentsTruncated": {
+                "type": "boolean"
+              },
+              "truncatedReason": {
+                "type": "string"
+              }
+            },
+            "required": ["resultId", "key", "projectName"],
+            "additionalProperties": false
+          },
+          "resolution": {
+            "type": "string",
+            "enum": ["snapshot", "cache", "upstream"]
+          },
+          "fetchedAt": {
+            "type": "string"
+          },
+          "knownRequirements": {
+            "type": "object",
+            "properties": {
+              "organizationName": {
+                "type": "string"
+              },
+              "prefectureName": {
+                "type": "string"
+              },
+              "cityName": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "procedureType": {
+                "type": "string"
+              },
+              "certification": {
+                "type": "string"
+              },
+              "noticeDate": {
+                "type": "string"
+              },
+              "tenderSubmissionDeadline": {
+                "type": "string"
+              },
+              "openingTendersEvent": {
+                "type": "string"
+              },
+              "periodEndTime": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "documentTargets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "uri": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["official_page", "attachment", "unknown"]
+                },
+                "recommendedProcessor": {
+                  "type": "string",
+                  "enum": [
+                    "manual_review",
+                    "gemini_document_understanding",
+                    "document_ai_layout_parser"
+                  ]
+                }
+              },
+              "required": ["label", "uri", "kind", "recommendedProcessor"],
+              "additionalProperties": false
+            }
+          },
+          "missingRequirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "extractionWarnings": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attribution": {
+            "type": "object",
+            "properties": {
+              "dataSource": {
+                "type": "string",
+                "const": "中小企業庁 官公需情報ポータルサイト"
+              },
+              "apiEndpoint": {
+                "type": "string",
+                "const": "http://www.kkj.go.jp/api/"
+              },
+              "licenseUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "serviceDisclaimer": {
+                "type": "string"
+              },
+              "accessedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "dataSource",
+              "apiEndpoint",
+              "licenseUrl",
+              "serviceDisclaimer",
+              "accessedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "bid",
+          "resolution",
+          "knownRequirements",
+          "documentTargets",
+          "missingRequirements",
+          "extractionWarnings",
+          "attribution"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://jp-bids/search-results.html",
+          "visibility": ["app"]
         },
         "ui/resourceUri": "ui://jp-bids/search-results.html"
       }

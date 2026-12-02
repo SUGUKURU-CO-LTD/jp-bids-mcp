@@ -5,9 +5,17 @@ import {
   registerAppTool,
 } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { z } from "zod";
 import type { KkjClient } from "../api/kkj-client.js";
-import { BidSearchResultSchema } from "../domain/bid.js";
+import { AttributionSchema, createAttribution } from "../domain/attribution.js";
+import {
+  BidRequirementExtractionSchema,
+  BidSchema,
+  BidSearchResultSchema,
+} from "../domain/bid.js";
 import { signBidRef } from "../domain/bid-ref.js";
+import { extractBidRequirements } from "../domain/bid-requirements.js";
+import { resolveBid } from "../domain/bid-resolver.js";
 import { toolError } from "../lib/tool-result.js";
 import {
   buildSearchBidsParams,
@@ -25,7 +33,7 @@ export function registerSearchResultsApp(server: McpServer, client: KkjClient): 
     {
       title: "AI Bid Workspace",
       description:
-        "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントではAI Bid Workspaceとして検索結果を表示する。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。",
+        "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントでは官公需入札ワークスペース（AI Bid Workspace）として検索結果を表示する。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。Search Japanese public tenders and render the interactive MCP Apps workspace UI (or return text + structuredContent fallback). Cari tender pengadaan pemerintah Jepang dan tampilkan ruang kerja UI interaktif MCP Apps.",
       inputSchema: searchBidsInputSchema,
       outputSchema: BidSearchResultSchema.shape,
       annotations: {
@@ -65,6 +73,81 @@ export function registerSearchResultsApp(server: McpServer, client: KkjClient): 
           error,
           "官公需入札検索テーブルで一時的なエラーが発生しました。条件を絞って再実行してください。",
         );
+      }
+    },
+  );
+
+  registerAppTool(
+    server,
+    "app_inspect_bid_bundle",
+    {
+      title: "アプリ内入札詳細・要件一括取得",
+      description:
+        "MCP Apps UI（官公需入札ワークスペース）専用の読み取り専用ヘルパー。1回の呼び出しで bid_ref または bid_key から詳細・参加要件チェックリスト・不足項目を返す（PDF本文は取得・保存しない）。App-only read-only helper returning bid detail and metadata requirement checklist in one RPC. Alat khusus UI (read-only) untuk detail tender dan daftar persyaratan metadata dalam satu panggilan.",
+      inputSchema: {
+        bid_ref: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("search_bids_app / rank_bids が返した署名付き bid_ref トークン（優先）"),
+        bid_key: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("search_bids_app が返した入札 Key"),
+      },
+      outputSchema: {
+        bid: BidSchema,
+        resolution: z.enum(["snapshot", "cache", "upstream"]),
+        fetchedAt: z.string().optional(),
+        knownRequirements: BidRequirementExtractionSchema.shape.knownRequirements,
+        documentTargets: BidRequirementExtractionSchema.shape.documentTargets,
+        missingRequirements: BidRequirementExtractionSchema.shape.missingRequirements,
+        extractionWarnings: BidRequirementExtractionSchema.shape.extractionWarnings,
+        attribution: AttributionSchema,
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
+      _meta: {
+        ui: {
+          resourceUri: SEARCH_RESULTS_APP_URI,
+          visibility: ["app"],
+        },
+      },
+    },
+    async (args) => {
+      try {
+        const resolved = await resolveBid({
+          client,
+          bid_ref: args.bid_ref,
+          bid_key: args.bid_key,
+        });
+        const extraction = extractBidRequirements(resolved.bid, createAttribution());
+        const bundle = {
+          bid: resolved.bid,
+          resolution: resolved.resolution,
+          ...(resolved.fetchedAt ? { fetchedAt: resolved.fetchedAt } : {}),
+          knownRequirements: extraction.knownRequirements,
+          documentTargets: extraction.documentTargets,
+          missingRequirements: extraction.missingRequirements,
+          extractionWarnings: extraction.extractionWarnings,
+          attribution: extraction.attribution,
+        };
+        return {
+          content: [
+            {
+              type: "text" as const,
+              text: `${resolved.bid.projectName} (${resolved.bid.key}) — 取得方式: ${resolved.resolution} / 要確認: ${extraction.missingRequirements.length}件`,
+            },
+          ],
+          structuredContent: bundle,
+        };
+      } catch (error) {
+        return toolError(error, "アプリ内詳細・要件の一括取得でエラーが発生しました。");
       }
     },
   );

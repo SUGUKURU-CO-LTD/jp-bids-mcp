@@ -395,7 +395,7 @@ const ALLOWED_SERVER_NAMES = new Set(["JP Bids", "jp-bids-mcp", "io.github.suguk
 // Canonical KKJ attribution string
 const CANONICAL_KKJ_ATTRIBUTION = "中小企業庁 官公需情報ポータルサイト";
 
-// Expected 7 public MVP tools
+// Expected 7 model-visible public MVP tools
 export const EXPECTED_PUBLIC_MVP_TOOLS = [
   "search_bids",
   "list_recent_bids",
@@ -405,6 +405,9 @@ export const EXPECTED_PUBLIC_MVP_TOOLS = [
   "export_bid_shortlist",
   "search_bids_app",
 ];
+
+// Expected app-only helper tools (_meta.ui.visibility = ["app"])
+export const EXPECTED_PUBLIC_MVP_APP_ONLY_TOOLS = ["app_inspect_bid_bundle"];
 
 // Excluded internal / full_local tools that must never appear in public_mvp
 const EXCLUDED_PRO_AND_LOCAL_TOOLS = [
@@ -606,16 +609,30 @@ export async function runT02() {
 
     const toolList = await client.listTools();
     const toolsArray = toolList.tools || [];
-    const toolNames = toolsArray.map((t) => t.name).sort();
+    const isAppOnlyTool = (tool) => {
+      const vis = tool?._meta?.ui?.visibility;
+      return Array.isArray(vis) && vis.length === 1 && vis[0] === "app";
+    };
+    const modelTools = toolsArray.filter((t) => !isAppOnlyTool(t));
+    const appOnlyTools = toolsArray.filter((t) => isAppOnlyTool(t));
+    const toolNames = modelTools.map((t) => t.name).sort();
+    const appOnlyNames = appOnlyTools.map((t) => t.name).sort();
     const expected = [...EXPECTED_PUBLIC_MVP_TOOLS].sort();
+    const expectedAppOnly = [...EXPECTED_PUBLIC_MVP_APP_ONLY_TOOLS].sort();
 
-    // T02-A: Public 7 tools match exactly
-    const match =
+    // T02-A: Public 7 model-visible tools + 1 read-only app-only helper match exactly
+    const modelMatch =
       toolNames.length === expected.length && toolNames.every((v, i) => v === expected[i]);
-    if (!match) {
+    const appOnlyMatch =
+      appOnlyNames.length === expectedAppOnly.length &&
+      appOnlyNames.every((v, i) => v === expectedAppOnly[i]) &&
+      appOnlyTools.every(
+        (t) => t.annotations?.readOnlyHint === true && t.annotations?.destructiveHint === false,
+      );
+    if (!modelMatch || !appOnlyMatch) {
       throw new AcceptanceAssertionError(
         "T02-A",
-        `T02-A FAIL: Tools mismatch. Expected [${expected.join(", ")}], got [${toolNames.join(", ")}]`,
+        `T02-A FAIL: Tools mismatch. Expected model=[${expected.join(", ")}] appOnly=[${expectedAppOnly.join(", ")}], got model=[${toolNames.join(", ")}] appOnly=[${appOnlyNames.join(", ")}]`,
         "ASSERTION",
         subResults,
       );
@@ -624,13 +641,18 @@ export async function runT02() {
       execution: "COMPLETED",
       assertion: "PASS",
       evidence: "PRESENT",
-      evidenceRef: `toolList.tools matched exactly 7 public MVP tools: ${toolNames.join(", ")}`,
-      evidenceValue: { toolCount: toolNames.length, tools: toolNames },
-      detail: `All 7 public MVP tools present: ${toolNames.join(", ")}`,
+      evidenceRef: `toolList.tools matched 7 model-visible tools (${toolNames.join(", ")}) + 1 read-only app-only helper (${appOnlyNames.join(", ")})`,
+      evidenceValue: {
+        toolCount: toolNames.length,
+        tools: toolNames,
+        appOnlyTools: appOnlyNames,
+      },
+      detail: `All 7 model-visible tools + 1 read-only app-only helper present: ${toolNames.join(", ")} | appOnly: ${appOnlyNames.join(", ")}`,
     };
 
     // T02-B: Excluded 15 full_local/Pro tools absent and every tool has name, description, inputSchema
-    const leaked = toolNames.filter((name) => EXCLUDED_PRO_AND_LOCAL_TOOLS.includes(name));
+    const allNames = toolsArray.map((t) => t.name);
+    const leaked = allNames.filter((name) => EXCLUDED_PRO_AND_LOCAL_TOOLS.includes(name));
     const schemaValid = toolsArray.every(
       (t) =>
         typeof t.name === "string" &&
@@ -2438,11 +2460,20 @@ export async function runT10() {
       arguments: { bid_key: "NON-EXISTENT-KEY-99999" },
     });
     const postErrorTools = await client.listTools();
+    const postErrorModelTools = (postErrorTools.tools ?? []).filter((t) => {
+      const vis = t?._meta?.ui?.visibility;
+      return !(Array.isArray(vis) && vis.length === 1 && vis[0] === "app");
+    });
+    const postErrorAppOnlyTools = (postErrorTools.tools ?? []).filter((t) => {
+      const vis = t?._meta?.ui?.visibility;
+      return Array.isArray(vis) && vis.length === 1 && vis[0] === "app";
+    });
     if (
       !tamperedRes.isError ||
       !badDateRes.isError ||
       !missingKeyRes.isError ||
-      postErrorTools.tools?.length !== 7
+      postErrorModelTools.length !== EXPECTED_PUBLIC_MVP_TOOLS.length ||
+      postErrorAppOnlyTools.length !== EXPECTED_PUBLIC_MVP_APP_ONLY_TOOLS.length
     ) {
       throw new AcceptanceAssertionError(
         "T10-B",
