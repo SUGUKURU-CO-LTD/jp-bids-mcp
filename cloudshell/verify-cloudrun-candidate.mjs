@@ -17,7 +17,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 
-const EXPECTED_TOOLS = [
+const EXPECTED_MODEL_TOOLS = [
   "export_bid_shortlist",
   "extract_bid_requirements",
   "get_bid_detail",
@@ -26,6 +26,26 @@ const EXPECTED_TOOLS = [
   "search_bids",
   "search_bids_app",
 ];
+
+const ALLOWED_APP_ONLY_TOOLS = new Set(["app_inspect_bid_bundle"]);
+
+function isAppOnlyTool(tool) {
+  const vis = tool?._meta?.ui?.visibility;
+  return Array.isArray(vis) && vis.length === 1 && vis[0] === "app";
+}
+
+function matchesPublicMvpToolSet(rawTools) {
+  if (!Array.isArray(rawTools)) return false;
+  const modelTools = rawTools
+    .filter((t) => !isAppOnlyTool(t))
+    .map((t) => t.name)
+    .sort();
+  const appOnlyTools = rawTools.filter((t) => isAppOnlyTool(t)).map((t) => t.name);
+  return (
+    JSON.stringify(modelTools) === JSON.stringify(EXPECTED_MODEL_TOOLS) &&
+    appOnlyTools.every((name) => ALLOWED_APP_ONLY_TOOLS.has(name))
+  );
+}
 
 const ALLOWED_SERVER_NAMES = new Set(["JP Bids", "jp-bids-mcp", "io.github.sugukurukabe/jp-bids"]);
 
@@ -145,7 +165,7 @@ async function main() {
       "C06_SERVER_CARD",
       cardRes.status === 200 &&
         cardJson?.serverInfo?.version === expectedVersion &&
-        JSON.stringify(cardTools) === JSON.stringify(EXPECTED_TOOLS),
+        matchesPublicMvpToolSet(cardJson?.tools),
       `Server card v${cardJson?.serverInfo?.version} with ${cardTools.length} tools`,
       { version: cardJson?.serverInfo?.version ?? null, toolCount: cardTools.length },
     );
@@ -345,8 +365,7 @@ async function main() {
       : [];
     recordCheck(
       "C14_MCP_2025_TOOLS_7",
-      tools2025Res.status === 200 &&
-        JSON.stringify(tools2025Names) === JSON.stringify(EXPECTED_TOOLS),
+      tools2025Res.status === 200 && matchesPublicMvpToolSet(tools2025Json?.result?.tools),
       `2025-11-25 tools/list returned ${tools2025Names.length} tools`,
       { status: tools2025Res.status, tools: tools2025Names },
     );
@@ -380,8 +399,7 @@ async function main() {
       : [];
     recordCheck(
       "C15_MCP_2026_TOOLS_7",
-      tools2026Res.status === 200 &&
-        JSON.stringify(tools2026Names) === JSON.stringify(EXPECTED_TOOLS),
+      tools2026Res.status === 200 && matchesPublicMvpToolSet(tools2026Json?.result?.tools),
       `2026-07-28 tools/list status=${tools2026Res.status}, count=${tools2026Names.length}`,
       { status: tools2026Res.status, tools: tools2026Names },
     );

@@ -8,6 +8,7 @@
  */
 
 import { readFile } from "node:fs/promises";
+import { isToolVisibilityAppOnly } from "@modelcontextprotocol/ext-apps/app-bridge";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import request from "supertest";
@@ -25,6 +26,7 @@ const EXPECTED_TOOL_ANNOTATIONS: Record<
 > = {
   search_bids: { readOnlyHint: true, destructiveHint: false },
   search_bids_app: { readOnlyHint: true, destructiveHint: false },
+  app_inspect_bid_bundle: { readOnlyHint: true, destructiveHint: false },
   rank_bids: { readOnlyHint: true, destructiveHint: false },
   list_recent_bids: { readOnlyHint: true, destructiveHint: false },
   get_bid_detail: { readOnlyHint: true, destructiveHint: false },
@@ -199,28 +201,36 @@ describe("Anthropic review: tool annotations", () => {
 });
 
 describe("Anthropic review: Free vs Pro tier surface", () => {
-  it("Free tier / Public MVP exposes exactly the 7 documented tools (no Pro tools)", async () => {
+  it("Free tier / Public MVP exposes exactly the 7 documented model-visible tools + 1 app-only helper", async () => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const server = createJpBidsServer({ tier: "free" });
     const client = new Client({ name: "free-tier-test", version: "0.1.0" });
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
 
     const { tools } = await client.listTools();
-    const names = tools.map((t) => t.name).sort();
-    expect(names).toEqual([...FREE_TIER_TOOLS].sort());
+    const modelNames = tools
+      .filter((t) => !isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    const appNames = tools
+      .filter((t) => isToolVisibilityAppOnly(t))
+      .map((t) => t.name)
+      .sort();
+    expect(modelNames).toEqual([...FREE_TIER_TOOLS].sort());
+    expect(appNames).toEqual(["app_inspect_bid_bundle"]);
 
     await client.close();
     await server.close();
   });
 
-  it("Pro tier exposes all 22 tools", async () => {
+  it("Pro tier exposes all 23 tools (22 model-visible + 1 app-only helper)", async () => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const server = createJpBidsServer({ tier: "pro" });
     const client = new Client({ name: "pro-tier-test", version: "0.1.0" });
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
 
     const { tools } = await client.listTools();
-    expect(tools.length).toBe(22);
+    expect(tools.length).toBe(23);
 
     await client.close();
     await server.close();
@@ -298,14 +308,14 @@ describe("Anthropic review: HTTP MCP session", () => {
     expect(response.headers["www-authenticate"]).toContain("Bearer");
   });
 
-  it("full MCP session via InMemoryTransport: initialize → tools/list returns 22 Pro tools", async () => {
+  it("full MCP session via InMemoryTransport: initialize → tools/list returns 23 Pro tools (incl. 1 app-only helper)", async () => {
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
     const server = createJpBidsServer({ tier: "pro" });
     const client = new Client({ name: "session-test", version: "0.1.0" });
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
 
     const { tools } = await client.listTools();
-    expect(tools.length).toBe(22);
+    expect(tools.length).toBe(23);
     expect(tools.map((t) => t.name)).toContain("search_bids");
     expect(tools.map((t) => t.name)).toContain("extract_bid_requirements");
 

@@ -2,6 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isToolVisibilityAppOnly } from "@modelcontextprotocol/ext-apps/app-bridge";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { JSONRPCErrorResponseSchema } from "@modelcontextprotocol/sdk/types.js";
@@ -137,8 +138,16 @@ describe("MCP v0.10.1 specification, protocol adapter & security hardening", () 
       })
       .expect(200);
     expect(p01.headers["mcp-protocol-version"]).toBe("2026-07-28");
-    const p01Tools = (p01.body as { result?: { tools?: Array<{ name: string }> } }).result?.tools;
-    expect(p01Tools?.length).toBe(7);
+    const p01Tools =
+      (
+        p01.body as {
+          result?: { tools?: Array<{ name: string; _meta?: Record<string, unknown> }> };
+        }
+      ).result?.tools ?? [];
+    expect(p01Tools.filter((t) => !isToolVisibilityAppOnly(t))).toHaveLength(7);
+    expect(p01Tools.filter((t) => isToolVisibilityAppOnly(t)).map((t) => t.name)).toEqual([
+      "app_inspect_bid_bundle",
+    ]);
 
     // P02: 2026-07-28 resources/read with Mcp-Name === params.uri -> 200 with 1 content item
     const p02 = await request(app)
@@ -448,7 +457,16 @@ describe("MCP v0.10.1 specification, protocol adapter & security hardening", () 
       .set("MCP-Protocol-Version", "2025-11-25")
       .send({ jsonrpc: "2.0", id: "L01", method: "tools/list", params: {} })
       .expect(200);
-    expect((l01.body as { result?: { tools?: unknown[] } }).result?.tools?.length).toBe(7);
+    const l01Tools =
+      (
+        l01.body as {
+          result?: { tools?: Array<{ name: string; _meta?: Record<string, unknown> }> };
+        }
+      ).result?.tools ?? [];
+    expect(l01Tools.filter((t) => !isToolVisibilityAppOnly(t))).toHaveLength(7);
+    expect(l01Tools.filter((t) => isToolVisibilityAppOnly(t)).map((t) => t.name)).toEqual([
+      "app_inspect_bid_bundle",
+    ]);
 
     // L02: 2025-11-25 resources/read without Mcp-Method/Mcp-Name
     const l02 = await request(app)

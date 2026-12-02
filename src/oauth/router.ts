@@ -3,6 +3,7 @@
 // Endpoint OAuth 2.0 (RFC 8414 / RFC 9728 / RFC 7591 / PKCE)
 
 import express, { type NextFunction, type Request, type Response, Router } from "express";
+import { getBranding } from "../lib/branding.js";
 import { resolveOAuthRateLimitKey } from "../lib/edge-telemetry.js";
 import { generateId, signJwt, verifyJwt, verifyPkceS256 } from "./jwt.js";
 import { MemoryOAuthStore, type OAuthClientRecord, type OAuthStore } from "./store.js";
@@ -39,10 +40,11 @@ function consentHtml(p: {
   codeChallengeMethod: string;
   resource: string;
 }): string {
+  const brand = getBranding();
   return `<!DOCTYPE html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Authorize — JP Bids</title>
+<title>Authorize — ${esc(brand.serviceName)}</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:400px;margin:4rem auto;padding:0 1rem;color:#1a1a1a}
 h1{font-size:1.3rem;margin-bottom:.3rem}.sub{color:#666;font-size:.85rem;margin-bottom:1.5rem}
@@ -54,11 +56,11 @@ button{padding:.6rem 1.4rem;border-radius:6px;border:1px solid #d1d5db;cursor:po
 .deny{background:#fff}.deny:hover{background:#f3f4f6}
 </style></head>
 <body>
-<h1>JP Bids</h1>
-<p class="sub">日本の官公需入札検索 MCP サーバー<br>Japanese Government Procurement MCP Server</p>
+<h1>${esc(brand.serviceName)}</h1>
+<p class="sub">官公需入札ワークスペース (${esc(brand.serviceShortName)}) — 日本の官公需入札検索 MCP サーバー<br>Japanese Government Procurement MCP Server</p>
 <div class="card">
-<p><strong>${esc(p.clientName)}</strong> が JP Bids へのアクセスを求めています。<br>
-<strong>${esc(p.clientName)}</strong> is requesting access to JP Bids.</p>
+<p><strong>${esc(p.clientName)}</strong> が ${esc(brand.serviceName)} へのアクセスを求めています。<br>
+<strong>${esc(p.clientName)}</strong> is requesting access to ${esc(brand.serviceName)}.</p>
 <p style="margin:.8rem 0 0"><span class="scope">${esc(p.scope)}</span></p>
 <p style="color:#666;font-size:.85rem;margin-top:.8rem">入札情報への読み取り専用アクセスを許可します。個人情報は収集しません。<br>
 Read-only access to Japanese government procurement bid data. No personal data is collected.</p>
