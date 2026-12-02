@@ -71,32 +71,42 @@ Tasks capabilityは広告しません（すべての検索・比較・CSV出力�
 
 | フィールド | 値 |
 |---|---|
-| Server name (100 chars max) | `JP Bids` |
-| Tagline (55 chars max) | `Japan government procurement bid search & CSV workspace` |
+| Server name (100 chars max) | `官公需入札ワークスペース (JP Bids)` |
+| Tagline (200 chars max / 推奨) | `全国の官公需入札をClaude画面内で検索・比較・16列CSV整理｜Interactive MCP Apps workspace for Japan government tenders (KKJ).` |
+| Tagline フォールバック (55 chars max 制限時) | `全国の官公需入札をClaude内で検索・比較・16列CSV出力 (JP Bids)` |
 | Description (2000 chars max) | 下記参照 |
-| Categories (1–5) | `Government & Public Sector`, `Data & Analytics`, `Productivity` |
+| Categories (1–5) | `Data & Analytics`, `Productivity`（ポータル選択肢に `Government & Public Sector` が存在しないことを実画面で確認済み） |
 | Documentation URL | `https://github.com/sugukurukabe/koko-call-mcp` |
 | Privacy Policy URL | `https://mcp.bid-jp.com/privacy` |
-| Terms of Service URL | `https://mcp.bid-jp.com/terms` |
+| Terms of Service URL | `https://mcp.bid-jp.com/terms`（公開済みサーバーでは審査用リンク欄がロックされている場合あり） |
 | Support contact | `mcp@bid-jp.com` (または GitHub Issues) |
 | Icon | `https://mcp.bid-jp.com/favicon.png` |
-| URL slug | `jp-bids` |
+| URL slug | `jp-bids-mcp-connector`（公開済みのためロック済み・公開URL: `https://claude.ai/directory/jp-bids-mcp-connector`） |
+
+> **命名・表示境界メモ**:
+> - `(JP Bids)` 併記により、Claude ディレクトリ（日本語表示名）→ OAuth 同意画面（`JP Bids`）→ Claude 内 MCP App UI（`JP Bids MCP` / `AI Bid Workspace`）→ 公式サイト（`mcp.bid-jp.com`）の4画面の整合性と、英語検索ヒットの両立を図ります。
+> - `URL slug`（`jp-bids-mcp-connector`）は既公開コネクタでロック済みのため変更不可・そのまま維持します。
+> - OpenAI ChatGPT Apps 審査（`C-OhjkNa7dfksZ`、完了目安 `2026-12-14`）完了までは本番サーバー・OAuth設定・ツール定義を変更せず、Claude ディレクトリ表示項目のみ更新します。
 
 ### Description (2000文字以内)
 
 ```text
-JP Bids MCP (v0.10.2) は、中小企業庁 官公需情報ポータルサイト (KKJ) の公開入札公告を Claude との会話で検索・比較・確認・CSV出力できる読み取り専用MCPサーバーです。完全無料で提供され、KKJや外部システムへの書き込み・代理入札・課金処理は一切行いません。
+官公需入札ワークスペース (JP Bids) は、中小企業庁 官公需情報ポータルサイト (KKJ) の公開入札公告を Claude の会話と対話型サイドパネル（AI Bid Workspace）で検索・比較・要件確認・16列CSV出力まで完結できる、完全無料・読み取り専用のMCPコネクタ（v0.10.2）です。KKJや外部システムへの書き込み・代理入札・課金処理は一切行いません。
 
-主な機能 / Key features (全7ツール・無料):
-- 官公需入札検索 (`search_bids` / `list_recent_bids`) — 47都道府県・調達区分（物品/工事/役務）・キーワード・公告日/締切日で検索
-- AI Bid Workspace (`search_bids_app`) — Claudeのサイドパネルに単一HTMLバンドルの対話型テーブルを表示し、案件選択やCSV出力を実行
-- 同一候補の比較・優先度評価 (`rank_bids`) — 署名付き参照 (`bid_ref`) により選択した候補を入れ替えずに0〜100点で比較
-- 詳細・公式資料URL・要件整理 (`get_bid_detail` / `extract_bid_requirements`) — 発注機関の公式公告URLや確認すべき要件項目を整理（公開版では外部PDF本文取得は既定OFF）
+主な機能（全7ツール・完全無料）:
+- 官公需入札検索 (`search_bids` / `list_recent_bids`) — 全国47都道府県・調達区分（物品/工事/役務）・キーワード・公告日/締切日で検索
+- 対話型AI Bid Workspace (`search_bids_app`) — Claude画面内に単一HTMLバンドル（外部通信ゼロCSP）のワークスペースを表示し、案件選択・比較・CSV出力を実行
+- 同一候補の比較・優先度評価 (`rank_bids`) — 署名付き参照 (`bid_ref`) により選択した候補を入れ替えずに0〜100点で優先順位付け
+- 詳細・公式資料URL・要件整理 (`get_bid_detail` / `extract_bid_requirements`) — 発注機関の公式公告URLや確認すべき参加要件を構造化（公開版では外部PDF本文取得は既定OFF・原本非保存）
 - 16列CSV / JSON出力 (`export_bid_shortlist`) — 選択順序を保ったまま社内検討・Excel用の16列CSVまたはJSONを生成（保存・クリップボード・手動取得欄の3段階フォールバック対応）
 
-データ出典: 中小企業庁 官公需情報ポータルサイト (https://www.kkj.go.jp/s/help/notes/)。スグクル株式会社が運営する民間サービスであり、政府機関の公式製品ではありません。入札判断前に必ず発注機関の公式原本をご確認ください。
+データ出典・免責: 中小企業庁 官公需情報ポータルサイト (https://www.kkj.go.jp/s/help/notes/)。スグクル株式会社が運営する民間サービスであり、政府機関の公式製品ではありません。入札判断前に必ず発注機関の公式原本をご確認ください。
 
-認証: リモートエンドポイント (https://mcp.bid-jp.com/mcp) は OAuth 2.0 (Dynamic Client Registration + PKCE S256) に対応しており、会員登録・パスワード不要の1クリック同意画面で即座に接続できます。
+認証: リモートエンドポイント (https://mcp.bid-jp.com/mcp) は OAuth 2.0 (Dynamic Client Registration + PKCE S256) に対応しており、会員登録・パスワード・APIキー不要の1クリック同意画面で即座に接続できます。
+
+---
+English Summary (JP Bids v0.10.2):
+Free, read-only MCP server and interactive MCP Apps workspace ("AI Bid Workspace") for searching, ranking, inspecting official notice links/requirements, and exporting ordered 16-column CSV/JSON shortlists from Japan's official KKJ government procurement API across all 47 prefectures. Operated independently by Sugukuru Inc. (not affiliated with the Japanese government). Connects via 1-click OAuth 2.0 (DCR + PKCE S256) with no account signup, no writes, no bid submission, and no PDF storage.
 ```
 
 ---
@@ -122,6 +132,8 @@ Claudeの「設定 → コネクタ」から https://mcp.bid-jp.com/mcp を追�
 ### Reads data / Writes data
 
 ```text
+中小企業庁 官公需情報ポータルサイト (KKJ) の公開検索APIから入札公告メタデータのみを読み取ります。KKJや外部システムへの書き込み・代理入札・添付PDFの保存は一切行わず、一時検索キャッシュ（TTL 10分）と OAuth 認可状態 (`mcp:read`) のみを保持します。
+
 Reads public Japanese government procurement notice metadata from the official KKJ Search API.
 Does NOT write to KKJ or any external system, does NOT submit bids, and does NOT store attachment PDFs.
 Maintains only short-lived in-memory search cache (TTL 10 minutes) and OAuth authorization/token state (`mcp:read`).
@@ -219,7 +231,9 @@ https://mcp.bid-jp.com
 
 ## Final Submission / Update Steps
 
-1. （完了済み）Cloud Run 本番 (`jp-bids-mcp-00091-jiq`) および Cloudflare エッジゲートウェイ (`mcp.bid-jp.com`) を `v0.10.2` で稼働済み。
-2. 実 Claude.ai カスタムコネクタで `0.10.2` の公開7ツールと `AI Bid Workspace` の動作を確認し、`docs/VERIFICATION_STATUS.md` に記録する。
-3. Claude Admin / Directory ポータルで上記 `v0.10.2`（無料7ツール・1クリックOAuth）の記載内容と最新スクリーンショットを提出・更新する。
-4. 提出日・ステータスを `docs/submissions/mcp-directories.md` に記録する。
+1. ✅（完了済み）Cloud Run 本番 (`jp-bids-mcp-00091-jiq`) および Cloudflare エッジゲートウェイ (`mcp.bid-jp.com`) を `v0.10.2` で稼働済み。
+2. ✅（`2026-12-02 JST` 完了）`https://claude.ai/directory/manage/jp-bids-mcp-connector/edit` で実ステータス確認（`公開済み` / `URL slug: jp-bids-mcp-connector` ロック済み / 現行名 `JP Bid`）。
+3. ✅（`2026-12-02 JST` 完了）特許情報プラットフォーム（J-PlatPat）で `官公需入札ワークスペース` および称呼 `カンコウジュニュウサツワークスペース`（文字列・称呼単純・称呼類似）を照会し、全区分 **0件** を確認。
+4. ✅（`2026-12-02 JST` 完了）OpenAI 審査（`C-OhjkNa7dfksZ`、目安 `2026-12-14`）中の本番ロックを維持したまま、Claude Directory 編集画面で `官公需入札ワークスペース (JP Bids)`・日英タグライン・日英説明・ドキュメント/サポートURL・最新スクショ5枚を保存送信し、**`In review`（`最新の編集はレビュー中`）** へ移行済み。
+5. ✅（`2026-12-02 JST` 完了）提出日・ステータスを `docs/submissions/mcp-directories.md` に記録済み。
+6. ⏭️（任意・再審査完了後または別作業）実 Claude.ai カスタムコネクタで `0.10.2` の公開7ツールと `AI Bid Workspace` の動作確認を行い、`docs/VERIFICATION_STATUS.md` に追補する。
