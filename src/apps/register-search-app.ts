@@ -8,11 +8,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { KkjClient } from "../api/kkj-client.js";
 import { AttributionSchema, createAttribution } from "../domain/attribution.js";
-import {
-  BidRequirementExtractionSchema,
-  BidSchema,
-  BidSearchResultSchema,
-} from "../domain/bid.js";
+import { BidRequirementExtractionSchema, BidSchema, BidSearchResultSchema } from "../domain/bid.js";
 import { signBidRef } from "../domain/bid-ref.js";
 import { extractBidRequirements } from "../domain/bid-requirements.js";
 import { resolveBid } from "../domain/bid-resolver.js";
@@ -90,11 +86,7 @@ export function registerSearchResultsApp(server: McpServer, client: KkjClient): 
           .min(1)
           .optional()
           .describe("search_bids_app / rank_bids が返した署名付き bid_ref トークン（優先）"),
-        bid_key: z
-          .string()
-          .min(1)
-          .optional()
-          .describe("search_bids_app が返した入札 Key"),
+        bid_key: z.string().min(1).optional().describe("search_bids_app が返した入札 Key"),
       },
       outputSchema: {
         bid: BidSchema,

@@ -73,7 +73,9 @@ export function AgenticToolStateCard({
           {progress.partialPrefecture && (
             <span className="tag">地域: {progress.partialPrefecture}</span>
           )}
-          {progress.partialCategory && <span className="tag">区分: {progress.partialCategory}</span>}
+          {progress.partialCategory && (
+            <span className="tag">区分: {progress.partialCategory}</span>
+          )}
         </div>
       )}
       {isWaitingTooLong && (

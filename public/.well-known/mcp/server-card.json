@@ -2212,7 +2212,14 @@
             "additionalProperties": false
           }
         },
-        "required": ["format", "filename", "rankedCount", "columns", "attribution", "scoringPolicy"],
+        "required": [
+          "format",
+          "filename",
+          "rankedCount",
+          "columns",
+          "attribution",
+          "scoringPolicy"
+        ],
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": false
       },

@@ -196,7 +196,8 @@ export function WelcomeScreen({ onSelectExample, disabled = false }: WelcomeScre
         </div>
         <h2 className="welcome-title">官公需入札ワークスペース</h2>
         <p className="welcome-desc">
-          AI Bid Workspace — 官公需入札を検索して追跡判断・公式資料確認・案件比較まで一気に進められるワークスペースです。
+          AI Bid Workspace —
+          官公需入札を検索して追跡判断・公式資料確認・案件比較まで一気に進められるワークスペースです。
         </p>
         <div className="welcome-examples">
           <p className="welcome-examples-label">入力例をクリックして試す / Example prompts</p>
@@ -392,7 +393,9 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     });
   };
 
-  const updateFilterWithTransition = (updater: (prev: WorkspaceFilterState) => WorkspaceFilterState) => {
+  const updateFilterWithTransition = (
+    updater: (prev: WorkspaceFilterState) => WorkspaceFilterState,
+  ) => {
     runScopedTransition(laneListRef.current, () => {
       setFilterState(updater);
     });
@@ -405,7 +408,9 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
       laneListRef.current?.querySelectorAll<HTMLButtonElement>(".bid-card-trigger") ?? [],
     );
     if (triggers.length === 0) return;
-    const activeIndex = triggers.findIndex((btn) => btn === document.activeElement);
+    const activeEl = document.activeElement;
+    if (!(activeEl instanceof HTMLButtonElement)) return;
+    const activeIndex = triggers.indexOf(activeEl);
     if (activeIndex === -1) return;
     event.preventDefault();
     const nextIndex =
@@ -539,7 +544,9 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                 void handleToggleDisplayMode(app, displayMode, setDisplayMode, setActionMessage)
               }
               title={displayMode === "fullscreen" ? "Inline" : "Fullscreen"}
-              aria-label={displayMode === "fullscreen" ? "インライン表示へ戻す" : "全画面表示に切り替え"}
+              aria-label={
+                displayMode === "fullscreen" ? "インライン表示へ戻す" : "全画面表示に切り替え"
+              }
             >
               {displayMode === "fullscreen" ? "↙" : "↗"}
             </button>
@@ -660,7 +667,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
             </div>
 
             {/* Quick Filter & Sort Strip */}
-            <div className="lane-filters" role="group" aria-label="クイック絞り込みと並び替え">
+            <fieldset className="lane-filters" aria-label="クイック絞り込みと並び替え">
               <button
                 type="button"
                 className={`filter-chip ${filterState.onlyActiveDeadline ? "active" : ""}`}
@@ -713,7 +720,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
               >
                 締切順
               </button>
-            </div>
+            </fieldset>
 
             {/* Selection & Batch Actions Bar */}
             <div className="lane-selection-bar">
@@ -790,11 +797,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
               </div>
             </div>
 
-            <ul
-              ref={laneListRef}
-              className="lane-cards"
-              onKeyDown={handleLaneKeyDown}
-            >
+            <ul ref={laneListRef} className="lane-cards" onKeyDown={handleLaneKeyDown}>
               {workspace.cards.length === 0 ? (
                 <li className="lane-empty" role="status">
                   該当する入札公告はありません（0件）
@@ -805,9 +808,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                   <button
                     type="button"
                     className="btn-link"
-                    onClick={() =>
-                      updateFilterWithTransition(() => DEFAULT_WORKSPACE_FILTER)
-                    }
+                    onClick={() => updateFilterWithTransition(() => DEFAULT_WORKSPACE_FILTER)}
                   >
                     フィルタをリセット
                   </button>
@@ -929,7 +930,11 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
           {/* Selected Bid Workbench */}
           <div className="workbench-container">
             {selectedCard && selectedBid ? (
-              <section ref={workbenchRef} className="workbench" aria-label="選択案件の詳細ワークベンチ">
+              <section
+                ref={workbenchRef}
+                className="workbench"
+                aria-label="選択案件の詳細ワークベンチ"
+              >
                 <div className="wb-header">
                   <h2>{selectedCard.projectName}</h2>
                   <div className="wb-meta">

@@ -116,6 +116,8 @@ describe("Track B: App-only helper tool & OAuth Branding Alignment", () => {
     expect(authPage.status).toBe(200);
     expect(authPage.text).toContain("Authorize — 官公需入札ワークスペース (JP Bids)");
     expect(authPage.text).toContain("<h1>官公需入札ワークスペース (JP Bids)</h1>");
-    expect(authPage.text).toContain("官公需入札ワークスペース (JP Bids) へのアクセスを求めています");
+    expect(authPage.text).toContain(
+      "官公需入札ワークスペース (JP Bids) へのアクセスを求めています",
+    );
   });
 });

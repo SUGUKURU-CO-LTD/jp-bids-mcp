@@ -113,7 +113,16 @@ body {
 }
 
 @media (pointer: coarse) {
-  :where(.ws-search-btn, .btn-icon, .density-btn, .filter-chip, .btn-batch, .btn-sm, .action-btn, .btn-retry) {
+  :where(
+      .ws-search-btn,
+      .btn-icon,
+      .density-btn,
+      .filter-chip,
+      .btn-batch,
+      .btn-sm,
+      .action-btn,
+      .btn-retry
+    ) {
     min-block-size: 44px;
   }
 }
@@ -404,7 +413,6 @@ h2 {
   border-right: 1px solid var(--border);
   background: var(--bg-secondary);
   overflow: hidden;
-  view-transition-scope: all;
 }
 
 .lane-header {
@@ -434,8 +442,11 @@ h2 {
 .lane-filters {
   display: flex;
   gap: 6px;
+  margin: 0;
   padding: 8px 12px;
+  border: 0;
   border-bottom: 1px solid var(--border);
+  min-inline-size: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   touch-action: pan-x;
@@ -549,9 +560,9 @@ h2 {
       linear-gradient(var(--bg-secondary) 30%, transparent) top / 100% 2rem no-repeat local,
       linear-gradient(transparent, var(--bg-secondary) 70%) bottom / 100% 2rem no-repeat local,
       radial-gradient(farthest-side at 50% 0, rgb(0 0 0 / 12%), transparent) top / 100% 0.75rem
-        no-repeat,
-      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 12%), transparent) bottom / 100% 0.75rem
-        no-repeat,
+      no-repeat,
+      radial-gradient(farthest-side at 50% 100%, rgb(0 0 0 / 12%), transparent) bottom / 100%
+      0.75rem no-repeat,
       var(--bg-secondary);
   }
 }
