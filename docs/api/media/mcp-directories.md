@@ -1,4 +1,4 @@
-# MCP Directory Submission Notes (`v0.10.2` Published / Directory Submissions Pending)
+# MCP Directory Submission Notes (`v0.10.2` Published / OpenAI In Review, Anthropic Live + Update In Review)
 
 > Anthropic Connectors Directory チェックリスト: [`anthropic-connector-checklist.md`](./anthropic-connector-checklist.md)  
 > OpenAI ChatGPT Apps チェックリスト: [`chatgpt-apps-submission-checklist.md`](./chatgpt-apps-submission-checklist.md)（操作手順: [`chatgpt-app-submission-instructions.md`](./chatgpt-app-submission-instructions.md)）  
@@ -8,11 +8,11 @@
 
 ## 日本語
 
-JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7ツール＋AI Bid Workspace UI＋Cloudflare エッジゲートウェイ）の各ディレクトリ・レジストリ状況です。`v0.10.2` は Cloud Run 本番配備・Cloudflare エッジ切替・npm 公開・公式 MCP Registry 更新・GitHub Release 作成まで完了しており、OpenAI / Anthropic 両ディレクトリへの提出手続きを残しています。
+JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7ツール＋AI Bid Workspace UI＋Cloudflare エッジゲートウェイ）の各ディレクトリ・レジストリ状況です。`v0.10.2` は Cloud Run 本番配備・Cloudflare エッジ切替・npm 公開・公式 MCP Registry 更新・GitHub Release 作成まで完了しており、OpenAI ChatGPT Apps Directory へは `2026-12-01 JST` に提出済み（**審査中 `In review` / 未公開 `Not published`**）、Anthropic Connectors Directory は既公開（`https://claude.ai/directory/jp-bids-mcp-connector`）のうえ、`2026-12-02 JST` に `v0.10.2`（7ツール＋3プロンプト）および新表示名 `官公需入札ワークスペース (JP Bids)` への更新版を送信し**再審査中（`In review`）**です。
 
 ### 基本情報 (`0.10.2` 本番稼働・公開済み)
 
-- Display Name: `JP Bids`（npm パッケージ名: `jp-bids-mcp`）
+- Display Name: `JP Bids`（npm パッケージ名: `jp-bids-mcp` / Claude ディレクトリ表示名: `官公需入札ワークスペース (JP Bids)`）
 - Live Version: `0.10.2`（`JP_BIDS_PROFILE=public_mvp` 無料公開7ツール・読み取り専用 / Cloudflare エッジ `jp-bids-edge-gateway` + Cloud Run `jp-bids-mcp-00091-jiq` 100% 稼働）
 - MCP Registry Name: `io.github.sugukurukabe/jp-bids`（`0.10.2` `active`, `isLatest: true`）
 - Remote Endpoint: `https://mcp.bid-jp.com/mcp`（Streamable HTTP + 1クリック OAuth 2.0 DCR / PKCE S256 稼働中）
@@ -24,8 +24,8 @@ JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7�
 
 | ディレクトリ / 配布チャネル | 現在の状態 (`0.10.2`) | 残課題・次のアクション |
 |---|---|---|
-| **Anthropic Connectors Directory** | 提出資料整備済み・**未提出** (`NOT_SUBMITTED`) | 実 Claude 上での `0.10.2` 表示・操作録画を確認のうえ、代表者操作で提出 |
-| **OpenAI ChatGPT Apps Directory** | **`LOCAL_PARTIAL_VALIDATION_WITH_SCHEMA_WARNING_NOT_SUBMITTED`**<br>（6ファイル構成ZIP・ローカル構造/画像検査 `65/65` 通過、スキーマ警告 **`CORE_MCP_OPENAI_EXTENSION_MISMATCH`** あり・**未提出**） | 提出前に実 ChatGPT 画面・動画取得、ポータル上のドメインチャレンジ照合・Business Verification・提出と **Case ID** 記録が必要（現在 Case ID: `UNASSIGNED_NOT_SUBMITTED`） |
+| **Anthropic Connectors Directory** | **`LIVE_WITH_EDIT_IN_REVIEW`**（公開 URL: `https://claude.ai/directory/jp-bids-mcp-connector` / 現行公開名: `JP Bid` / `URL slug: jp-bids-mcp-connector` ロック済み）。`2026-12-02 JST` に `v0.10.2`（7ツール＋3プロンプト）・表示名 `官公需入札ワークスペース (JP Bids)`・日本語先頭タグライン＆説明へ更新送信済み（**再審査中 `In review`**、既存審査中編集を上書き。OpenAI 審査中は本番サーバー無変更）。J-PlatPat 商標照会（`2026-12-02 JST`、`官公需入札ワークスペース` / `カンコウジュニュウサツワークスペース`）全区分 0件確認済み | Anthropic 再審査結果待ち（承認されるまで現行 `JP Bid` 掲載は維持）。必要に応じて `docs/VERIFICATION_STATUS.md` へ `v0.10.2` 実 Claude 確認ログを追補 |
+| **OpenAI ChatGPT Apps Directory** | **`SUBMITTED_IN_REVIEW`**（パッケージ **`1.0.1`** / 本番 MCP **`0.10.2`** / `2026-12-01 JST` 提出、審査ステータス: **`In review`**・公開状態: **`Not published`** / Case ID: **`C-OhjkNa7dfksZ`** / Plugin ID: `plugin_asdk_app_6ad8e8bdc3a88191936d95c86de9eedf` / Release ID: `pluginrel_ad9063c7be848191a9c186faec457d36` / Submission ID: `appsub_6ad8e8bdc3d881918b903483ed0d1b05`） | 審査結果待ち（審査完了予定目安: `2026-12-14`）。Business Verification (`Verified`)・Domain Verification (`Domain verified`)・MCP Scan (`No findings`)・Skill (`Checks passed`)・`2026-12-01 JST` 本番 ChatGPT Web 実機5シーン動画（`293.07s` / `1440x900` / `SHA-256: 8DC6325C...`、限定リンクは審査情報欄へ非公開登録）完了済み。審査中は本番ツール定義・OAuth 設定を変更しない |
 | **npm (`jp-bids-mcp`)** | **`0.10.2` 公開済み**（Sigstore SLSA Provenance v1 付き） | 完了（`npm view jp-bids-mcp@0.10.2` 反映確認済み） |
 | **MCP Official Registry** (`io.github.sugukurukabe/jp-bids`) | **`0.10.2` 公開済み** (`status: active`, `isLatest: true`) | 完了 |
 | **Smithery** | 既存掲載あり (`listed`) / `.smithery/shttp/manifest.json` 同期済み | リモート更新反映確認 |
@@ -41,12 +41,12 @@ Free, read-only MCP server (7 public_mvp tools + AI Bid Workspace UI) for search
 
 ## English
 
-Directory and registry status for **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=public_mvp`, 7 free tools + single-file `AI Bid Workspace` UI + Cloudflare Edge Gateway). Version `0.10.2` is live behind Cloudflare Edge (`jp-bids-edge-gateway`) and Cloud Run (`https://mcp.bid-jp.com/mcp`, revision `jp-bids-mcp-00091-jiq`), published on npm (`jp-bids-mcp@0.10.2` with Sigstore provenance), published on the Official MCP Registry (`io.github.sugukurukabe/jp-bids@0.10.2`), and released on GitHub (`v0.10.2`). External directory submissions to Anthropic and OpenAI remain pending.
+Directory and registry status for **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=public_mvp`, 7 free tools + single-file `AI Bid Workspace` UI + Cloudflare Edge Gateway). Version `0.10.2` is live behind Cloudflare Edge (`jp-bids-edge-gateway`) and Cloud Run (`https://mcp.bid-jp.com/mcp`, revision `jp-bids-mcp-00091-jiq`), published on npm (`jp-bids-mcp@0.10.2` with Sigstore provenance), published on the Official MCP Registry (`io.github.sugukurukabe/jp-bids@0.10.2`), and released on GitHub (`v0.10.2`). The OpenAI ChatGPT Apps submission (package `1.0.1`) was submitted on `2026-12-01 JST` and is currently **`In review`** (`Not published`); the Anthropic Connectors Directory listing is live at `https://claude.ai/directory/jp-bids-mcp-connector` with a `v0.10.2` + rename edit (`官公需入札ワークスペース (JP Bids)`) submitted on `2026-12-02 JST` (**`In review`**).
 
 | Directory / Channel | Current Status (`0.10.2`) | Remaining Prerequisites |
 |---|---|---|
-| **Anthropic Connectors Directory** | Submission materials prepared (`0.10.2`); **not submitted** | Complete live Claude host UI recording on `0.10.2`, then submit |
-| **OpenAI ChatGPT Apps Directory** | **`LOCAL_PARTIAL_VALIDATION_WITH_SCHEMA_WARNING_NOT_SUBMITTED`** (6-file ZIP, `65/65` local checks, warning **`CORE_MCP_OPENAI_EXTENSION_MISMATCH`**; **not submitted**, Case ID: `UNASSIGNED_NOT_SUBMITTED`) | Complete live `0.10.2` ChatGPT screenshots/video, portal domain challenge & Business Verification, submit, and record Case ID |
+| **Anthropic Connectors Directory** | **`LIVE_WITH_EDIT_IN_REVIEW`** (Public URL: `https://claude.ai/directory/jp-bids-mcp-connector`, live name `JP Bid`, locked `URL slug: jp-bids-mcp-connector`). Submitted `v0.10.2` (7 tools + 3 prompts) and Japanese-first listing update (`官公需入札ワークスペース (JP Bids)`) on `2026-12-02 JST` (**`In review`**, replacing prior pending edit; live server/tools/OAuth untouched during OpenAI review). J-PlatPat trademark check (`2026-12-02 JST`, `官公需入札ワークスペース` / `カンコウジュニュウサツワークスペース`): 0 hits across all classes | Await Anthropic re-review outcome (existing `JP Bid` listing remains live until approved) |
+| **OpenAI ChatGPT Apps Directory** | **`SUBMITTED_IN_REVIEW`** (package **`1.0.1`** / live MCP **`0.10.2`**; submitted `2026-12-01 JST`, Review status: **`In review`**, Publication: **`Not published`**, Case ID: **`C-OhjkNa7dfksZ`**, Plugin ID: `plugin_asdk_app_6ad8e8bdc3a88191936d95c86de9eedf`, Release ID: `pluginrel_ad9063c7be848191a9c186faec457d36`, Submission ID: `appsub_6ad8e8bdc3d881918b903483ed0d1b05`) | Await review outcome (estimated completion: `2026-12-14`). Completed: Organization Verification (`Verified`), Domain Verification (`Domain verified`), MCP scan (`No findings`), Skill (`Checks passed`), and `2026-12-01 JST` live ChatGPT Web 5-scene demo MP4 (`293.07s`, `1440x900`, `SHA-256: 8DC6325C...`, review URL registered privately in OpenAI Platform). Keep live tools/OAuth unchanged during review |
 | **npm (`jp-bids-mcp`)** | **`0.10.2` published** (Sigstore SLSA Provenance v1) | Complete |
 | **MCP Official Registry** | **`0.10.2` published** (`active`, `isLatest: true`) | Complete |
 | **GitHub Releases (Claude Skill ZIP)** | **`v0.10.2` published** (`searching-japanese-bids.zip` attached) | Complete |
@@ -55,10 +55,10 @@ Directory and registry status for **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=p
 
 ## Bahasa Indonesia
 
-Status direktori dan registri untuk **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=public_mvp`, 7 alat gratis + UI `AI Bid Workspace` + Cloudflare Edge Gateway). Versi `0.10.2` sudah aktif melalui Cloudflare Edge dan Cloud Run (`https://mcp.bid-jp.com/mcp`, revisi `jp-bids-mcp-00091-jiq`), terbit di npm (`jp-bids-mcp@0.10.2`), MCP Official Registry (`io.github.sugukurukabe/jp-bids@0.10.2`), dan GitHub Release `v0.10.2`. Pengajuan direktori Anthropic dan OpenAI masih menunggu verifikasi klien langsung dan pengiriman portal.
+Status direktori dan registri untuk **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=public_mvp`, 7 alat gratis + UI `AI Bid Workspace` + Cloudflare Edge Gateway). Versi `0.10.2` sudah aktif melalui Cloudflare Edge dan Cloud Run (`https://mcp.bid-jp.com/mcp`, revisi `jp-bids-mcp-00091-jiq`), terbit di npm (`jp-bids-mcp@0.10.2`), MCP Official Registry (`io.github.sugukurukabe/jp-bids@0.10.2`), dan GitHub Release `v0.10.2`. Pengajuan OpenAI ChatGPT Apps (paket `1.0.1`) telah dikirim pada `2026-12-01 JST` dan berstatus **`In review`** (`Not published`); listing Anthropic Connectors Directory sudah aktif di `https://claude.ai/directory/jp-bids-mcp-connector` dengan pembaruan `v0.10.2` + nama tampilan `官公需入札ワークスペース (JP Bids)` dikirim pada `2026-12-02 JST` (**`In review`**).
 
 | Direktori / Kanal | Status Saat Ini (`0.10.2`) | Prasyarat Tersisa |
 |---|---|---|
-| **Anthropic Connectors Directory** | Dokumen `0.10.2` siap; **belum diajukan** | Verifikasi & rekaman UI `0.10.2` di klien Claude nyata, lalu ajukan |
-| **OpenAI ChatGPT Apps Directory** | **`LOCAL_PARTIAL_VALIDATION_WITH_SCHEMA_WARNING_NOT_SUBMITTED`** (ZIP 6 file, `65/65` pemeriksaan lokal, peringatan **`CORE_MCP_OPENAI_EXTENSION_MISMATCH`**; **belum diajukan**) | Selesaikan tangkapan layar/video `0.10.2` di ChatGPT nyata, Business Verification, tantangan domain portal, dan catat Case ID |
+| **Anthropic Connectors Directory** | **`LIVE_WITH_EDIT_IN_REVIEW`** (URL publik: `https://claude.ai/directory/jp-bids-mcp-connector`, nama live `JP Bid`, `URL slug: jp-bids-mcp-connector` terkunci). Pembaruan `v0.10.2` (7 tool + 3 prompt) & nama tampilan `官公需入札ワークスペース (JP Bids)` dikirim `2026-12-02 JST` (**`In review`**, menggantikan edit tertunda sebelumnya; server/tool/OAuth produksi tetap tidak diubah selama tinjauan OpenAI). Cek merek J-PlatPat (`2026-12-02 JST`): 0 temuan di semua kelas | Menunggu hasil tinjauan ulang Anthropic (listing `JP Bid` tetap aktif hingga disetujui) |
+| **OpenAI ChatGPT Apps Directory** | **`SUBMITTED_IN_REVIEW`** (paket **`1.0.1`** / MCP **`0.10.2`**; diajukan `2026-12-01 JST`, Review: **`In review`**, Publikasi: **`Not published`**, Case ID: **`C-OhjkNa7dfksZ`**, Plugin ID: `plugin_asdk_app_6ad8e8bdc3a88191936d95c86de9eedf`) | Menunggu hasil tinjauan OpenAI (estimasi: `2026-12-14`). Business Verification (`Verified`), Domain Verification (`Domain verified`), pemindaian MCP/Skill bersih, dan video demo ChatGPT Web `0.10.2` (`293.07s`, `SHA-256: 8DC6325C...`) selesai |
 | **npm, MCP Official Registry & GitHub Release** | **`0.10.2` sudah diterbitkan** | Selesai |
