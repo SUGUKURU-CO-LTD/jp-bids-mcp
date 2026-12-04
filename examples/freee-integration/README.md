@@ -9,7 +9,7 @@ Two MCP servers let an LLM handle both **bid discovery** and **accounting/invoic
 
 | Server | Data source | Operator | What it answers |
 |---|---|---|---|
-| [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) | KKJ (中小企業庁) | Sugukuru Inc. | "Which government contracts should we bid on?" |
+| [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) | KKJ (中小企業庁) | Sugukuru Inc. | "Which government contracts should we bid on?" |
 | [freee MCP](https://www.npmjs.com/package/freee-mcp) | freee Accounting/HR/Invoice | freee K.K. | "What's our financial position? Can we handle this contract?" |
 
 ---

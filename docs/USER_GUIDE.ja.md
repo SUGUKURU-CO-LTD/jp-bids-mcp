@@ -73,4 +73,4 @@ Team・Enterpriseでは組織の管理者による事前追加が必要な場合
 | 文字化け・1列にまとまる | CSVファイルをUTF-8・カンマ区切りとしてインポート。直接貼り付けだけで正しい列に分かれるとは限らない |
 | 公式URLで目的の案件が出ない | 入口ページかどうか確認し、件名・発注機関から公式サイト内で探す。URL到達だけで原本照合済みとはしない |
 
-問い合わせには、日時、クライアント名、操作、表示されたエラー、対象の公開案件名を添えます。通常の技術的な不具合は[GitHub Issues](https://github.com/sugukurukabe/koko-call-mcp/issues)、利用上の改善要望や手軽な報告は[フィードバックフォーム](https://mcp.bid-jp.com/feedback)へ。アクセストークン、認可コード、署名付きbid_ref、個人情報は公開投稿・入力しません。秘密情報を含む相談は[会社の問い合わせ窓口](https://sugu-kuru.co.jp/contact)の受付方法を確認して連絡します。
+問い合わせには、日時、クライアント名、操作、表示されたエラー、対象の公開案件名を添えます。通常の技術的な不具合は[GitHub Issues](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/issues)、利用上の改善要望や手軽な報告は[フィードバックフォーム](https://mcp.bid-jp.com/feedback)へ。アクセストークン、認可コード、署名付きbid_ref、個人情報は公開投稿・入力しません。秘密情報を含む相談は[会社の問い合わせ窓口](https://sugu-kuru.co.jp/contact)の受付方法を確認して連絡します。

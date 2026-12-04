@@ -9,7 +9,7 @@ Dua server MCP yang saling melengkapi ini memungkinkan LLM host menangani kedua 
 
 | Server | Sumber Data | Operator | Yang Dijawab |
 |---|---|---|---|
-| [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) | KKJ (中小企業庁) | Sugukuru Inc. | "Tender pemerintah mana yang harus diikuti?" |
+| [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) | KKJ (中小企業庁) | Sugukuru Inc. | "Tender pemerintah mana yang harus diikuti?" |
 | [J-Grants MCP](https://github.com/digital-go-jp/jgrants-mcp-server) | J-Grants (デジタル庁) | Badan Digital Jepang | "Subsidi apa yang tersedia untuk mendanai pekerjaan?" |
 
 Lisensi data berbeda: Data KKJ tunduk pada [Catatan Portal KKJ](https://www.kkj.go.jp/s/help/notes/), dan data J-Grants tunduk pada [Syarat Open API J-Grants](https://www.jgrants-portal.go.jp/open-api). Baca keduanya sebelum membangun produk hilir apa pun.
