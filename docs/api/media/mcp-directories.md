@@ -41,7 +41,7 @@ JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7�
 | **Awesome Remote MCP Servers (`punkpeye/awesome-remote-mcp-servers`)** | **前提準備中 (`PR_PREP` / Star 済み)** | リポジトリ Star 済み・Glama Connector `Healthy` 確認済み。OpenAI 審査（`2026-12-14` 目安）完了後に `public/index.html`（Glama リンク付き）を `mcp.bid-jp.com` へデプロイして PR 提出 |
 | **Cline MCP Marketplace (`cline/mcp-marketplace`)** | **`SUBMITTED_2026-12-05`** | Issue 作成完了: `https://github.com/cline/mcp-marketplace/issues/4464` |
 | **LobeHub MCP Marketplace** | **既存掲載あり (`LISTED` / Grade A `96/100`)** | `https://lobehub.com/mcp/sugukuru-co-ltd-jp-bids-mcp`（現在 `v0.9.0`・`Not Claimed by Owner`）。README へ LobeHub バッジ追加または `Refresh Metadata` で所有権認証・`v0.10.2` 同期可 |
-| **Cursor Directory (`grok-build.directory`)** | **ログイン待ち (`AUTH_REQUIRED`)** | `cursor.directory/mcp` は `https://grok-build.directory/login?next=/plugins/new` へ転送（未掲載・X/GitHub/Google ログイン必須のためログイン後投稿） |
+| **Cursor Directory (`grok-build.directory`)** | **`SUBMITTED_2026-12-05`（セキュリティスキャン中）** | `https://grok-build.directory/plugins/jp-bids-mcp`（Skill `searching-japanese-bids` + MCP Server `jp-bids` `https://mcp.bid-jp.com/mcp` 登録済み、セキュリティエージェント検査後に公開予定） |
 
 ### Short Description
 
@@ -72,7 +72,7 @@ Directory and registry status for **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=p
 | **Awesome Remote MCP Servers (`punkpeye/awesome-remote-mcp-servers`)** | **Prep (`PR_PREP` / Starred)** | Repo starred & Glama Connector `Healthy`. Deploy `public/index.html` (with Glama backlink) to `mcp.bid-jp.com` and open PR after OpenAI review completes (`~2026-12-14`) |
 | **Cline MCP Marketplace (`cline/mcp-marketplace`)** | **`SUBMITTED_2026-12-05`** | Issue opened: `https://github.com/cline/mcp-marketplace/issues/4464` |
 | **LobeHub MCP Marketplace** | **Already listed (`LISTED` / Grade A `96/100`)** | `https://lobehub.com/mcp/sugukuru-co-ltd-jp-bids-mcp` (currently `v0.9.0`, `Not Claimed by Owner`; claim via badge or `Refresh Metadata`) |
-| **Cursor Directory (`grok-build.directory`)** | **Login required (`AUTH_REQUIRED`)** | `cursor.directory/mcp` redirects to `https://grok-build.directory/login?next=/plugins/new` (not listed; requires X/GitHub/Google sign-in) |
+| **Cursor Directory (`grok-build.directory`)** | **`SUBMITTED_2026-12-05` (Security scan pending)** | `https://grok-build.directory/plugins/jp-bids-mcp` (Skill `searching-japanese-bids` + MCP Server `jp-bids` `https://mcp.bid-jp.com/mcp` submitted; awaiting security agent scan) |
 
 ---
 

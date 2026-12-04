@@ -124,22 +124,9 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
 ### 8. `modelcontextprotocol/servers`（Community Servers PR 可否確認）
 公式リポジトリの Community Servers 追加基準（README 整備・npm/remote 公開・再現性）を確認し、基準を満たしていれば PR を提出する。
 
-### 9. Cursor Directory（現 `https://grok-build.directory/` — ログイン待ち）
-- `cursor.directory/mcp` は `https://grok-build.directory/` へリダイレクト（現在未掲載）。投稿URL `https://grok-build.directory/plugins/new` は X / GitHub / Google ログイン必須のため、ログイン後に以下の MCP 設定 JSON を添えて投稿する。
-
-```json
-{
-  "mcpServers": {
-    "jp-bids": {
-      "command": "npx",
-      "args": ["-y", "jp-bids-mcp"],
-      "env": {
-        "JP_BIDS_PROFILE": "public_mvp"
-      }
-    }
-  }
-}
-```
+### 9. Cursor Directory（現 `https://grok-build.directory/` — 提出済み `SUBMITTED_2026-12-05`）
+- **Listing URL**: `https://grok-build.directory/plugins/jp-bids-mcp`（1 Skill `searching-japanese-bids` + 1 MCP Server `jp-bids`: `{"url": "https://mcp.bid-jp.com/mcp"}` を登録完了）。
+- **現在状態**: セキュリティスキャン実行中（完了後にディレクトリへ自動公開）。
 
 ### 10. Cline MCP Marketplace（提出済み `SUBMITTED_2026-12-05`）
 - **Issue URL**: `https://github.com/cline/mcp-marketplace/issues/4464`（`SUGUKURU-CO-LTD/jp-bids-mcp`・512x512 ロゴ・導入手順確認済みとして提出完了）。
@@ -186,7 +173,7 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
 | Phase 2 | **awesome-remote-mcp-servers** | GitHub PR | Star＆Connector `Healthy` 済み / OpenAI 審査後デプロイ→PR | 前提準備中 (`PR_PREP`) |
 | Phase 2 | **awesome-mcp-servers** | GitHub PR | `punkpeye/awesome-mcp-servers#21745` (`CLEAN`・マージ待ち) | PR 提出済み (`OPEN`) |
 | Phase 2 | **modelcontextprotocol/servers** | GitHub PR | 掲載基準確認後 PR 作成 | 計画済み (`PLANNED`) |
-| Phase 2 | **Cursor Directory (`grok-build.directory`)** | Web Submit (ログイン必須) | `grok-build.directory/login?next=/plugins/new` ログイン待ち | ログイン待ち (`AUTH_REQUIRED`) |
+| Phase 2 | **Cursor Directory (`grok-build.directory`)** | Web Submit (GitHub自動＋MCP設定) | `https://grok-build.directory/plugins/jp-bids-mcp`（セキュリティスキャン中） | 提出済み (`SUBMITTED_2026-12-05`) |
 | Phase 2 | **Cline MCP Marketplace** | GitHub Issue | `cline/mcp-marketplace#4464` 作成済み | 提出済み (`SUBMITTED_2026-12-05`) |
 | Phase 2 | **LobeHub / Smithery同期** | 既存掲載あり | LobeHub (`sugukuru-co-ltd-jp-bids-mcp` 96/100) Claim 可 & Smithery 確認 | 既存掲載あり (`LISTED`) |
 | Phase 3 | **Anthropic Connectors** | Claude Portal | `v0.10.2` 更新再審査中 (`claude.ai/directory/jp-bids-mcp-connector`) | 再審査中 (`LIVE_WITH_EDIT_IN_REVIEW`) |
