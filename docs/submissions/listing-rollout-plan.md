@@ -92,14 +92,10 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
     - 代理入札や外部書き込みを行わない読み取り専用設計・Cloudflare Edge保護・添付PDF非保存
 
 ### 3. Glama（`https://glama.ai/mcp/servers`）
-- **現在状態**: **既存掲載あり (`LISTED`)**
-  - Server Listing: `https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp`（License `A` / Maintenance `A`）
-  - Remote Connector: `https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids`（TDQS `A` `4.1/5.0`）
-- **残タスク（オーナー操作・推奨）**:
-  1. Server / Connector 管理画面で GitHub ログインし **Claim**（作成者認証）を実施
-  2. `Admin → Repository` で **Sync Server** を実行（最新コミット同期）
-  3. Connector `Admin → Test Profile` で OAuth テスト設定を行いヘルスチェックを通過させる（現在 `Unhealthy` 表示）
-  - ※ `README.md` と `public/index.html` への Glama バッジ／バックリンクは追加済み。
+- **現在状態**: **Connector 認証＆`Healthy` 化完了 / Server 新規登録済み (`2026-12-05`)**
+  - Remote Connector: `https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids`（**Claim 完了** / TDQS `A` `4.1/5.0` / Publisher `Sugukuru Inc.` & Support `info@sugu-kuru.co.jp` 保存済み / Test Profile **`Healthy`** — OAuth トークン期限 `2026-12-05` のため必要に応じて再認証）
+  - 既存 Server Listing: `https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp`（License `A` / Maintenance `A`）。[`glama.json`](../../glama.json) に `"kabebe"` を追加済みのため、`main` マージ後に `@kabebe` で Claim・Sync Server 可能。
+  - 新規 Server 申請: `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` を追加申請済み → `https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp-legacy`（審査/Dockerfile 案内メール待ち）。
 
 ### 4. PulseMCP（`https://www.pulsemcp.com/`）
 - **現在状態**: **手動申請一時停止中 (`PAUSED`)** — `/submit` が「Submissions and changes are temporarily paused」表示（`Last updated: September 3, 2026`）。
@@ -113,8 +109,8 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
 
 ## Phase 2: GitHub PR & エディタ / エージェント マーケットプレイス（2〜3日以内）
 
-### 6. `punkpeye/awesome-remote-mcp-servers`（GitHub PR — 要件あり）
-`CONTRIBUTING.md` により **(1) 製品公式サイト（GitHub README 以外）からの Glama Connector バックリンク**、**(2) Glama Connector の公開稼働 & バッジ**、**(3) リポジトリへの Star** が必須。`public/index.html` に Glama リンクを追加したため、**`mcp.bid-jp.com` へデプロイ＋Glama Connector Claim/ヘルス回復後** に以下 3 行形式で PR を出す。
+### 6. `punkpeye/awesome-remote-mcp-servers`（GitHub PR — 前提凍結解除後に提出）
+`CONTRIBUTING.md` により **(1) 製品公式サイト（GitHub README 以外）からの Glama Connector バックリンク**、**(2) Glama Connector の公開稼働 & バッジ**、**(3) リポジトリへの Star** が必須。**(2) `Healthy` 化** と **(3) Star** は完了済み。`public/index.html` に追加した Glama リンクの本番 `mcp.bid-jp.com` デプロイは **OpenAI 審査（`C-OhjkNa7dfksZ`、完了目安 `2026-12-14`）終了後** に実施し、その後以下 3 行形式で PR を出す。
 
 ```markdown
 - [JP Bids](https://mcp.bid-jp.com) `https://mcp.bid-jp.com/mcp`
@@ -122,18 +118,14 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
   🔐 - Search, rank, verify official URLs, and export 16-column CSV shortlists of Japanese government tenders.
 ```
 
-### 7. `punkpeye/awesome-mcp-servers`（GitHub PR）
-`CONTRIBUTING.md` により **リポジトリ README への Glama Server バッジ／バックリンク** が必須。`README.md` へ Glama スコアバッジとリンクを追加済みのため、`main` マージ後に以下書式で PR を出す（PR 本文に Glama 掲載 URL とバックリンク確認先を明記）。
-
-```markdown
-- [SUGUKURU-CO-LTD/jp-bids-mcp](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) 📇 ☁️ - Search, rank, verify official URLs, and export 16-column CSV shortlists of Japanese government procurement notices (KKJ).
-```
+### 7. `punkpeye/awesome-mcp-servers`（GitHub PR — 提出済み `OPEN`）
+- **PR URL**: `https://github.com/punkpeye/awesome-mcp-servers/pull/21745`（`has-glama` / `valid-name` / `has-emoji`・`check-submission` 全通過 `CLEAN`、メンテナーマージ待ち）
 
 ### 8. `modelcontextprotocol/servers`（Community Servers PR 可否確認）
 公式リポジトリの Community Servers 追加基準（README 整備・npm/remote 公開・再現性）を確認し、基準を満たしていれば PR を提出する。
 
-### 9. Cursor Directory（`https://cursor.directory/`）
-GitHub ログイン後、以下の MCP 設定 JSON（stdio 版・リモート版）を添えて投稿する。
+### 9. Cursor Directory（現 `https://grok-build.directory/` — ログイン待ち）
+- `cursor.directory/mcp` は `https://grok-build.directory/` へリダイレクト（現在未掲載）。投稿URL `https://grok-build.directory/plugins/new` は X / GitHub / Google ログイン必須のため、ログイン後に以下の MCP 設定 JSON を添えて投稿する。
 
 ```json
 {
@@ -149,11 +141,11 @@ GitHub ログイン後、以下の MCP 設定 JSON（stdio 版・リモート版
 }
 ```
 
-### 10. Cline MCP Marketplace / MCP Market（`https://mcpmarket.com/`）
-- Cline 向け MCP Marketplace リポジトリの Issue テンプレートから申請（GitHub URL、`plugins/jp-bids-mcp/assets/logo.png`、ツール一覧と `public_mvp` 設定を記載）。
+### 10. Cline MCP Marketplace（提出済み `SUBMITTED_2026-12-05`）
+- **Issue URL**: `https://github.com/cline/mcp-marketplace/issues/4464`（`SUGUKURU-CO-LTD/jp-bids-mcp`・512x512 ロゴ・導入手順確認済みとして提出完了）。
 
-### 11. LobeHub MCP Marketplace & Smithery 同期確認
-- **LobeHub MCP Marketplace**: 多言語ユーザー向けに `jp-bids-mcp`（日本語・英語・インドネシア語対応）を申請。
+### 11. LobeHub MCP Marketplace（既存掲載あり） & Smithery 同期確認
+- **LobeHub MCP Marketplace**: `https://lobehub.com/mcp/sugukurukabe` ではなく **`https://lobehub.com/mcp/sugukuru-co-ltd-jp-bids-mcp`** に既存掲載あり（**Grade A · PREMIUM · 96/100 点**、現在 `v0.9.0`・`Not Claimed by Owner`）。README へ LobeHub バッジを追加するか `Refresh Metadata` で最新化・Claim 可能。
 - **Smithery（`https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp`）**: 既存掲載が `v0.10.2` と `.smithery/shttp/manifest.json` に同期されているか確認。
 
 ---
@@ -188,15 +180,15 @@ GitHub ログイン後、以下の MCP 設定 JSON（stdio 版・リモート版
 | Phase 1 | **Antigravity Marketplace** | Google Form（マルチページ） | フォーム提出済み・`plugins/antigravity/jp-bids/` 整備済み | 提出済み (`SUBMITTED_2026-12-05`) |
 | Phase 1 | **AIエージェントナビ** | Web 無料掲載フォーム | `thanks_mcp` 確認済み（審査〜掲載目安1週間） | 提出済み (`SUBMITTED_2026-12-05`) |
 | Phase 1 | **mcpservers.org** | Web Submit (無料 `$0`) | Submission ID `24809`（審査目安2週間） | 提出済み (`SUBMITTED_2026-12-05`) |
-| Phase 1 | **Glama** | 既存掲載あり (Server + Connector) | GitHub Claim・Sync・Test Profile 設定推奨 | 既存掲載あり (`LISTED`) |
+| Phase 1 | **Glama** | Connector 認証＋Server 申請 | Connector `Healthy` 化済み / Server 審査＆`glama.json` 同期待ち | 稼働・認証済み (`LISTED` / `Healthy`) |
 | Phase 1 | **PulseMCP** | 公式 Registry 自動取込 | `/submit` 一時停止中（`io.github.sugukurukabe/jp-bids` 公開済み） | 自動反映待ち (`PAUSED`) |
 | Phase 1 | **MCP.so** | Web Submit (`$39` 買い切り) | 無料枠なし・予算判断待ち | 保留 (`PAID_ONLY`) |
-| Phase 2 | **awesome-remote-mcp-servers** | GitHub PR | `mcp.bid-jp.com` デプロイ＋Glama Claim 後 PR | 前提準備中 (`PR_PREP`) |
-| Phase 2 | **awesome-mcp-servers** | GitHub PR | `README.md` Glama バッジ `main` 反映後 PR | PR 準備中 (`PR_READY`) |
+| Phase 2 | **awesome-remote-mcp-servers** | GitHub PR | Star＆Connector `Healthy` 済み / OpenAI 審査後デプロイ→PR | 前提準備中 (`PR_PREP`) |
+| Phase 2 | **awesome-mcp-servers** | GitHub PR | `punkpeye/awesome-mcp-servers#21745` (`CLEAN`・マージ待ち) | PR 提出済み (`OPEN`) |
 | Phase 2 | **modelcontextprotocol/servers** | GitHub PR | 掲載基準確認後 PR 作成 | 計画済み (`PLANNED`) |
-| Phase 2 | **Cursor Directory** | Web Submit (GitHub認証) | MCP 設定 JSON 投稿 | 計画済み (`PLANNED`) |
-| Phase 2 | **Cline / MCP Market** | GitHub Issue | Issue 作成＋ロゴ添付 | 計画済み (`PLANNED`) |
-| Phase 2 | **LobeHub / Smithery同期** | Web Submit / 管理画面 | LobeHub 登録 & Smithery `0.10.2` 確認 | 計画済み (`PLANNED`) |
+| Phase 2 | **Cursor Directory (`grok-build.directory`)** | Web Submit (ログイン必須) | `grok-build.directory/login?next=/plugins/new` ログイン待ち | ログイン待ち (`AUTH_REQUIRED`) |
+| Phase 2 | **Cline MCP Marketplace** | GitHub Issue | `cline/mcp-marketplace#4464` 作成済み | 提出済み (`SUBMITTED_2026-12-05`) |
+| Phase 2 | **LobeHub / Smithery同期** | 既存掲載あり | LobeHub (`sugukuru-co-ltd-jp-bids-mcp` 96/100) Claim 可 & Smithery 確認 | 既存掲載あり (`LISTED`) |
 | Phase 3 | **Anthropic Connectors** | Claude Portal | `v0.10.2` 更新再審査中 (`claude.ai/directory/jp-bids-mcp-connector`) | 再審査中 (`LIVE_WITH_EDIT_IN_REVIEW`) |
 | Phase 3 | **OpenAI ChatGPT Apps** | OpenAI Portal | Case ID `C-OhjkNa7dfksZ`（完了目安 `2026-12-14`） | 審査中 (`SUBMITTED_IN_REVIEW`) |
 | Phase 4 | **Zenn / Qiita / note** | 記事公開 | `docs/marketing/` 下書き仕上げ | 準備中 |
