@@ -1,9 +1,10 @@
 # JP Bids MCP (v0.10.2)
 
 [![npm version](https://img.shields.io/npm/v/jp-bids-mcp)](https://www.npmjs.com/package/jp-bids-mcp)
-[![CI](https://github.com/sugukurukabe/koko-call-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/sugukurukabe/koko-call-mcp/actions/workflows/ci.yml)
+[![CI](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
+[![Glama](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp)
 
 日本の官公需入札情報を普段お使いのAI（Claude / ChatGPT）から検索・比較・公式URL確認・16列CSV出力できるMCPサーバー（**v0.10.2・完全無料・インストール不要・公開7ツール・Cloudflareエッジ保護**）。<br>
 Search, compare, verify official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government procurement notices via MCP (**v0.10.2, 100% free, read-centric, 7 public tools + interactive AI Bid Workspace UI + Cloudflare Edge Gateway**).<br>
@@ -195,6 +196,7 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 - [User Guide (Japanese)](docs/USER_GUIDE.ja.md) · [Functional Spec](docs/FUNCTIONAL_SPEC.md) · [Verification Status](docs/VERIFICATION_STATUS.md)
 - [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Go-Live Runbook](docs/GO_LIVE_TODAY_RUNBOOK.md) · [Remote Release Checklist](docs/remote-release-checklist.md) · [Directory Submissions](docs/submissions/mcp-directories.md)
 - [Architecture](docs/architecture.md) · [MCP Apps UI](docs/mcp-apps.md) · [AI Bid Radar](docs/ai-bid-radar.md) · [Cloud Run Deployment](docs/deployment-cloud-run.md) · [OAuth Operations](docs/oauth.md) · [ADRs](docs/adr/)
+- [Glama Server Listing](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp) · [Glama Remote Connector](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) (browse tools, quality scores, and test online via MCP Inspector)
 
 ## Notes & Policies / 注意事項
 

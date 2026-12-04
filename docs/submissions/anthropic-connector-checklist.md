@@ -16,7 +16,7 @@
 | Gate 1 ローカル受入ランナー（35条件・外部通信0件・VM＋模擬ブラウザUI 13項目） | ✅ 完了 | `node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs` |
 | `npm run registry:validate` & `npm run release:parity` 通過 | ✅ 完了 | `package.json`, `server.json`, `server-card.json`, `.smithery/shttp/manifest.json`, `plugin.json` すべて `0.10.2` で一致 |
 | Cloud Run + Cloudflare エッジ `0.10.2` 本番稼働（`100%`） | ✅ 完了 | Cloud Run `jp-bids-mcp-00091-jiq` + Cloudflare Workers `jp-bids-edge-gateway` (`mcp.bid-jp.com`) 稼働中、Firestore TTL 全5コレクション `ACTIVE` |
-| Documentation URL (GitHub repo) 公開・1クリック導入案内整備 | ✅ 完了 | `https://github.com/sugukurukabe/koko-call-mcp` (`README.md`, `README.ja.md`, `docs/USER_GUIDE.ja.md`) |
+| Documentation URL (GitHub repo) 公開・1クリック導入案内整備 | ✅ 完了 | `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` (`README.md`, `README.ja.md`, `docs/USER_GUIDE.ja.md`) |
 | 実 Claude クライアントでの `0.10.2` バンドル実機録画確認 | ⚠️ 未実施 | 過去版（2026-10-21 JST）の実績は `docs/VERIFICATION_STATUS.md` に参考保持。提出前に `0.10.2` 本番での実 Claude 画面確認・録画を行う |
 
 ---
@@ -76,7 +76,7 @@ Tasks capabilityは広告しません（すべての検索・比較・CSV出力�
 | Tagline フォールバック (55 chars max 制限時) | `全国の官公需入札をClaude内で検索・比較・16列CSV出力 (JP Bids)` |
 | Description (2000 chars max) | 下記参照 |
 | Categories (1–5) | `Data & Analytics`, `Productivity`（ポータル選択肢に `Government & Public Sector` が存在しないことを実画面で確認済み） |
-| Documentation URL | `https://github.com/sugukurukabe/koko-call-mcp` |
+| Documentation URL | `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` |
 | Privacy Policy URL | `https://mcp.bid-jp.com/privacy` |
 | Terms of Service URL | `https://mcp.bid-jp.com/terms`（公開済みサーバーでは審査用リンク欄がロックされている場合あり） |
 | Support contact | `mcp@bid-jp.com` (または GitHub Issues) |

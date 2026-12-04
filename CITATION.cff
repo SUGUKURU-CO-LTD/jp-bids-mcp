@@ -6,5 +6,5 @@ authors:
   - name: Sugukuru Inc.
 version: 0.10.2
 license: Apache-2.0
-repository-code: "https://github.com/sugukurukabe/koko-call-mcp"
+repository-code: "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp"
 abstract: "A Model Context Protocol server for Japan's KKJ procurement notices, including Investor Radar mapping to listed-company tickers. Not investment advice."

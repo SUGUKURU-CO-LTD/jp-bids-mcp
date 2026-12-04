@@ -67,17 +67,14 @@
 - **Tagline (200 chars max / 推奨・まずこちらを入力)**: `全国の官公需入札をClaude画面内で検索・比較・16列CSV整理｜Interactive MCP Apps workspace for Japan government tenders (KKJ).`
 - **Tagline (55 chars max 制限で入力できない場合のフォールバック)**: `全国の官公需入札をClaude内で検索・比較・16列CSV出力 (JP Bids)`
 - **Categories (1–5)**: `Government & Public Sector`, `Data & Analytics`, `Productivity`
-- **Documentation URL**: `https://github.com/sugukurukabe/koko-call-mcp`
+- **Documentation URL**: `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp`
 - **Privacy Policy URL**: `https://mcp.bid-jp.com/privacy`
 - **Terms of Service URL**: `https://mcp.bid-jp.com/terms`
 - **Support contact**: `mcp@bid-jp.com`（または GitHub Issues）
 - **Icon URL**: `https://mcp.bid-jp.com/favicon.png`
 - **URL slug**: `jp-bids`（変更不可・そのまま維持）
 
-> **リポジトリ名・ブランド名の一致説明欄がある場合（任意欄）**:
-> ```text
-> The product is "JP Bids MCP" (Japanese display name: "官公需入札ワークスペース (JP Bids)", domain mcp.bid-jp.com, npm jp-bids-mcp). "koko-call-mcp" is only the GitHub repository slug; the repository README is titled "JP Bids MCP" and documents the same product.
-> ```
+> 注（命名・リポジトリURLについて）: リポジトリURLは公式組織リポジトリ `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` に統一済み（Official MCP Registry のネームスペース識別子のみ既存検証済みの `io.github.sugukurukabe/jp-bids` を維持）。製品名は **JP Bids** / **JP Bids MCP**、ドメインは `mcp.bid-jp.com`、npm名は `jp-bids-mcp`。
 
 ### 3.3 Description（2000字以内・そのまま貼り付け）
 
@@ -159,11 +156,11 @@ Maintains only short-lived in-memory search cache (TTL 10 minutes) and OAuth aut
 
 | 順 | ローカルファイル / Local file | GitHub raw URL | キャプション |
 |---|---|---|---|
-| 1 | `docs/submissions/assets/screenshot-01-welcome.png` | `https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/docs/submissions/assets/screenshot-01-welcome.png` | Welcome workspace with example prompts |
-| 2 | `docs/submissions/assets/screenshot-02-search-results.png` | `https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/docs/submissions/assets/screenshot-02-search-results.png` | Search results: bid cards with priority/score/deadline + detail workbench |
-| 3 | `docs/submissions/assets/screenshot-03-evidence.png` | `https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/docs/submissions/assets/screenshot-03-evidence.png` | Source & safety panel citing 中小企業庁 官公需情報ポータルサイト |
-| 4 | `docs/submissions/assets/screenshot-04-dark.png` | `https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/docs/submissions/assets/screenshot-04-dark.png` | Dark mode |
-| 5 | `docs/submissions/assets/screenshot-05-mobile.png` | `https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/docs/submissions/assets/screenshot-05-mobile.png` | Responsive mobile layout |
+| 1 | `docs/submissions/assets/screenshot-01-welcome.png` | `https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/docs/submissions/assets/screenshot-01-welcome.png` | Welcome workspace with example prompts |
+| 2 | `docs/submissions/assets/screenshot-02-search-results.png` | `https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/docs/submissions/assets/screenshot-02-search-results.png` | Search results: bid cards with priority/score/deadline + detail workbench |
+| 3 | `docs/submissions/assets/screenshot-03-evidence.png` | `https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/docs/submissions/assets/screenshot-03-evidence.png` | Source & safety panel citing 中小企業庁 官公需情報ポータルサイト |
+| 4 | `docs/submissions/assets/screenshot-04-dark.png` | `https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/docs/submissions/assets/screenshot-04-dark.png` | Dark mode |
+| 5 | `docs/submissions/assets/screenshot-05-mobile.png` | `https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/docs/submissions/assets/screenshot-05-mobile.png` | Responsive mobile layout |
 
 ### 3.8 Compliance チェックボックス / Acknowledgements
 
