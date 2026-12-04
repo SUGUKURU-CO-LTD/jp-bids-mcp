@@ -1,0 +1,18 @@
+{
+  "name": "jp-bids",
+  "displayName": "JP Bids",
+  "description": "Search, rank, inspect official notice URLs, and export 16-column CSV shortlists of Japanese government procurement notices (KKJ) via 7 free, read-only MCP tools.",
+  "version": "0.10.2",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "東京都・役務で、件名に『システム』を含む入札公告を最大5件検索して一覧整理して",
+    "直近7日間に公告されたIT・クラウド関連の官公需入札を探して優先度比較して",
+    "選んだ案件の公式公告URLと確認すべき参加資格・提出期限を整理して16列CSVに出力して"
+  ],
+  "author": {
+    "name": "Sugukuru Inc.",
+    "url": "https://sugu-kuru.co.jp"
+  },
+  "homepage": "https://mcp.bid-jp.com",
+  "repository": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp"
+}

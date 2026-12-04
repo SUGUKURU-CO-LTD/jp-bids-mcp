@@ -3,7 +3,7 @@
   "version": "0.10.2",
   "description": "日本の官公需公告をMCPで検索・順位付け・要件抽出・出力する（完全無料・読み取り中心・7ツール）。Search, rank, extract requirements, and export Japanese public procurement notices through MCP (free, read-centric, 7 tools).",
   "homepage": "https://mcp.bid-jp.com",
-  "repository": "https://github.com/sugukurukabe/koko-call-mcp",
+  "repository": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
   "license": "Apache-2.0",
   "privacy_policy": "https://mcp.bid-jp.com/privacy",
   "terms_of_service": "https://mcp.bid-jp.com/terms",

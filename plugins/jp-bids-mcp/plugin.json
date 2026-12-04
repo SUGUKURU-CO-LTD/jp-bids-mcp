@@ -8,7 +8,7 @@
     "url": "https://sugu-kuru.co.jp"
   },
   "homepage": "https://mcp.bid-jp.com",
-  "repository": "https://github.com/sugukurukabe/koko-call-mcp",
+  "repository": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
   "license": "Apache-2.0",
   "keywords": ["procurement", "japan", "bids"],
   "extensions": {

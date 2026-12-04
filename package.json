@@ -35,11 +35,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sugukurukabe/koko-call-mcp.git"
+    "url": "git+https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp.git"
   },
-  "homepage": "https://github.com/sugukurukabe/koko-call-mcp",
+  "homepage": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
   "bugs": {
-    "url": "https://github.com/sugukurukabe/koko-call-mcp/issues"
+    "url": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/issues"
   },
   "bin": {
     "jp-bids-export": "dist/export-bids.js",

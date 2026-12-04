@@ -1,5 +1,6 @@
 # MCP Directory Submission Notes (`v0.10.2` Published / OpenAI In Review, Anthropic Live + Update In Review)
 
+> リスティング・掲載拡大ロールアウト計画（全申請先・コピペ用メタデータ）: [`listing-rollout-plan.md`](./listing-rollout-plan.md)  
 > Anthropic Connectors Directory チェックリスト: [`anthropic-connector-checklist.md`](./anthropic-connector-checklist.md)  
 > OpenAI ChatGPT Apps チェックリスト: [`chatgpt-apps-submission-checklist.md`](./chatgpt-apps-submission-checklist.md)（操作手順: [`chatgpt-app-submission-instructions.md`](./chatgpt-app-submission-instructions.md)）  
 > 段階的本番配備・公開ランブック: [`../GO_LIVE_TODAY_RUNBOOK.md`](../GO_LIVE_TODAY_RUNBOOK.md) · Cloudflare エッジ運用: [`../cloudflare-edge-mcp-playbook.md`](../cloudflare-edge-mcp-playbook.md)
@@ -17,7 +18,7 @@ JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7�
 - MCP Registry Name: `io.github.sugukurukabe/jp-bids`（`0.10.2` `active`, `isLatest: true`）
 - Remote Endpoint: `https://mcp.bid-jp.com/mcp`（Streamable HTTP + 1クリック OAuth 2.0 DCR / PKCE S256 稼働中）
 - Feedback Endpoint: `https://mcp.bid-jp.com/feedback`（Cloudflare Turnstile + D1 日英窓口稼働中）
-- GitHub: `https://github.com/sugukurukabe/koko-call-mcp`（`PUBLIC`）
+- GitHub: `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp`（`PUBLIC`）
 - Data Source: 中小企業庁 官公需情報ポータルサイト 検索API（`https://www.kkj.go.jp/s/help/notes/`）
 
 ### Submission Targets と現在の正直な状態
@@ -30,6 +31,14 @@ JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7�
 | **MCP Official Registry** (`io.github.sugukurukabe/jp-bids`) | **`0.10.2` 公開済み** (`status: active`, `isLatest: true`) | 完了 |
 | **Smithery** | 既存掲載あり (`listed`) / `.smithery/shttp/manifest.json` 同期済み | リモート更新反映確認 |
 | **GitHub Releases (Skills ZIP)** | **`v0.10.2` 公開済み**（`searching-japanese-bids.zip` 添付済み） | 完了 |
+| **Antigravity Marketplace** | **`SUBMITTED_2026-12-05`** | Google `Antigravity Plugin Interest Form` 提出済み。Antigravity 準拠プラグインバンドルを [`plugins/antigravity/jp-bids/`](../../plugins/antigravity/jp-bids) に整備済み（審査連絡待ち） |
+| **AIエージェントナビ** | **`SUBMITTED_2026-12-05`** | 無料掲載フォーム提出完了（`https://aiagent-navi.com/thanks_mcp/` 確認済み、審査〜掲載目安1週間） |
+| **mcpservers.org** | **`SUBMITTED_2026-12-05`**（無料プラン `$0` / ID: `24809`） | 提出完了（`https://mcpservers.org/ja/submit`、審査目安2週間・承認メール待ち） |
+| **Glama (`glama.ai`)** | **既存掲載あり (`LISTED`)** | Server (`https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp`, License `A`, Maintenance `A`) & Remote Connector (`https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids`, TDQS `A`) 掲載済み。README バッジ & `public/index.html` バックリンク追加済み。残タスク: GitHub ログインで **Claim**・**Sync Server**・Connector 管理画面の **OAuth Test Profile** 設定 |
+| **PulseMCP (`pulsemcp.com`)** | **手動申請停止中 (`PAUSED` / 自動反映待ち)** | `/submit` が公式一時停止中（`Last updated: September 3, 2026`）。公式 MCP Registry (`io.github.sugukurukabe/jp-bids@0.10.2`) 公開済みのため再開後に自動取り込み予定 |
+| **MCP.so (`mcp.so`)** | **保留 (`PAID_ONLY` / `$39` 買い切り)** | `https://mcp.so/submit` が無料枠なしの有料審査（`$39`）のみのため保留（実施判断待ち） |
+| **Awesome Lists (`awesome-remote-mcp-servers` / `awesome-mcp-servers`)** | **準備中 (`PR_READY`)** | `awesome-mcp-servers`: Glama バックリンクを `README.md` へ追加済み、`main` マージ後に PR 提出。`awesome-remote-mcp-servers`: `public/index.html` の Glama リンクを `mcp.bid-jp.com` へ本番デプロイ＋Connector Claim 後に PR 提出 |
+| **Cursor Directory / Cline (MCP Market) / LobeHub** | **計画済み (`PLANNED`)** | 各マーケットプレイスへ stdio / Streamable HTTP 設定とロゴを提出 |
 
 ### Short Description
 
@@ -50,6 +59,14 @@ Directory and registry status for **JP Bids MCP (`0.10.2`)** (`JP_BIDS_PROFILE=p
 | **npm (`jp-bids-mcp`)** | **`0.10.2` published** (Sigstore SLSA Provenance v1) | Complete |
 | **MCP Official Registry** | **`0.10.2` published** (`active`, `isLatest: true`) | Complete |
 | **GitHub Releases (Claude Skill ZIP)** | **`v0.10.2` published** (`searching-japanese-bids.zip` attached) | Complete |
+| **Antigravity Marketplace** | **`SUBMITTED_2026-12-05`** | Google `Antigravity Plugin Interest Form` submitted; Antigravity-native bundle prepared at [`plugins/antigravity/jp-bids/`](../../plugins/antigravity/jp-bids) (awaiting Google review) |
+| **AI Agent Navi (`aiagent-navi.com`)** | **`SUBMITTED_2026-12-05`** | Submitted via Japanese free listing form (`https://aiagent-navi.com/thanks_mcp/`, ~1 week review) |
+| **mcpservers.org** | **`SUBMITTED_2026-12-05`** (Free `$0` / ID `24809`) | Submitted at `https://mcpservers.org/ja/submit` (~2 week review) |
+| **Glama (`glama.ai`)** | **Already listed (`LISTED`)** | Server (`https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp`, License `A`, Maintenance `A`) & Remote Connector (`https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids`, TDQS `A`). Backlinks added to `README.md` & `public/index.html`. Owner actions: Claim via GitHub, Sync Server, configure OAuth Test Profile on Connector admin |
+| **PulseMCP (`pulsemcp.com`)** | **Paused (`PAUSED` / auto-ingest pending)** | Manual submissions paused at `/submit`; Official MCP Registry entry (`io.github.sugukurukabe/jp-bids@0.10.2`) is live for automatic pickup |
+| **MCP.so (`mcp.so`)** | **Deferred (`PAID_ONLY` `$39` one-time)** | Free submission unavailable on `https://mcp.so/submit`; deferred pending budget decision |
+| **Awesome Lists (`awesome-remote-mcp-servers` / `awesome-mcp-servers`)** | **PR prep (`PR_READY`)** | `awesome-mcp-servers`: Glama badge added to `README.md` (open PR once `main` merges). `awesome-remote-mcp-servers`: deploy `public/index.html` Glama link to `mcp.bid-jp.com` & claim Connector first |
+| **Cursor Directory / Cline (MCP Market) / LobeHub** | **Planned (`PLANNED`)** | Submit IDE/client configs and branding assets |
 
 ---
 
