@@ -89,7 +89,7 @@ bash ./cloudshell/stage1-deploy-0pct-candidate.sh \
   --project="$GCP_PROJECT" \
   --region="$GCP_REGION" \
   --service="$SERVICE_NAME" \
-  --repo-url="https://github.com/sugukurukabe/koko-call-mcp.git" \
+  --repo-url="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp.git" \
   --target-sha="$TARGET_SHA" \
   --image-repo="$IMAGE_REPO" \
   --candidate-suffix="v0101-${TARGET_SHA:0:8}" \

@@ -9,7 +9,7 @@
 
 | サーバー | データソース | 運営 | 答えられること |
 |---|---|---|---|
-| [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) | KKJ（中小企業庁） | スグクル株式会社 | 「どの入札案件を追うべきか」 |
+| [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) | KKJ（中小企業庁） | スグクル株式会社 | 「どの入札案件を追うべきか」 |
 | [Jグランツ MCP](https://github.com/digital-go-jp/jgrants-mcp-server) | Jグランツ（デジタル庁） | デジタル庁 | 「どの補助金が使えるか」 |
 
 データライセンスはそれぞれ異なります。KKJデータは [官公需情報ポータルサイト ご利用上の注意](https://www.kkj.go.jp/s/help/notes/)、Jグランツデータは [Jグランツ Open API 利用規約](https://www.jgrants-portal.go.jp/open-api) に従ってください。

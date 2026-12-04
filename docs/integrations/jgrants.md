@@ -22,7 +22,7 @@ Menggabungkan keduanya memungkinkan satu sesi LLM mencakup kedua sisi pendanaan 
 | 一次情報URL | https://kkj.go.jp | https://www.jgrants-portal.go.jp |
 | API利用規約 | https://www.kkj.go.jp/s/help/notes/ | https://www.jgrants-portal.go.jp/open-api |
 | ライセンス | Apache-2.0 | MIT |
-| GitHub | https://github.com/sugukurukabe/koko-call-mcp | https://github.com/digital-go-jp/jgrants-mcp-server |
+| GitHub | https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp | https://github.com/digital-go-jp/jgrants-mcp-server |
 | MCP仕様準拠 | 2025-11-25 | 2025-11-25 |
 | データ更新頻度 | KKJ API準拠（リアルタイム寄り） | Jグランツ API準拠 |
 | データ保存 | なし（一時取得・即廃棄） | なし（一時取得・即廃棄） |
@@ -118,4 +118,4 @@ IT補助金の申請期限を確認してから、AIシステム開発の入札�
 - [Jグランツ Open API 利用規約](https://www.jgrants-portal.go.jp/open-api)
 - [digital-go-jp/jgrants-mcp-server (GitHub)](https://github.com/digital-go-jp/jgrants-mcp-server)
 - [官公需情報ポータルサイト (KKJ)](https://kkj.go.jp)
-- [JP Bids MCP (GitHub)](https://github.com/sugukurukabe/koko-call-mcp)
+- [JP Bids MCP (GitHub)](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp)

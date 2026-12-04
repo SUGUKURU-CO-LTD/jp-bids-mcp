@@ -9,7 +9,7 @@ Dua server MCP memungkinkan LLM menangani **pencarian tender** dan **akuntansi/f
 
 | Server | Sumber Data | Operator | Yang dijawab |
 |---|---|---|---|
-| [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) | KKJ (Badan UKM) | Sugukuru Inc. | "Tender mana yang harus kita ikuti?" |
+| [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) | KKJ (Badan UKM) | Sugukuru Inc. | "Tender mana yang harus kita ikuti?" |
 | [freee MCP](https://www.npmjs.com/package/freee-mcp) | freee Akuntansi/SDM/Faktur | freee K.K. | "Bagaimana posisi keuangan kita?" |
 
 ---

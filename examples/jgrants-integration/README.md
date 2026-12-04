@@ -9,7 +9,7 @@ Two complementary MCP servers now let an LLM host handle both sides of Japan's p
 
 | Server | Data source | Operator | What it answers |
 |---|---|---|---|
-| [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) | KKJ (中小企業庁) | Sugukuru Inc. | "Which government contracts should we bid on?" |
+| [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) | KKJ (中小企業庁) | Sugukuru Inc. | "Which government contracts should we bid on?" |
 | [J-Grants MCP](https://github.com/digital-go-jp/jgrants-mcp-server) | J-Grants (デジタル庁) | Digital Agency | "Which subsidies can fund the work?" |
 
 Data licenses differ: KKJ data is subject to the [KKJ Portal Notes](https://www.kkj.go.jp/s/help/notes/), and J-Grants data is subject to the [J-Grants Open API Terms](https://www.jgrants-portal.go.jp/open-api). Read both before building any downstream product.

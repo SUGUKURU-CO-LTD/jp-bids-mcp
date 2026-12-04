@@ -132,20 +132,20 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
 - **Issue URL**: `https://github.com/cline/mcp-marketplace/issues/4464`（`SUGUKURU-CO-LTD/jp-bids-mcp`・512x512 ロゴ・導入手順確認済みとして提出完了）。
 
 ### 11. LobeHub MCP Marketplace（既存掲載あり） & Smithery 同期確認
-- **LobeHub MCP Marketplace**: `https://lobehub.com/mcp/sugukurukabe` ではなく **`https://lobehub.com/mcp/sugukuru-co-ltd-jp-bids-mcp`** に既存掲載あり（**Grade A · PREMIUM · 96/100 点**、現在 `v0.9.0`・`Not Claimed by Owner`）。README へ LobeHub バッジを追加するか `Refresh Metadata` で最新化・Claim 可能。
+- **LobeHub MCP Marketplace**: **`https://lobehub.com/mcp/sugukuru-co-ltd-jp-bids-mcp`** に既存掲載あり（**Grade A · PREMIUM · 96/100 点**、現在 `v0.9.0`・`Not Claimed by Owner`）。README へ LobeHub バッジを追加するか `Refresh Metadata` で最新化・Claim 可能。
 - **Smithery（`https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp`）**: 既存掲載が `v0.10.2` と `.smithery/shttp/manifest.json` に同期されているか確認。
 
 ---
 
-## Phase 3: 2大公式プラットフォーム審査提出（1〜2週間）
+## Phase 3: 2大公式プラットフォーム審査提出（提出済み・審査中）
 
 ### 12. Anthropic Connectors Directory（Claude）
 - **手順書**: [`anthropic-connector-checklist.md`](./anthropic-connector-checklist.md)
-- **残タスク**: 実 Claude.ai 上での `v0.10.2` 動作確認・画面録画の取得 → Claude Admin / Directory ポータルから提出。
+- **現在状態**: 既公開（`https://claude.ai/directory/jp-bids-mcp-connector`、現行公開名 `JP Bid`）のうえ、`2026-12-02 JST` に `v0.10.2`・新表示名 `官公需入札ワークスペース (JP Bids)` への更新版を提出済み（**`LIVE_WITH_EDIT_IN_REVIEW`**）。再審査結果待ち。
 
 ### 13. OpenAI ChatGPT Apps Directory
 - **手順書**: [`chatgpt-apps-submission-checklist.md`](./chatgpt-apps-submission-checklist.md) / [`chatgpt-app-submission-instructions.md`](./chatgpt-app-submission-instructions.md)
-- **残タスク**: `CORE_MCP_OPENAI_EXTENSION_MISMATCH` 警告の解消 → 実 ChatGPT 画面・動画取得 → ポータル上のドメインチャレンジ照合・Business Verification → 提出と Case ID 記録。
+- **現在状態**: `2026-12-01 JST` に提出済み（**`SUBMITTED_IN_REVIEW`** / Case ID: `C-OhjkNa7dfksZ` / Business Verification & Domain Verification 通過済み / 完了目安 `2026-12-14`）。審査中は本番ツール定義・OAuth・Cloud Run デプロイを変更しない。
 
 ---
 

@@ -1,6 +1,7 @@
 # JP Bids MCP — Panduan Bahasa Indonesia (v0.10.2)
 
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
+[![Glama](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp)
 
 ## Gambaran Umum / Overview / 概要
 
@@ -170,4 +171,4 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 
 - **Sumber Data**: API Pencarian Portal Informasi Pengadaan Pemerintah, Badan UKM Jepang (`中小企業庁 官公需情報ポータルサイト`).
 - **Penyedia**: Sugukuru Inc. (bukan produk resmi instansi pemerintah). Server ini tidak menyimpan dokumen lampiran asli; selalu verifikasi dengan dokumen resmi dari instansi terkait sebelum mengikuti tender.
-- [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Kebijakan Privasi / Privacy Policy](https://mcp.bid-jp.com/privacy) · [Ketentuan Layanan / Terms of Service](https://mcp.bid-jp.com/terms) · [Umpan Balik / Feedback](https://mcp.bid-jp.com/feedback)
+- [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Status Direktori](docs/submissions/mcp-directories.md) · [Plugin Antigravity](plugins/antigravity/jp-bids/README.md) · [Glama](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp) · [Kebijakan Privasi / Privacy Policy](https://mcp.bid-jp.com/privacy) · [Ketentuan Layanan / Terms of Service](https://mcp.bid-jp.com/terms) · [Umpan Balik / Feedback](https://mcp.bid-jp.com/feedback)

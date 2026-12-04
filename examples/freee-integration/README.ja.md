@@ -9,7 +9,7 @@
 
 | サーバー | データソース | 運営 | 答えてくれること |
 |---|---|---|---|
-| [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) | KKJ（中小企業庁） | スグクル株式会社 | 「どの入札案件に参加すべきか？」 |
+| [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) | KKJ（中小企業庁） | スグクル株式会社 | 「どの入札案件に参加すべきか？」 |
 | [freee MCP](https://www.npmjs.com/package/freee-mcp) | freee会計/人事労務/請求書 | freee株式会社 | 「財務状況は？この契約を受けられるか？」 |
 
 ---
