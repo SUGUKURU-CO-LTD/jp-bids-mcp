@@ -50,11 +50,11 @@
       "rule": "vendor.javascript.ajv.security.audit.ajv-allerrors-true.ajv-allerrors-true",
       "path": "scripts/build-openai-package.mjs",
       "line": 179,
-      "sourceSha256": "606abe597e8cbf5f1c99654d94c18ea25b27154938b48feade8942fc6f8b3c75",
+      "sourceSha256": "0d1d76251972191ef013d47c130c11b2e5e35b653c57e1922dff15606bb3fa62",
       "classification": "NOT_APPLICABLE_IN_THIS_FIXED_CONTEXT",
       "reason": "Local packaging validator for fixed repository schemas/manifests, outside the server request path.",
       "evidence": "Used to preserve all OpenAI schema mismatch diagnostics; reads fixed schemas/plugin and schemas/mcp files from the repository.",
-      "reviewedAt": "2026-11-17",
+      "reviewedAt": "2026-12-08",
       "requiresReviewOnAnySourceChange": true
     }
   ]
