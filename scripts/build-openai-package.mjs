@@ -217,8 +217,9 @@ check(
 );
 const rootPkg = readJson("package.json");
 check(
-  plugin.name === "jp-bids" && (plugin.version === rootPkg.version || plugin.version === "1.0.0"),
-  `Package identity/version valid (${plugin.version})`,
+  plugin.name === "jp-bids-mcp" &&
+    (plugin.version === rootPkg.version || plugin.version === "1.0.0"),
+  `Marketplace package identity/version valid (${plugin.version})`,
 );
 for (const [key, max] of Object.entries({
   displayName: 30,
@@ -375,7 +376,14 @@ function makeZip(entries) {
   end.writeUInt32LE(offset, 16);
   return Buffer.concat([...local, body, end]);
 }
-const entries = expectedFiles.map((name) => [name, fs.readFileSync(path.join(source, name))]);
+// Preserve the existing public submission identity when exporting the marketplace source.
+const submissionManifest = { ...plugin, name: "jp-bids" };
+const entries = expectedFiles.map((name) => [
+  name,
+  name === "plugin.json"
+    ? Buffer.from(`${JSON.stringify(submissionManifest, null, 2)}\n`)
+    : fs.readFileSync(path.join(source, name)),
+]);
 const archive = makeZip(entries);
 const out = process.env.JP_BIDS_OPENAI_OUT_DIR ?? path.join(root, "artifacts", "openai-package");
 fs.mkdirSync(out, { recursive: true });

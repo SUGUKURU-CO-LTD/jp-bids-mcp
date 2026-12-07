@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "jp-bids",
+  "name": "jp-bids-mcp",
   "version": "0.10.2",
   "description": "日本の公共調達公告を検索し、案件の確認・比較と検討用CSVの作成を支援します。",
   "author": {
