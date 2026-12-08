@@ -1,0 +1,51 @@
+name: GPT PR Review v2 (manual)
+run-name: GPT PR Review v2 · PR ${{ inputs.pr_number }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Public JP Bids pull request number
+        required: true
+        type: number
+      head_sha:
+        description: Full SHA of the public PR head approved for review
+        required: true
+        type: string
+      paths:
+        description: Comma-separated changed file paths approved for model input
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  advisory-review:
+    if: github.ref == 'refs/heads/main' && github.repository == 'SUGUKURU-CO-LTD/jp-bids-mcp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify evidence handling offline
+        run: python3 scripts/gpt-pr-review-v2.py --self-test
+      - name: Review approved public diff
+        env:
+          REVIEW_PR_NUMBER: ${{ inputs.pr_number }}
+          REVIEW_HEAD_SHA: ${{ inputs.head_sha }}
+          REVIEW_PATHS: ${{ inputs.paths }}
+          OPENAI_IDENTITY_PROVIDER_ID: ${{ vars.OPENAI_IDENTITY_PROVIDER_ID }}
+          OPENAI_SERVICE_ACCOUNT_ID: ${{ vars.OPENAI_SERVICE_ACCOUNT_ID }}
+        run: python3 scripts/gpt-pr-review-v2.py
+      - name: Upload review evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: gpt-pr-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/gpt-pr-review-v2-result.json
+          if-no-files-found: error
+          retention-days: 7
