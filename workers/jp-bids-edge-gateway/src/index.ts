@@ -1,6 +1,8 @@
 import {
   classifyRequestPolicy,
   detectClientFamily,
+  inferStaleFallbackContentType,
+  isTextCacheableSnapshotPath,
   renderFeedbackPageHtml,
   sanitizeFeedbackText,
   stripInternalTelemetryHeaders,
@@ -349,6 +351,26 @@ export default {
       });
     };
 
+    const tryStaleCacheFallback = async (): Promise<Response | null> => {
+      if (
+        retryClass !== "class_a_cacheable" ||
+        !env.STATE_KV ||
+        !isTextCacheableSnapshotPath(url.pathname)
+      ) {
+        return null;
+      }
+      const cached = await env.STATE_KV.get(`${STALE_CACHE_PREFIX}${url.pathname}`);
+      if (!cached) return null;
+      const headers: Record<string, string> = {
+        "Content-Type": inferStaleFallbackContentType(url.pathname),
+        "X-Jpbids-Edge-Fallback": "stale-if-error",
+      };
+      if (url.pathname.startsWith("/.well-known/")) {
+        headers["Access-Control-Allow-Origin"] = request.headers.get("Origin") ?? "*";
+      }
+      return new Response(cached, { status: 200, headers });
+    };
+
     let originRes: Response;
     try {
       originRes = await doOriginFetch();
@@ -359,21 +381,13 @@ export default {
         await sleep(RETRY_DELAY_MS);
         originRes = await doOriginFetch();
       }
-    } catch {
-      if (retryClass === "class_a_cacheable" && env.STATE_KV) {
-        const cached = await env.STATE_KV.get(`${STALE_CACHE_PREFIX}${url.pathname}`);
-        if (cached) {
-          return new Response(cached, {
-            status: 200,
-            headers: {
-              "Content-Type": url.pathname.endsWith(".json")
-                ? "application/json; charset=utf-8"
-                : "text/plain; charset=utf-8",
-              "X-Jpbids-Edge-Fallback": "stale-if-error",
-            },
-          });
-        }
+      if (originRes.status === 502 || originRes.status === 503 || originRes.status === 504) {
+        const staleFallback = await tryStaleCacheFallback();
+        if (staleFallback) return staleFallback;
       }
+    } catch {
+      const staleFallback = await tryStaleCacheFallback();
+      if (staleFallback) return staleFallback;
       return new Response(JSON.stringify({ error: "origin_unavailable" }), {
         status: 503,
         headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -389,8 +403,13 @@ export default {
 
     const responseBody = await originRes.arrayBuffer();
 
-    // Refresh stale-if-error KV snapshot for Class A public metadata/health endpoints
-    if (retryClass === "class_a_cacheable" && originRes.status === 200 && env.STATE_KV) {
+    // Refresh stale-if-error KV snapshot for text Class A public metadata/health/HTML endpoints
+    if (
+      retryClass === "class_a_cacheable" &&
+      originRes.status === 200 &&
+      env.STATE_KV &&
+      isTextCacheableSnapshotPath(url.pathname)
+    ) {
       const textSnapshot = new TextDecoder().decode(responseBody);
       ctx.waitUntil(
         env.STATE_KV.put(`${STALE_CACHE_PREFIX}${url.pathname}`, textSnapshot, {

@@ -30,6 +30,30 @@ const CACHEABLE_EXACT_PATHS = new Set([
   "/robots.txt",
 ]);
 
+const BINARY_ASSET_PATHS = new Set(["/ogp.png", "/favicon.ico", "/favicon.png"]);
+
+export function isTextCacheableSnapshotPath(pathname: string): boolean {
+  return !BINARY_ASSET_PATHS.has(pathname);
+}
+
+export function inferStaleFallbackContentType(pathname: string): string {
+  if (
+    pathname.endsWith(".json") ||
+    pathname === "/health" ||
+    pathname === "/.well-known/oauth-authorization-server" ||
+    pathname.startsWith("/.well-known/oauth-protected-resource")
+  ) {
+    return "application/json; charset=utf-8";
+  }
+  if (pathname === "/" || pathname === "/privacy" || pathname === "/terms") {
+    return "text/html; charset=utf-8";
+  }
+  if (pathname === "/llms.txt" || pathname === "/llms-full.txt") {
+    return "text/markdown; charset=utf-8";
+  }
+  return "text/plain; charset=utf-8";
+}
+
 const IDEMPOTENT_LOCAL_MCP_METHODS = new Set([
   "initialize",
   "notifications/initialized",

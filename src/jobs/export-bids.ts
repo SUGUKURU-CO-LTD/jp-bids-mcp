@@ -1,8 +1,13 @@
 import type { KkjClient, KkjSearchParams } from "../api/kkj-client.js";
 import type { Bid, BidSearchResult } from "../domain/bid.js";
-import { type Category, CategorySchema, categoryCodes } from "../domain/codes.js";
+import { type Category, categoryCodes, OptionalCategorySchema } from "../domain/codes.js";
 import { daysAgoDate, formatKkjDateRange, todayDate } from "../domain/date-range.js";
-import { type PrefectureName, PrefectureNameSchema, toLgCode } from "../domain/prefectures.js";
+import {
+  type PrefectureName,
+  PrefectureNameSchema,
+  resolvePrefectureAlias,
+  toLgCode,
+} from "../domain/prefectures.js";
 
 export type ExportFormat = "csv" | "json";
 
@@ -21,9 +26,10 @@ export function parseExportBidsConfig(argv: string[], env: NodeJS.ProcessEnv): E
   const categoryValue = args.category ?? env.JP_BIDS_EXPORT_CATEGORY;
   const organizationName = args.organization ?? env.JP_BIDS_EXPORT_ORGANIZATION;
 
+  const parsedCategory = categoryValue ? OptionalCategorySchema.parse(categoryValue) : undefined;
   return {
     prefectures: parsePrefectures(args.prefecture ?? env.JP_BIDS_EXPORT_PREFECTURES ?? "鹿児島県"),
-    ...(categoryValue ? { category: CategorySchema.parse(categoryValue) } : {}),
+    ...(parsedCategory ? { category: parsedCategory } : {}),
     queryTerms: parseCsv(args.query ?? env.JP_BIDS_EXPORT_QUERIES ?? "システム"),
     ...(organizationName ? { organizationName } : {}),
     days: parsePositiveInt(args.days ?? env.JP_BIDS_EXPORT_DAYS, 7, 1, 365),
@@ -127,7 +133,9 @@ function parseCsv(value: string): string[] {
 }
 
 function parsePrefectures(value: string): PrefectureName[] {
-  return parseCsv(value).map((item) => PrefectureNameSchema.parse(item));
+  return parseCsv(value).map((item) =>
+    PrefectureNameSchema.parse(resolvePrefectureAlias(item) ?? item),
+  );
 }
 
 function parsePositiveInt(

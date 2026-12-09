@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import type { Bid } from "../domain/bid.js";
+import { formatKnownRequirementLabel } from "../domain/bid-requirements.js";
 import { getPriorityDisplay } from "./bid-workspace-view-model.js";
 import { applyPopoverPositionFallback } from "./workspace-motion.js";
 
@@ -381,7 +382,7 @@ export function InlineBidInspector({
               )}
               {data.knownRequirements.map((item) => (
                 <div key={item.key} className="inspector-kv">
-                  <dt>{item.key}</dt>
+                  <dt>{formatKnownRequirementLabel(item.key)}</dt>
                   <dd>{item.value}</dd>
                 </div>
               ))}

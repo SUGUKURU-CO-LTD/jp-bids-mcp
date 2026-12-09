@@ -67,35 +67,35 @@ JP Bids MCP は、KKJ の公開データを Claude / Cursor / ChatGPT などの 
 
 まず、Claude のチャット欄に検索のお願いを送ります。すると、JP Bids MCP の検索ウィジェットが、会話の続きとしてその場に立ち上がります。
 
-![検索ウィジェットが Claude の会話の中に立ち上がる様子](https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/images/zenn-jp-bids-jgrants/01-search-app-loading.png)
+![検索ウィジェットが Claude の会話の中に立ち上がる様子](https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/images/zenn-jp-bids-jgrants/01-search-app-loading.png)
 *検索の最中。ウィジェット自体が会話に置かれていて、キーワードを変えながら何度でも再検索できます*
 
 ### ステップ 2: 検索結果と、AI の解説が、横に並んで表示される
 
 検索が完了すると、ヒット件数（この例では 113 件）と、先頭 20 件の表が描画されます。表の横には、Claude による「特に注目すべき案件のピックアップ」が並びます。
 
-![検索結果テーブルと AI の解説が並ぶ画面](https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/images/zenn-jp-bids-jgrants/02-search-app-results.png)
+![検索結果テーブルと AI の解説が並ぶ画面](https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/images/zenn-jp-bids-jgrants/02-search-app-results.png)
 *「AI Bid Workspace」と書かれた業務画面。CSV 出力ボタンと再検索ボックスを内蔵しています*
 
 ### ステップ 3: 「これらをうちの会社向けにランク付けして」とお願いする
 
 次に、ランキングをお願いします。すると Claude は、いきなりランク付けを実行する前に、判定に必要な追加情報を聞き返してきます。ツールの入力スキーマに沿って、専門領域・地域希望・資格情報を対話の中で確定していきます。
 
-![Claude が判定基準をユーザーに確認する画面](https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/images/zenn-jp-bids-jgrants/03-rank-elicitation.png)
+![Claude が判定基準をユーザーに確認する画面](https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/images/zenn-jp-bids-jgrants/03-rank-elicitation.png)
 *専門領域・地域希望・全省庁統一資格の有無を、対話の中で確定します*
 
 ### ステップ 4: スコア順に並んだランキング表が、会話の中に現れる
 
 質問に答えると、`rank_bids` ツールが実行され、自社プロファイルに合わせてスコア順に並んだ表が描画されます。各案件には Pursue（追うべき）/ Review（要検討）のタグと、件数の少なさや期限不明などの注意点が添えられます。
 
-![スコア順に並んだランキング表](https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/images/zenn-jp-bids-jgrants/04-rank-table.png)
+![スコア順に並んだランキング表](https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/images/zenn-jp-bids-jgrants/04-rank-table.png)
 *スコア・案件名・発注機関・都道府県・公告リンクが並ぶランキング表*
 
 ### ステップ 5: 最後に、Claude が「で、どうすべきか」を要約してくれる
 
 ランキングが終わると、Claude は Pursue 上位案件の理由付け、共通リスク、Review 案件をスキップする判断を、ひとつの返答にまとめてくれます。
 
-![Pursue / Review の意思決定要約](https://raw.githubusercontent.com/sugukurukabe/koko-call-mcp/main/images/zenn-jp-bids-jgrants/05-rank-summary.png)
+![Pursue / Review の意思決定要約](https://raw.githubusercontent.com/SUGUKURU-CO-LTD/jp-bids-mcp/main/images/zenn-jp-bids-jgrants/05-rank-summary.png)
 *「上位 3 件の理由」「共通の注意点」「見送り判断」が、ひとつの会話の中にまとまります*
 
 ここまでが 5 枚です。手作業なら 2 時間 15 分かかっていた工程が、5 ステップの会話で終わります。**JSON でも、外部リンクでもなく、会話の続きに業務画面が静かに置かれる** という体験は、MCP Apps と JP Bids MCP の組み合わせがあって初めて成立します。
@@ -169,7 +169,7 @@ JP Bids MCP は単独でも動きますが、本当に面白くなるのは、�
 
 AI は、入札 MCP で案件を検索し、会計 MCP で残高を取得し、補助金 MCP で受付中の補助金を引いて、三つを突き合わせた答えを返します。三社が三つの SaaS として提供しても起きなかったことが、MCP という共通の形に並べたことで初めて成立します。
 
-サンプル設定とワークフロー例は、[examples/jgrants-integration/](https://github.com/sugukurukabe/koko-call-mcp/tree/main/examples/jgrants-integration) と [examples/freee-integration/](https://github.com/sugukurukabe/koko-call-mcp/tree/main/examples/freee-integration) に公開しています。
+サンプル設定とワークフロー例は、[examples/jgrants-integration/](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/examples/jgrants-integration) と [examples/freee-integration/](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/examples/freee-integration) に公開しています。
 
 ---
 
@@ -198,14 +198,14 @@ A. 通常の検索クエリ・参照した入札・自社プロファイルは�
 A. はい。Apache-2.0 ライセンスの OSS なので、リポジトリの Dockerfile を使って自社環境で動かせます。`npx jp-bids-mcp` でローカル stdio モードでも動きます。
 
 ### Q. 開発者ですが、どんな技術で作られていますか？
-A. TypeScript + Express + MCP TypeScript SDK + Vertex AI（ローカル設定時の PDF 抽出）+ Google Cloud Run。OAuth 2.0 Authorization Code + PKCE + Dynamic Client Registration を実装しています。MCP 2025-11-25 仕様に基づき、Tools / Resources / Resource Templates / Prompts / Completion を組み合わせて、入札検索に必要な文脈を提供しています。詳しくは [GitHub リポジトリ](https://github.com/sugukurukabe/koko-call-mcp) をご覧ください。
+A. TypeScript + Express + MCP TypeScript SDK + Vertex AI（ローカル設定時の PDF 抽出）+ Google Cloud Run。OAuth 2.0 Authorization Code + PKCE + Dynamic Client Registration を実装しています。MCP 2025-11-25 仕様に基づき、Tools / Resources / Resource Templates / Prompts / Completion を組み合わせて、入札検索に必要な文脈を提供しています。詳しくは [GitHub リポジトリ](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) をご覧ください。
 
 ---
 
 ## リンク集
 
 - **サービスサイト**: [https://mcp.bid-jp.com](https://mcp.bid-jp.com)
-- **GitHub**: [sugukurukabe/koko-call-mcp](https://github.com/sugukurukabe/koko-call-mcp)
+- **GitHub**: [SUGUKURU-CO-LTD/jp-bids-mcp](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp)
 - **npm**: [jp-bids-mcp](https://www.npmjs.com/package/jp-bids-mcp)
 - **Smithery**（MCP 検索）: [a-kabe-1qio/jp-bids-mcp](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
 - **MCP Registry metadata name**: `io.github.sugukurukabe/jp-bids`

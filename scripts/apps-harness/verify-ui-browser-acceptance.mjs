@@ -1465,6 +1465,97 @@ export async function verifyUiBrowserAcceptance(options = {}) {
         corruptCsvGuardInfo.noticeText.includes("16列"),
     );
 
+    // Check G6: Notice dismiss button (.notice-close) clears the active notice banner
+    await evalIframe(`(() => {
+      const closeBtn = document.querySelector(".notice-close");
+      if (closeBtn) closeBtn.click();
+    })()`);
+    let noticeDismissed = false;
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const remaining = await evalIframe("document.querySelectorAll('.notice-dismissible').length");
+      if (remaining === 0) {
+        noticeDismissed = true;
+        break;
+      }
+      await sleep(60);
+    }
+
+    // Check G7: In-app prefecture + category selector with blank keyword + active extra filter clear
+    await evalHost(
+      "window.__pushToolResult(FIXTURE_BIDS, { query: 'システム', organization_name: '農林水産省', limit: 20 }); true;",
+    );
+    let extraFilterInfo = null;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      extraFilterInfo = await evalIframe(`(() => ({
+        text: document.querySelector(".ws-active-filters")?.textContent?.trim() || "",
+        inputVal: document.querySelector("#ws-search-input")?.value || ""
+      }))()`);
+      if (extraFilterInfo?.text.includes("農林水産省")) break;
+      await sleep(60);
+    }
+    const callsBeforeClear = await evalHost(
+      "window.__hostState.toolCalls.filter((c) => c.name === 'search_bids_app').length",
+    );
+    await evalIframe(`(() => {
+      const clearBtn = document.querySelector(".ws-active-filters button");
+      if (clearBtn) clearBtn.click();
+    })()`);
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const state = await evalHost(
+        "window.__hostState.toolCalls.filter((c) => c.name === 'search_bids_app').length",
+      );
+      const uiReady = await evalIframe(
+        "document.querySelectorAll('.ws-active-filters').length === 0 && !document.querySelector('#ws-search-input')?.disabled",
+      );
+      if (state > callsBeforeClear && uiReady) break;
+      await sleep(60);
+    }
+
+    const callCountBeforeSelectSearch = await evalHost(
+      "window.__hostState.toolCalls.filter((c) => c.name === 'search_bids_app').length",
+    );
+    await evalIframe(`(() => {
+      const input = document.querySelector("#ws-search-input");
+      const prefSel = document.querySelector("#ws-pref-select");
+      const catSel = document.querySelector("#ws-cat-select");
+      if (!input || !prefSel || !catSel) return;
+      const setInputVal = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      const setSelectVal = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set;
+      setInputVal.call(input, "");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      setSelectVal.call(prefSel, "東京都");
+      prefSel.dispatchEvent(new Event("change", { bubbles: true }));
+      setSelectVal.call(catSel, "役務");
+      catSel.dispatchEvent(new Event("change", { bubbles: true }));
+    })()`);
+    await sleep(60);
+    await evalIframe(`(() => {
+      const btn = document.querySelector(".ws-search-btn");
+      if (btn && !btn.disabled) btn.click();
+    })()`);
+
+    let selectSearchCall = null;
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const state = await evalHost(`(() => {
+        const calls = window.__hostState.toolCalls.filter((c) => c.name === 'search_bids_app');
+        return { count: calls.length, last: calls[calls.length - 1] || null };
+      })()`);
+      if (state.count > callCountBeforeSelectSearch) {
+        selectSearchCall = state.last;
+        break;
+      }
+      await sleep(80);
+    }
+    const inAppSelectFiltersAndBlankSearch = Boolean(
+      noticeDismissed &&
+        extraFilterInfo?.text.includes("発注機関: 農林水産省") &&
+        selectSearchCall &&
+        selectSearchCall.arguments?.query === undefined &&
+        selectSearchCall.arguments?.prefecture === "東京都" &&
+        selectSearchCall.arguments?.category === "役務" &&
+        selectSearchCall.arguments?.organization_name === undefined,
+    );
+
     const checks = {
       startupAndWelcome,
       keyboardExampleChipSearch,
@@ -1477,6 +1568,7 @@ export async function verifyUiBrowserAcceptance(options = {}) {
       tier3ManualExportCsvFallback,
       tier3ManualExportJsonFallback,
       corruptedCsvRejectedCleanly,
+      inAppSelectFiltersAndBlankSearch,
       noStoppedProButtons: populatedInfo?.foundStopped?.length === 0,
       zeroUncaughtExceptions: uncaughtExceptions.length === 0,
     };

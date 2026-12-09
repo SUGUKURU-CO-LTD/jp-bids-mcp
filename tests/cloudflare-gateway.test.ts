@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   classifyRequestPolicy,
   detectClientFamily,
+  inferStaleFallbackContentType,
+  isTextCacheableSnapshotPath,
   renderFeedbackPageHtml,
   sanitizeFeedbackText,
   stripInternalTelemetryHeaders,
@@ -92,5 +94,29 @@ describe("Cloudflare jp-bids-edge-gateway core logic", () => {
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(html).toContain("JP Bids — フィードバック / Feedback");
+  });
+
+  it("maps stale-if-error Content-Types accurately and excludes binary image paths from UTF-8 KV snapshots", () => {
+    expect(inferStaleFallbackContentType("/.well-known/oauth-authorization-server")).toBe(
+      "application/json; charset=utf-8",
+    );
+    expect(inferStaleFallbackContentType("/.well-known/oauth-protected-resource/mcp")).toBe(
+      "application/json; charset=utf-8",
+    );
+    expect(inferStaleFallbackContentType("/.well-known/mcp/server-card.json")).toBe(
+      "application/json; charset=utf-8",
+    );
+    expect(inferStaleFallbackContentType("/health")).toBe("application/json; charset=utf-8");
+    expect(inferStaleFallbackContentType("/")).toBe("text/html; charset=utf-8");
+    expect(inferStaleFallbackContentType("/privacy")).toBe("text/html; charset=utf-8");
+    expect(inferStaleFallbackContentType("/terms")).toBe("text/html; charset=utf-8");
+    expect(inferStaleFallbackContentType("/llms.txt")).toBe("text/markdown; charset=utf-8");
+    expect(inferStaleFallbackContentType("/robots.txt")).toBe("text/plain; charset=utf-8");
+
+    expect(isTextCacheableSnapshotPath("/.well-known/oauth-authorization-server")).toBe(true);
+    expect(isTextCacheableSnapshotPath("/privacy")).toBe(true);
+    expect(isTextCacheableSnapshotPath("/ogp.png")).toBe(false);
+    expect(isTextCacheableSnapshotPath("/favicon.png")).toBe(false);
+    expect(isTextCacheableSnapshotPath("/favicon.ico")).toBe(false);
   });
 });

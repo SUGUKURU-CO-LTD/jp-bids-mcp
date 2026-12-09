@@ -14,9 +14,9 @@
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "JP Bids",
-        "shortDescription": "日本の公共調達公告を検索・整理",
-        "longDescription": "中小企業庁の官公需情報ポータルサイト（KKJ）の公開公告を検索し、発注機関・公告情報・公式資料URLを確認できます。案件の優先度評価、確認すべき要件の整理、選択案件の検討用CSV作成を支援します。政府機関やKKJの公式製品ではなく、スグクル株式会社が提供するサービスです。参加資格・提出期限・仕様の最終確認は発注機関の公式原本で行ってください。代理入札・応募申請は行いません。",
+        "displayName": "官公需入札ワークスペース (JP Bids)",
+        "shortDescription": "官公需入札を検索・比較・16列CSV整理",
+        "longDescription": "官公需入札ワークスペース (JP Bids) は、中小企業庁の官公需情報ポータルサイト（KKJ）の公開入札公告を検索し、AI Bid Workspace 上で発注機関・公告情報・公式資料URLの確認、優先度比較（rank_bids）、参加要件の整理、選択案件の16列CSV/JSON出力まで支援します。政府機関やKKJの公式製品ではなく、スグクル株式会社が提供する完全無料・読み取り専用の民間サービスです。参加資格・提出期限・仕様の最終確認は発注機関の公式原本で行ってください。代理入札・応募申請は行いません。",
         "developerName": "スグクル株式会社",
         "category": "Business & Operations",
         "capabilities": [
@@ -29,7 +29,7 @@
           "AI Bid Workspace"
         ],
         "websiteURL": "https://mcp.bid-jp.com",
-        "supportURL": "https://sugu-kuru.co.jp/contact",
+        "supportURL": "https://mcp.bid-jp.com/feedback",
         "privacyPolicyURL": "https://mcp.bid-jp.com/privacy",
         "termsOfServiceURL": "https://mcp.bid-jp.com/terms",
         "defaultPrompt": [

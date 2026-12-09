@@ -4,60 +4,51 @@ import type { KkjClient, KkjSearchParams } from "../api/kkj-client.js";
 import { type Bid, BidSearchResultSchema } from "../domain/bid.js";
 import { signBidRef } from "../domain/bid-ref.js";
 import {
-  CategorySchema,
-  CertificationSchema,
   categoryCodes,
-  ProcedureTypeSchema,
+  OptionalCategorySchema,
+  OptionalCertificationArraySchema,
+  OptionalProcedureTypeSchema,
+  OptionalStringSchema,
   procedureTypeCodes,
 } from "../domain/codes.js";
 import { formatKkjDateRange } from "../domain/date-range.js";
-import { PrefectureNameSchema, toLgCode } from "../domain/prefectures.js";
+import {
+  OptionalPrefectureFilterSchema,
+  prefectureEntries,
+  toLgCode,
+} from "../domain/prefectures.js";
 import { jsonText, toolError } from "../lib/tool-result.js";
 
+const ALL_PREFECTURE_LG_CODES = prefectureEntries.map((entry) => entry.code).join(",");
+
 export const searchBidsInputSchema = {
-  query: z
-    .string()
-    .min(1)
-    .optional()
-    .describe(
-      "自由記述キーワード。複数キーワードはAND結合で検索されます。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。",
-    ),
-  project_name: z
-    .string()
-    .min(1)
-    .optional()
-    .describe(
-      "件名で絞り込む場合に指定します。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。",
-    ),
-  prefecture: z
-    .union([PrefectureNameSchema, z.array(PrefectureNameSchema)])
-    .optional()
-    .describe(
-      "都道府県名で絞り込む。配列で複数指定可。例: 鹿児島県、東京都。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。",
-    ),
-  category: CategorySchema.optional().describe("入札区分。物品、役務、工事、その他。"),
-  procedure_type: ProcedureTypeSchema.optional().describe(
-    "公示種別。一般競争入札、指名競争入札、随意契約など。",
+  query: OptionalStringSchema.describe(
+    "自由記述キーワード（単一キーワード推奨。複数語はAND結合となるため、ヒットしにくい場合は「システム」「保守」「清掃」など1語に絞ってください）。少なくとも1つ以上の検索条件（query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲）を指定してください。",
   ),
-  certification: z
-    .array(CertificationSchema)
-    .optional()
-    .describe("全省庁統一資格の等級。A、B、C、D から複数指定可。"),
-  organization_name: z
-    .string()
-    .min(1)
-    .optional()
-    .describe(
-      "発注機関名で絞り込む。例: 農林水産省、防衛省。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。",
-    ),
-  issued_after: z.string().optional().describe("公告日 YYYY-MM-DD 以降"),
-  issued_before: z.string().optional().describe("公告日 YYYY-MM-DD 以前"),
-  due_after: z.string().optional().describe("入札書提出期限 YYYY-MM-DD 以降"),
-  due_before: z.string().optional().describe("入札書提出期限 YYYY-MM-DD 以前"),
-  opening_after: z.string().optional().describe("開札日 YYYY-MM-DD 以降"),
-  opening_before: z.string().optional().describe("開札日 YYYY-MM-DD 以前"),
-  period_end_after: z.string().optional().describe("納入期限日 YYYY-MM-DD 以降"),
-  period_end_before: z.string().optional().describe("納入期限日 YYYY-MM-DD 以前"),
+  project_name: OptionalStringSchema.describe(
+    "件名（公告タイトル）に含まれる語句で絞り込む場合に指定します。幅広く探す場合は query を使ってください。",
+  ),
+  prefecture: OptionalPrefectureFilterSchema.describe(
+    "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
+  ),
+  category: OptionalCategorySchema.describe("入札区分。物品、工事、役務 のいずれか。"),
+  procedure_type: OptionalProcedureTypeSchema.describe(
+    "公示種別。一般競争入札、簡易公募型競争入札、簡易公募型指名競争入札 のいずれか。",
+  ),
+  certification: OptionalCertificationArraySchema.describe(
+    "全省庁統一資格の等級。A、B、C、D から複数指定可。",
+  ),
+  organization_name: OptionalStringSchema.describe(
+    "発注機関名で絞り込む。例: 農林水産省、防衛省、デジタル庁。",
+  ),
+  issued_after: OptionalStringSchema.describe("公告日 YYYY-MM-DD 以降"),
+  issued_before: OptionalStringSchema.describe("公告日 YYYY-MM-DD 以前"),
+  due_after: OptionalStringSchema.describe("入札書提出期限 YYYY-MM-DD 以降"),
+  due_before: OptionalStringSchema.describe("入札書提出期限 YYYY-MM-DD 以前"),
+  opening_after: OptionalStringSchema.describe("開札日 YYYY-MM-DD 以降"),
+  opening_before: OptionalStringSchema.describe("開札日 YYYY-MM-DD 以前"),
+  period_end_after: OptionalStringSchema.describe("納入期限日 YYYY-MM-DD 以降"),
+  period_end_before: OptionalStringSchema.describe("納入期限日 YYYY-MM-DD 以前"),
   limit: z
     .number()
     .int()
@@ -75,7 +66,7 @@ export function registerSearchBids(server: McpServer, client: KkjClient): void {
     {
       title: "官公需入札検索",
       description:
-        "日本全国の官公需入札情報を検索する。query、project_name、organization_name、prefectureのいずれか1つ以上が必要です。categoryやcertificationのみでは検索できません。USE THIS WHEN: キーワード・件名・発注機関・都道府県・期間で入札候補を探したいとき。DO NOT USE WHEN: 既に Key があり1件の詳細が欲しいとき（get_bid_detail を使う）、追うべき順に並べたいとき（rank_bids を使う）、過去1〜30日の新着公告を一覧したいとき（list_recent_bids を使う）。Search Japanese public procurement bids by keyword, project name, organization, prefecture, or date range. Requires at least one of query, project_name, organization_name, or prefecture. Cari tender pengadaan pemerintah Jepang berdasarkan kata kunci, nama proyek, instansi, prefektur, atau rentang tanggal. Wajib mengisi minimal satu: query, project_name, organization_name, atau prefecture.",
+        "日本全国の官公需入札情報を検索する。query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲のいずれか1つ以上を指定してください。USE THIS WHEN: キーワード・件名・発注機関・都道府県・区分・資格等級・期間で入札候補を探したいとき。DO NOT USE WHEN: 既に bid_ref や Key があり1件の詳細が欲しいとき（get_bid_detail を使う）、追うべき順に採点・優先度評価したいとき（rank_bids を使う）、過去1〜30日の新着公告を一覧したいとき（list_recent_bids を使う）。Search Japanese public procurement bids by keyword, project name, organization, prefecture, category, qualification grade, or date range. Cari tender pengadaan pemerintah Jepang berdasarkan kata kunci, nama proyek, instansi, prefektur, kategori, kualifikasi, atau rentang tanggal.",
       inputSchema: searchBidsInputSchema,
       outputSchema: BidSearchResultSchema.shape,
       annotations: {
@@ -117,20 +108,51 @@ export function registerSearchBids(server: McpServer, client: KkjClient): void {
   );
 }
 
+export const SEARCH_FILTER_PARAM_KEYS = [
+  "query",
+  "project_name",
+  "organization_name",
+  "prefecture",
+  "category",
+  "procedure_type",
+  "certification",
+  "issued_after",
+  "issued_before",
+  "due_after",
+  "due_before",
+  "opening_after",
+  "opening_before",
+  "period_end_after",
+  "period_end_before",
+] as const;
+
+export function hasActiveSearchFilterParams(args: Record<string, unknown>): boolean {
+  return SEARCH_FILTER_PARAM_KEYS.some((key) => {
+    const val = args[key];
+    if (val === undefined || val === null) return false;
+    if (typeof val === "string") return val.trim().length > 0;
+    if (Array.isArray(val)) return val.length > 0;
+    return true;
+  });
+}
+
 export function buildSearchBidsParams(args: SearchBidsInput): KkjSearchParams {
   const params: KkjSearchParams = {
     Count: args.limit,
   };
-  if (args.query) {
-    params.Query = args.query;
+  const trimmedQuery = args.query?.trim();
+  if (trimmedQuery) {
+    params.Query = trimmedQuery;
   }
-  if (args.project_name) {
-    params.Project_Name = args.project_name;
+  const trimmedProjectName = args.project_name?.trim();
+  if (trimmedProjectName) {
+    params.Project_Name = trimmedProjectName;
   }
-  if (args.organization_name) {
-    params.Organization_Name = args.organization_name;
+  const trimmedOrgName = args.organization_name?.trim();
+  if (trimmedOrgName) {
+    params.Organization_Name = trimmedOrgName;
   }
-  if (args.prefecture) {
+  if (args.prefecture && (!Array.isArray(args.prefecture) || args.prefecture.length > 0)) {
     params.LG_Code = toLgCode(args.prefecture);
   }
   if (args.category) {
@@ -142,23 +164,86 @@ export function buildSearchBidsParams(args: SearchBidsInput): KkjSearchParams {
   if (args.certification && args.certification.length > 0) {
     params.Certification = args.certification.join(",");
   }
-  const issueRange = formatKkjDateRange(args.issued_after, args.issued_before);
+  const issueRange = formatKkjDateRange(
+    args.issued_after?.trim() || undefined,
+    args.issued_before?.trim() || undefined,
+    "issued_after",
+    "issued_before",
+  );
   if (issueRange) {
     params.CFT_Issue_Date = issueRange;
   }
-  const dueRange = formatKkjDateRange(args.due_after, args.due_before);
+  const dueRange = formatKkjDateRange(
+    args.due_after?.trim() || undefined,
+    args.due_before?.trim() || undefined,
+    "due_after",
+    "due_before",
+  );
   if (dueRange) {
     params.Tender_Submission_Deadline = dueRange;
   }
-  const openingRange = formatKkjDateRange(args.opening_after, args.opening_before);
+  const openingRange = formatKkjDateRange(
+    args.opening_after?.trim() || undefined,
+    args.opening_before?.trim() || undefined,
+    "opening_after",
+    "opening_before",
+  );
   if (openingRange) {
     params.Opening_Tenders_Event = openingRange;
   }
-  const periodEndRange = formatKkjDateRange(args.period_end_after, args.period_end_before);
+  const periodEndRange = formatKkjDateRange(
+    args.period_end_after?.trim() || undefined,
+    args.period_end_before?.trim() || undefined,
+    "period_end_after",
+    "period_end_before",
+  );
   if (periodEndRange) {
     params.Period_End_Time = periodEndRange;
   }
+
+  const hasPrimaryCondition = Boolean(
+    params.Query || params.Project_Name || params.Organization_Name || params.LG_Code,
+  );
+  const hasSecondaryFilter =
+    params.Category !== undefined ||
+    params.Procedure_Type !== undefined ||
+    Boolean(params.Certification) ||
+    Boolean(params.CFT_Issue_Date) ||
+    Boolean(params.Tender_Submission_Deadline) ||
+    Boolean(params.Opening_Tenders_Event) ||
+    Boolean(params.Period_End_Time);
+
+  if (!hasPrimaryCondition && hasSecondaryFilter) {
+    params.LG_Code = ALL_PREFECTURE_LG_CODES;
+  }
+
   return params;
+}
+
+function buildZeroHitsGuidance(result: z.infer<typeof BidSearchResultSchema>): string[] {
+  const hints: string[] = [];
+  const rawQuery =
+    typeof result.query.Query === "string"
+      ? result.query.Query
+      : typeof result.searchCriteria?.query === "string"
+        ? result.searchCriteria.query
+        : "";
+  if (/[\s　,、・/]/.test(rawQuery.trim())) {
+    hints.push(
+      "ヒント: KKJ検索は複数キーワードがAND結合になります。「システム」「保守」「AI」など最も重要な1語だけに絞って再検索してください。",
+    );
+  }
+  if (result.query.Project_Name || result.searchCriteria?.project_name) {
+    hints.push(
+      "ヒント: project_name（件名一致）ではなく query（全文検索）に変えるとヒットしやすくなります。",
+    );
+  }
+  if (hints.length === 0) {
+    hints.push(
+      "ヒント: 条件に一致する公告が0件でした。キーワードをより一般的な1語にするか、都道府県・区分・期間条件を広げて再検索してください。",
+    );
+  }
+  return hints;
 }
 
 export function formatSearchSummary(result: z.infer<typeof BidSearchResultSchema>): string {
@@ -168,6 +253,9 @@ export function formatSearchSummary(result: z.infer<typeof BidSearchResultSchema
     `取得時刻: ${result.attribution.accessedAt}`,
     "",
   ];
+  if (result.bids.length === 0) {
+    lines.push(...buildZeroHitsGuidance(result), "");
+  }
   for (const bid of result.bids.slice(0, 10)) {
     lines.push(
       `■ ${bid.projectName}`,
@@ -176,6 +264,9 @@ export function formatSearchSummary(result: z.infer<typeof BidSearchResultSchema
       `  区分: ${bid.category ?? "不明"} | 種別: ${bid.procedureType ?? "不明"} | 資格: ${bid.certification ?? "不明"}`,
       `  Key: ${bid.key}`,
     );
+    if (bid.externalDocumentUri) {
+      lines.push(`  公式URL: ${bid.externalDocumentUri}`);
+    }
     if (bid.bidRef) {
       lines.push(`  bid_ref: ${bid.bidRef}`);
     }

@@ -4,7 +4,7 @@
 [![CI](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
-[![Glama](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp)
+[![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
 
 日本の官公需入札情報を普段お使いのAI（Claude / ChatGPT）から検索・比較・公式URL確認・16列CSV出力できるMCPサーバー（**v0.10.2・完全無料・インストール不要・公開7ツール・Cloudflareエッジ保護**）。<br>
 Search, compare, verify official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government procurement notices via MCP (**v0.10.2, 100% free, read-centric, 7 public tools + interactive AI Bid Workspace UI + Cloudflare Edge Gateway**).<br>
@@ -25,10 +25,12 @@ No coding, terminal commands, or local installation required. Connect **Claude**
 https://mcp.bid-jp.com/mcp
 ```
 
-### 1. Connect in Claude (Claude.ai / Claude Desktop) — 3 Steps
-1. Open Claude and go to **Settings / Customize → Connectors** (設定 → コネクタ).
-2. Click **Add Custom Connector**, enter name `JP Bids` and URL `https://mcp.bid-jp.com/mcp`.
-3. Click **Allow / 許可する** on the 1-click OAuth 2.0 consent screen (Dynamic Client Registration + PKCE S256 — no account or password required).
+### 1. Connect in Claude (Claude.ai / Claude Desktop)
+- **Option A (Recommended — 1-Click Official Directory)**: Open **[JP Bids on Claude Connectors Directory](https://claude.ai/directory/jp-bids-mcp-connector)** and click **Allow / 許可する** on the OAuth 2.0 consent screen.
+- **Option B (Custom Connector — 3 Steps)**:
+  1. Open Claude and go to **Settings / Customize → Connectors** (設定 → コネクタ).
+  2. Click **Add Custom Connector**, enter name `JP Bids` and URL `https://mcp.bid-jp.com/mcp`.
+  3. Click **Allow / 許可する** on the 1-click OAuth 2.0 consent screen (Dynamic Client Registration + PKCE S256 — no account or password required).
 
 ### 2. Connect in ChatGPT (Apps / Connectors) — 3 Steps
 1. Open ChatGPT **Settings → Apps / Connectors**.
@@ -196,7 +198,7 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 - [User Guide (Japanese)](docs/USER_GUIDE.ja.md) · [Functional Spec](docs/FUNCTIONAL_SPEC.md) · [Verification Status](docs/VERIFICATION_STATUS.md)
 - [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Go-Live Runbook](docs/GO_LIVE_TODAY_RUNBOOK.md) · [Remote Release Checklist](docs/remote-release-checklist.md) · [Directory Submissions](docs/submissions/mcp-directories.md)
 - [Architecture](docs/architecture.md) · [MCP Apps UI](docs/mcp-apps.md) · [AI Bid Radar](docs/ai-bid-radar.md) · [Cloud Run Deployment](docs/deployment-cloud-run.md) · [OAuth Operations](docs/oauth.md) · [ADRs](docs/adr/)
-- [Glama Server Listing](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp) · [Glama Remote Connector](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) · [Antigravity Plugin](plugins/antigravity/jp-bids/README.md) (browse tools, quality scores, and test online via MCP Inspector)
+- [Glama Remote Connector](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) · [Antigravity Plugin](plugins/antigravity/jp-bids/README.md) (browse tools, quality scores, and test online via MCP Inspector; Japanese display name: `官公需入札ワークスペース (JP Bids)`)
 
 ## Notes & Policies / 注意事項
 

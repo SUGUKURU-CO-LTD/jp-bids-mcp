@@ -159,7 +159,7 @@ export function createHttpApp(): express.Express {
       "日本の公的データMCP（入札・補助金・法人番号・農業統計・不動産・会計）を1回の接続で使えるFederation Gateway。7子MCPを統合。Japan public-data MCP federation gateway — JP Bids, J-Grants, Corporate Number, AgriOps, Real Estate Intel, MoneyForward Cloud Accounting, freee.",
     websiteUrl: "https://mcp-gateway.jp",
     repository: {
-      url: "https://github.com/sugukurukabe/koko-call-mcp",
+      url: "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
       source: "github",
       subfolder: "gateway",
     },

@@ -161,14 +161,14 @@ AI エージェントの時代に必要なのは、すごいチャット画面�
 ## リンク集
 
 - 技術詳細（Zenn 記事）: 技術読者向けに別記事として公開予定
-- GitHub: [sugukurukabe/koko-call-mcp](https://github.com/sugukurukabe/koko-call-mcp)
+- GitHub: [SUGUKURU-CO-LTD/jp-bids-mcp](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp)
 - JP Bids MCP: [https://mcp.bid-jp.com](https://mcp.bid-jp.com)
-- ADR-0016: [Public MCP Federation Hub](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0016-public-mcp-federation-hub.md)
-- ADR-0017: [Dynamic Tool Surface](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0017-dynamic-tool-surface.md)
-- ADR-0018: [Cache Strategy](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0018-cache-strategy.md)
-- ADR-0019: [Approval and Compliance Policy](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0019-approval-and-compliance-policy.md)
-- ADR-0020: [LLM Router Fallback](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0020-llm-router-fallback.md)
-- ADR-0022: [Gateway Expansion Packs](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0022-gateway-expansion-packs.md)
+- ADR-0016: [Public MCP Federation Hub](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0016-public-mcp-federation-hub.md)
+- ADR-0017: [Dynamic Tool Surface](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0017-dynamic-tool-surface.md)
+- ADR-0018: [Cache Strategy](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0018-cache-strategy.md)
+- ADR-0019: [Approval and Compliance Policy](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0019-approval-and-compliance-policy.md)
+- ADR-0020: [LLM Router Fallback](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0020-llm-router-fallback.md)
+- ADR-0022: [Gateway Expansion Packs](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0022-gateway-expansion-packs.md)
 
 ---
 
@@ -179,9 +179,9 @@ AI エージェントの時代に必要なのは、すごいチャット画面�
 - freee Developer: [https://developer.freee.co.jp](https://developer.freee.co.jp)
 - MoneyForward Cloud Accounting MCP: [https://developers.biz.moneyforward.com/mcp/](https://developers.biz.moneyforward.com/mcp/)
 - Model Context Protocol Specification: [https://modelcontextprotocol.io](https://modelcontextprotocol.io)
-- Gateway 実現可能性メモ: [docs/public-mcp-hub/feasibility.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/feasibility.md)
+- Gateway 実現可能性メモ: [docs/public-mcp-hub/feasibility.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/feasibility.md)
 - Digital Applied, MCP Adoption Statistics 2026: [https://www.digitalapplied.com/blog/mcp-adoption-statistics-2026-model-context-protocol](https://www.digitalapplied.com/blog/mcp-adoption-statistics-2026-model-context-protocol)
 
 *Public MCP JP Gateway は、スグクル株式会社が開発中の MCP Federation Gateway です。GMO銀行系APIは現時点の公開 Gateway では提供していません。利用許諾とAPI取得が完了した後、社内利用または契約範囲内の private connector として追加する予定です。実際の入札参加、補助金申請、会計処理にあたっては、必ず各公式サービスと一次情報を確認してください。*
 
-GMO銀行系APIの扱いは、公開Gatewayとprivate connectorの境界を明確にするため、別途 [`docs/public-mcp-hub/gmo-banking-private-connector.md`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md) に方針を整理しています。
+GMO銀行系APIの扱いは、公開Gatewayとprivate connectorの境界を明確にするため、別途 [`docs/public-mcp-hub/gmo-banking-private-connector.md`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md) に方針を整理しています。

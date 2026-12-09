@@ -2,8 +2,8 @@ import { createHmac } from "node:crypto";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { KkjClient } from "../api/kkj-client.js";
-import { CategorySchema } from "../domain/codes.js";
-import { PrefectureNameSchema } from "../domain/prefectures.js";
+import { CategorySchema, OptionalCategorySchema } from "../domain/codes.js";
+import { OptionalPrefectureFilterSchema, PrefectureNameSchema } from "../domain/prefectures.js";
 import { UserInputError } from "../lib/errors.js";
 import { jsonText, toolError } from "../lib/tool-result.js";
 import { signJwt, verifyJwt } from "../oauth/jwt.js";
@@ -65,11 +65,8 @@ const SavedSearchSchema = z.object({
     .max(100)
     .describe("保存検索の名前（例: 「鹿児島IT案件」）。Name for this saved search."),
   query: z.string().optional().describe("キーワード。Keyword."),
-  prefecture: z
-    .union([PrefectureNameSchema, z.array(PrefectureNameSchema)])
-    .optional()
-    .describe("都道府県名で絞り込む。配列で複数指定可。"),
-  category: CategorySchema.optional().describe("入札区分。物品、役務、工事、その他。"),
+  prefecture: OptionalPrefectureFilterSchema.describe("都道府県名で絞り込む。配列で複数指定可。"),
+  category: OptionalCategorySchema.describe("入札区分。物品、工事、役務 のいずれか。"),
   organization_name: z.string().optional().describe("発注機関名。Organization name."),
   state_token: z
     .string()

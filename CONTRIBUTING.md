@@ -9,8 +9,8 @@ Kontribusi untuk JP Bids MCP disambut baik.
 ## Quick Start / クイックスタート / Mulai Cepat
 
 ```bash
-git clone https://github.com/sugukurukabe/koko-call-mcp.git
-cd koko-call-mcp
+git clone https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp.git
+cd jp-bids-mcp
 npm install
 npm run build
 npm test
@@ -152,4 +152,4 @@ chore: その他
 
 ## Questions / 質問 / Pertanyaan
 
-GitHub Discussions: https://github.com/sugukurukabe/koko-call-mcp/discussions
+GitHub Discussions: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/discussions

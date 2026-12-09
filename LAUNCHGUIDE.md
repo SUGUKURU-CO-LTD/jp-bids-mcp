@@ -46,7 +46,7 @@ Government bid search, Procurement analysis, Bid qualification assessment, Tende
 japan, government, procurement, bids, tenders, 入札, 官公需, public-procurement, mcp, ai-analysis, pdf-extraction, vertex-ai, bid-search, data-analytics, streamable-http
 
 ## Documentation URL
-https://github.com/sugukurukabe/koko-call-mcp
+https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 
 ## Health Check URL
 https://mcp.bid-jp.com/health

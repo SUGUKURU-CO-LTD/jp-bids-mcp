@@ -3,9 +3,9 @@
   "status": "LOCAL_DRAFT_ORGANIZATION_MATERIAL",
   "notes": "Aligned with docs/submissions/chatgpt-app-submission-draft-20261021.json (7 Public MVP tools). Canonical OpenAI plugin package candidate is plugins/jp-bids-mcp/ (validated by scripts/build-openai-package.mjs). No official OpenAI schema URL affiliation.",
   "app_info": {
-    "display_name": "JP Bids",
-    "subtitle": "Japan government procurement & bid intelligence",
-    "description": "JP Bids helps users search, evaluate, and monitor Japanese public-sector procurement notices (government tenders) published on the official Small and Medium Enterprise Agency KKJ portal. Users can search by keyword, project name, organization, prefecture, category, or date range; prioritize opportunities using AI Bid Radar scoring (pursue/review/skip); attempt structured extraction of qualification requirements and document checklists; and export shortlisted tenders to spreadsheet-compatible CSV or JSON (16 columns). All data is read-only public government information; the app never submits bids, applications, or any data on the user's behalf.",
+    "display_name": "官公需入札ワークスペース (JP Bids)",
+    "subtitle": "全国の官公需入札を検索・比較・16列CSV整理",
+    "description": "官公需入札ワークスペース (JP Bids) は、中小企業庁 官公需情報ポータルサイト (KKJ) の公開入札公告を ChatGPT の会話と対話型ワークスペース（AI Bid Workspace）で検索・比較・参加要件整理・16列CSV/JSON出力まで完結できる完全無料・読み取り専用のサービスです。スグクル株式会社が独自に運営する民間サービスであり、政府機関・中小企業庁・KKJの公式製品ではありません。代理入札や応募申請は一切行いません。 / Search, rank, inspect official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government tenders (KKJ).",
     "category": "BUSINESS"
   },
   "tools": {
@@ -105,6 +105,23 @@
         "open_world_justification": "Queries the public KKJ dataset and renders cards inside the client's sandboxed canvas; no external state is modified.",
         "destructive_justification": "Sandboxed UI rendering with clipboard copy support; has no delete, overwrite, or persistent storage operations.",
         "idempotent_justification": "Has no side effects on external state."
+      }
+    }
+  },
+  "app_only_helper_tools": {
+    "app_inspect_bid_bundle": {
+      "visibility": ["app"],
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "justifications": {
+        "read_only_justification": "App-only read-only UI helper (visibility: ['app']) that restores bid detail and metadata requirement checklists in a single RPC without fetching or storing PDF files.",
+        "open_world_justification": "Reads public KKJ procurement metadata (from signed snapshot, cache, or KKJ search) and returns it solely to the sandboxed workspace UI without modifying any external state.",
+        "destructive_justification": "Read-only metadata inspection helper with zero create, update, delete, or file-storage side effects.",
+        "idempotent_justification": "Has no side effects on external or internal persistent state."
       }
     }
   },

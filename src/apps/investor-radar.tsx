@@ -12,7 +12,27 @@ import {
 import "./investor-radar.css";
 
 interface ToolResultLike {
+  isError?: boolean | undefined;
   structuredContent?: unknown;
+  content?: unknown;
+}
+
+function extractRadarErrorText(toolResult: ToolResultLike | null | undefined): string | null {
+  if (!toolResult || !Array.isArray(toolResult.content)) return null;
+  for (const item of toolResult.content) {
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      (item as { type?: unknown }).type === "text" &&
+      typeof (item as { text?: unknown }).text === "string"
+    ) {
+      const trimmed = (item as { text: string }).text.trim();
+      if (trimmed.length > 0) {
+        return trimmed.length <= 500 ? trimmed : `${trimmed.slice(0, 500)}…`;
+      }
+    }
+  }
+  return null;
 }
 
 export interface InvestorErrorBoundaryProps {
@@ -124,17 +144,20 @@ export function InvestorRadarContent({ onRetry }: InvestorRadarContentProps) {
   const [isSearching, setIsSearching] = useState(false);
   const [searchInput, setSearchInput] = useState("");
 
-  const applyResult = (structuredContent: unknown) => {
+  const applyResult = (structuredContent: unknown, fallbackErrorMessage?: string | null) => {
+    setIsSearching(false);
     const parsed = AwardMappingResultSchema.safeParse(structuredContent);
     if (!parsed.success) {
-      setError("Tool result did not include Investor Radar structured content.");
+      setError(
+        fallbackErrorMessage?.trim() ||
+          "Investor Radar の構造化データを取得できませんでした。条件を変えて再検索してください。",
+      );
       return;
     }
     const next = toInvestorWorkspaceViewModel(parsed.data);
     setWorkspace(next);
     setSelectedKey(next.cards[0]?.key ?? null);
     setError(null);
-    setIsSearching(false);
   };
 
   const {
@@ -157,7 +180,15 @@ export function InvestorRadarContent({ onRetry }: InvestorRadarContentProps) {
         setError(null);
       });
       created.addEventListener("toolresult", (toolResult: ToolResultLike) => {
-        applyResult(toolResult.structuredContent);
+        if (toolResult.isError) {
+          setIsSearching(false);
+          setError(
+            extractRadarErrorText(toolResult) ??
+              "検索でエラーが返されました。条件を変えて再試行してください。",
+          );
+          return;
+        }
+        applyResult(toolResult.structuredContent, extractRadarErrorText(toolResult));
       });
       created.addEventListener("toolcancelled", () => {
         setIsSearching(false);
@@ -354,11 +385,17 @@ export function InvestorRadarContent({ onRetry }: InvestorRadarContentProps) {
 async function handleInAppSearch(
   app: ReturnType<typeof useApp>["app"],
   query: string,
-  applyResult: (value: unknown) => void,
+  applyResult: (value: unknown, fallbackErrorMessage?: string | null) => void,
   setIsSearching: (value: boolean) => void,
   setError: (value: string | null) => void,
 ): Promise<void> {
   if (!app || !query) {
+    return;
+  }
+  if (!app.getHostCapabilities()?.serverTools) {
+    setError(
+      "このHostではアプリ内再検索に対応していません。チャットから search_investor_radar_app を実行してください。",
+    );
     return;
   }
   setIsSearching(true);
@@ -368,11 +405,14 @@ async function handleInAppSearch(
       arguments: { query, limit: 20 },
     });
     if (result.isError) {
-      setError("検索でエラーが返されました。条件を変えて再試行してください。");
+      setError(
+        extractRadarErrorText(result) ??
+          "検索でエラーが返されました。条件を変えて再試行してください。",
+      );
       setIsSearching(false);
       return;
     }
-    applyResult(result.structuredContent);
+    applyResult(result.structuredContent, extractRadarErrorText(result));
   } catch {
     setError("再検索に失敗しました。チャットから search_investor_radar_app を実行してください。");
     setIsSearching(false);

@@ -3,34 +3,29 @@ import { z } from "zod";
 import type { KkjClient } from "../api/kkj-client.js";
 import { createAttribution } from "../domain/attribution.js";
 import { BidRequirementExtractionSchema } from "../domain/bid.js";
-import { extractBidRequirements } from "../domain/bid-requirements.js";
+import { extractBidRequirements, formatKnownRequirementLabel } from "../domain/bid-requirements.js";
 import { resolveBid } from "../domain/bid-resolver.js";
+import { nullToUndefined, OptionalStringSchema } from "../domain/codes.js";
 import type { ServerProfile } from "../lib/profile.js";
 import { toolError } from "../lib/tool-result.js";
 import { enrichWithDocumentExtraction } from "./document-extraction.js";
 
 const inputSchema = {
-  bid_ref: z
-    .string()
-    .min(1)
-    .optional()
-    .describe("search_bids、rank_bids、またはlist_recent_bidsが返したbid_refトークン（優先）"),
-  bid_key: z
-    .string()
-    .min(1)
-    .optional()
-    .describe("search_bids、rank_bids、またはlist_recent_bidsが返したKeyフィールド"),
+  bid_ref: OptionalStringSchema.describe(
+    "search_bids、rank_bids、またはlist_recent_bidsが返したbid_refトークン（優先）",
+  ),
+  bid_key: OptionalStringSchema.describe(
+    "search_bids、rank_bids、またはlist_recent_bidsが返したKeyフィールド",
+  ),
   fetch_documents: z
     .boolean()
     .default(false)
     .describe(
       "既定値はfalse。falseではメタデータから要件・期限・確認資料を整理し、資料本文は未確認として扱います。ユーザーが公式原本や添付資料の直接確認を明示的に求めた場合のみtrueを指定します。trueでも環境の文書取得設定により取得できない場合があります。",
     ),
-  target_uris: z
-    .array(z.string().url())
-    .max(3)
-    .optional()
-    .describe("抽出対象URL。省略時は検索結果の公式公告ページ・添付資料URLから最大3件を使う。"),
+  target_uris: nullToUndefined(z.array(z.string().url()).max(3)).describe(
+    "抽出対象URL。省略時は検索結果の公式公告ページ・添付資料URLから最大3件を使う。",
+  ),
 };
 
 export function registerExtractBidRequirements(
@@ -87,10 +82,17 @@ export function registerExtractBidRequirements(
 function formatRequirementText(extracted: z.infer<typeof BidRequirementExtractionSchema>): string {
   return [
     `■ ${extracted.bid.projectName}`,
+    `機関: ${extracted.bid.organizationName ?? "不明"} | 地域: ${extracted.bid.prefectureName ?? "不明"}`,
+    `提出期限: ${extracted.bid.tenderSubmissionDeadline ?? "不明"} | 開札: ${extracted.bid.openingTendersEvent ?? "不明"}`,
     `Key: ${extracted.bid.key}`,
+    ...(extracted.bid.externalDocumentUri
+      ? [`公式公告URL: ${extracted.bid.externalDocumentUri}`]
+      : []),
     "",
     "既知の要件:",
-    ...Object.entries(extracted.knownRequirements).map(([key, value]) => `- ${key}: ${value}`),
+    ...Object.entries(extracted.knownRequirements).map(
+      ([key, value]) => `- ${formatKnownRequirementLabel(key)}: ${value}`,
+    ),
     "",
     "確認すべき資料:",
     ...(extracted.documentTargets.length > 0

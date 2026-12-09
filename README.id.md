@@ -1,7 +1,7 @@
 # JP Bids MCP — Panduan Bahasa Indonesia (v0.10.2)
 
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
-[![Glama](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp/badges/score.svg)](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp)
+[![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
 
 ## Gambaran Umum / Overview / 概要
 
@@ -24,10 +24,12 @@ Pengguna umum tidak perlu menginstal kode atau mengedit file konfigurasi. Cukup 
 https://mcp.bid-jp.com/mcp
 ```
 
-### 1. Hubungkan ke Claude (Claude.ai / Claude Desktop) — 3 Langkah
-1. Buka Claude lalu pilih **Settings / Customize → Connectors** (Konektor).
-2. Klik **Add Custom Connector**, isi nama `JP Bids` dan URL `https://mcp.bid-jp.com/mcp`.
-3. Klik **Allow / 許可する** pada layar persetujuan OAuth 2.0 1-klik (Dynamic Client Registration + PKCE S256 — tanpa kata sandi atau akun baru).
+### 1. Hubungkan ke Claude (Claude.ai / Claude Desktop)
+- **Opsi A (Direkomendasikan — 1-Klik Direktori Resmi)**: Buka **[JP Bids di Claude Connectors Directory](https://claude.ai/directory/jp-bids-mcp-connector)** lalu klik **Allow / 許可する** pada layar persetujuan OAuth 2.0.
+- **Opsi B (Custom Connector Manual — 3 Langkah)**:
+  1. Buka Claude lalu pilih **Settings / Customize → Connectors** (Konektor).
+  2. Klik **Add Custom Connector**, isi nama `JP Bids` dan URL `https://mcp.bid-jp.com/mcp`.
+  3. Klik **Allow / 許可する** pada layar persetujuan OAuth 2.0 1-klik (Dynamic Client Registration + PKCE S256 — tanpa kata sandi atau akun baru).
 
 ### 2. Hubungkan ke ChatGPT (Apps / Connectors) — 3 Langkah
 1. Buka **Settings → Apps / Connectors** di ChatGPT.
@@ -171,4 +173,4 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 
 - **Sumber Data**: API Pencarian Portal Informasi Pengadaan Pemerintah, Badan UKM Jepang (`中小企業庁 官公需情報ポータルサイト`).
 - **Penyedia**: Sugukuru Inc. (bukan produk resmi instansi pemerintah). Server ini tidak menyimpan dokumen lampiran asli; selalu verifikasi dengan dokumen resmi dari instansi terkait sebelum mengikuti tender.
-- [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Status Direktori](docs/submissions/mcp-directories.md) · [Plugin Antigravity](plugins/antigravity/jp-bids/README.md) · [Glama](https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp) · [Kebijakan Privasi / Privacy Policy](https://mcp.bid-jp.com/privacy) · [Ketentuan Layanan / Terms of Service](https://mcp.bid-jp.com/terms) · [Umpan Balik / Feedback](https://mcp.bid-jp.com/feedback)
+- [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Status Direktori](docs/submissions/mcp-directories.md) · [Plugin Antigravity](plugins/antigravity/jp-bids/README.md) · [Glama (`官公需入札ワークスペース (JP Bids)`)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) · [Kebijakan Privasi / Privacy Policy](https://mcp.bid-jp.com/privacy) · [Ketentuan Layanan / Terms of Service](https://mcp.bid-jp.com/terms) · [Umpan Balik / Feedback](https://mcp.bid-jp.com/feedback)

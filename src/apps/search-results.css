@@ -159,10 +159,32 @@ body {
 .ws-search-form {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   flex: 1;
-  min-width: 160px;
-  max-width: 360px;
+  min-width: 180px;
+  max-width: 560px;
+}
+
+.ws-select {
+  min-block-size: 32px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ws-select:focus-visible {
+  border-color: var(--accent);
+}
+
+.ws-select:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .ws-search-input {
@@ -275,6 +297,41 @@ h2 {
   font-size: 13px;
   padding: 10px 14px;
   margin: 8px 20px;
+}
+
+.notice-dismissible {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notice-close {
+  flex-shrink: 0;
+  font-size: 15px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.ws-active-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ws-active-filters-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ws-active-filters-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 .notice.error {
@@ -472,6 +529,24 @@ h2 {
   background: var(--bg-selected);
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.filter-select {
+  flex: 0 0 auto;
+  min-block-size: 26px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card-due-date {
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
 /* Scrollable Priority Lane List + Zero-JS Scroll Shadows */
@@ -891,8 +966,13 @@ h2 {
 /* Bento 2.0 Summary Grid */
 .wb-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.summary-item code {
+  font-size: 12px;
+  word-break: break-all;
 }
 
 .summary-item {

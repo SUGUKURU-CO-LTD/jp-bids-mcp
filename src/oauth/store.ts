@@ -6,10 +6,14 @@ import { createHash } from "node:crypto";
 import { type DocumentData, Firestore, Timestamp } from "@google-cloud/firestore";
 import { generateId } from "./jwt.js";
 
+export type TokenEndpointAuthMethod = "none" | "client_secret_post" | "client_secret_basic";
+
 export interface OAuthClientRecord {
   clientId: string;
   clientName: string;
   redirectUris: string[];
+  tokenEndpointAuthMethod?: TokenEndpointAuthMethod;
+  clientSecretHash?: string;
   issuedAt: number;
   expiresAt: number;
 }
@@ -43,8 +47,15 @@ export type RefreshConsumeResult =
   | { status: "reused" }
   | { status: "compromised" };
 
+export interface RegisterOAuthClientInput {
+  clientName: string;
+  redirectUris: string[];
+  tokenEndpointAuthMethod?: TokenEndpointAuthMethod;
+  clientSecretHash?: string;
+}
+
 export interface OAuthStore {
-  registerClient(input: { clientName: string; redirectUris: string[] }): Promise<OAuthClientRecord>;
+  registerClient(input: RegisterOAuthClientInput): Promise<OAuthClientRecord>;
   getClient(clientId: string): Promise<OAuthClientRecord | null>;
   storeAuthorizationCode(record: AuthorizationCodeRecord): Promise<void>;
   consumeAuthorizationCode(jti: string): Promise<AuthorizationCodeRecord | null>;
@@ -60,14 +71,15 @@ export class MemoryOAuthStore implements OAuthStore {
   private readonly compromisedRefreshFamilies = new Set<string>();
   private readonly rateLimits = new Map<string, { count: number; resetAt: number }>();
 
-  async registerClient(input: {
-    clientName: string;
-    redirectUris: string[];
-  }): Promise<OAuthClientRecord> {
+  async registerClient(input: RegisterOAuthClientInput): Promise<OAuthClientRecord> {
     const client: OAuthClientRecord = {
       clientId: generateId(),
       clientName: input.clientName,
       redirectUris: input.redirectUris,
+      ...(input.tokenEndpointAuthMethod
+        ? { tokenEndpointAuthMethod: input.tokenEndpointAuthMethod }
+        : {}),
+      ...(input.clientSecretHash ? { clientSecretHash: input.clientSecretHash } : {}),
       issuedAt: Math.floor(Date.now() / 1000),
       expiresAt: Math.floor(Date.now() / 1000) + 90 * 24 * 3600,
     };
@@ -137,19 +149,21 @@ export class FirestoreOAuthStore implements OAuthStore {
   private readonly db: Firestore;
   private readonly prefix: string;
 
-  constructor(options: { projectId?: string; prefix?: string } = {}) {
-    this.db = new Firestore(options.projectId ? { projectId: options.projectId } : {});
+  constructor(options: { projectId?: string; prefix?: string; db?: Firestore } = {}) {
+    this.db =
+      options.db ?? new Firestore(options.projectId ? { projectId: options.projectId } : {});
     this.prefix = options.prefix ?? "jp_bids_oauth";
   }
 
-  async registerClient(input: {
-    clientName: string;
-    redirectUris: string[];
-  }): Promise<OAuthClientRecord> {
+  async registerClient(input: RegisterOAuthClientInput): Promise<OAuthClientRecord> {
     const client: OAuthClientRecord = {
       clientId: generateId(),
       clientName: input.clientName,
       redirectUris: input.redirectUris,
+      ...(input.tokenEndpointAuthMethod
+        ? { tokenEndpointAuthMethod: input.tokenEndpointAuthMethod }
+        : {}),
+      ...(input.clientSecretHash ? { clientSecretHash: input.clientSecretHash } : {}),
       issuedAt: Math.floor(Date.now() / 1000),
       expiresAt: Math.floor(Date.now() / 1000) + 90 * 24 * 3600,
     };

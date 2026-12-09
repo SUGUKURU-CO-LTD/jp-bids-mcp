@@ -1,8 +1,21 @@
 {
   "schema_version": 1,
-  "description": "7ツールの期待値一覧。本番環境のScan Tools結果やOpenAI管理画面スキャン時の比較照合に使用する。",
+  "description": "公開7ツール＋UI専用ヘルパー1ツールの期待値一覧。本番環境のScan Tools結果やOpenAI/Anthropic管理画面スキャン時の比較照合に使用する。",
   "endpoint": "https://mcp.bid-jp.com/mcp",
   "expected_tool_count": 7,
+  "app_only_helper_tools": [
+    {
+      "name": "app_inspect_bid_bundle",
+      "title": "アプリ内入札詳細・要件一括取得",
+      "visibility": ["app"],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ],
   "tools": [
     {
       "name": "search_bids",
@@ -94,7 +107,7 @@
     },
     {
       "name": "search_bids_app",
-      "title": "AI Bid Workspace (MCP Apps)",
+      "title": "AI Bid Workspace",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,

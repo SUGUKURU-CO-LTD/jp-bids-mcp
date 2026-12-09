@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JP Bids MCP — 入札情報をAIで（完全無料・7ツール）</title>
+<title>官公需入札ワークスペース (JP Bids) — 入札情報をAIで（完全無料・7ツール）</title>
 <meta name="description" content="日本の官公需入札情報をAIアシスタントで検索・順位付け・要件抽出・エクスポート。Claude / Cursor / ChatGPT で即利用（完全無料・読み取り専用・7ツール）。">
 <link rel="icon" href="/favicon.png" type="image/png">
-<meta property="og:title" content="JP Bids MCP — 入札情報をAIで（完全無料・7ツール）">
+<meta property="og:title" content="官公需入札ワークスペース (JP Bids) — 入札情報をAIで（完全無料・7ツール）">
 <meta property="og:description" content="中小企業庁 KKJ の公開入札公示をAIから検索・順位付け・要件抽出・出力。完全無料・読み取り専用・7ツール。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mcp.bid-jp.com">
@@ -14,7 +14,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="JP Bids MCP — 入札情報をAIで（完全無料・7ツール）">
+<meta name="twitter:title" content="官公需入札ワークスペース (JP Bids) — 入札情報をAIで（完全無料・7ツール）">
 <meta name="twitter:description" content="中小企業庁 KKJ の公開入札公示をAIから検索・順位付け・要件抽出・出力。完全無料・読み取り専用・7ツール。">
 <meta name="twitter:image" content="https://mcp.bid-jp.com/ogp.png">
 <link rel="canonical" href="https://mcp.bid-jp.com/">
@@ -29,7 +29,7 @@
       "@type": "WebSite",
       "@id": "https://mcp.bid-jp.com/#website",
       "url": "https://mcp.bid-jp.com/",
-      "name": "JP Bids MCP",
+      "name": "官公需入札ワークスペース (JP Bids)",
       "description": "中小企業庁の官公需入札情報を AI から扱える Model Context Protocol サーバー（完全無料・読み取り中心・7ツール）。",
       "inLanguage": "ja",
       "publisher": { "@id": "https://sugu-kuru.co.jp/#organization" }
@@ -37,8 +37,8 @@
     {
       "@type": "SoftwareApplication",
       "@id": "https://mcp.bid-jp.com/#software",
-      "name": "JP Bids MCP",
-      "alternateName": ["JP Bids", "io.github.sugukurukabe/jp-bids", "jp-bids-mcp"],
+      "name": "官公需入札ワークスペース (JP Bids)",
+      "alternateName": ["JP Bids", "JP Bids MCP", "io.github.sugukurukabe/jp-bids", "jp-bids-mcp"],
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Model Context Protocol Server",
       "operatingSystem": "Any (Cloud / Streamable HTTP)",
@@ -114,10 +114,26 @@
         },
         {
           "@type": "Question",
-          "name": "Claude Desktop で JP Bids MCP を使うには？",
+          "name": "Claude（Claude.ai / Claude Desktop）で JP Bids MCP を使うには？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "claude_desktop_config.json に { \"mcpServers\": { \"jp-bids\": { \"command\": \"npx\", \"args\": [\"--yes\", \"mcp-remote\", \"https://mcp.bid-jp.com/mcp\"] } } } を追加してください。"
+            "text": "Claude 公式コネクタディレクトリ（ https://claude.ai/directory/jp-bids-mcp-connector ）からワンクリックで追加するか、Claude の「設定 → コネクタ → カスタムコネクタを追加」で URL に https://mcp.bid-jp.com/mcp を登録し、OAuth 2.0 同意画面で「許可する / Allow」を押すだけで利用できます。ローカル stdio で起動する場合は claude_desktop_config.json で npx -y jp-bids-mcp を指定できます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ChatGPT で JP Bids MCP を使うには？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ChatGPT の「設定（Settings）→ アプリ / コネクタ（Apps / Connectors）」から MCP サーバー URL に https://mcp.bid-jp.com/mcp を入力し、認証方式に OAuth 2.0 を選んで同意画面で「許可する / Allow」をクリックしてください。7つの入札調査ツールと対話型ワークスペース（search_bids_app）が有効になります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "JP Bids MCP は政府機関・中小企業庁の公式サービスですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "いいえ。JP Bids MCP はスグクル株式会社（Sugukuru Inc.）が独自に開発・運営する民間サービスであり、日本国政府・中小企業庁・官公需情報ポータルサイト（KKJ）または各発注機関の公式サービス・提携事業・推奨製品ではありません。応札判断の前に必ず発注機関の公式調達書類原本をご確認ください。"
           }
         },
         {
@@ -184,14 +200,27 @@ a:hover{text-decoration:underline}
 .btn-outline{background:var(--card-bg);color:var(--fg);border:1px solid var(--border)}
 .btn-outline:hover{border-color:var(--accent);text-decoration:none}
 
-.setup{max-width:700px;margin:0 auto;padding:0 1.5rem}
+.setup{max-width:740px;margin:0 auto;padding:0 1.5rem}
 .setup h2{font-size:1.3rem;font-weight:700;text-align:center;margin-bottom:1.5rem}
 .setup-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:2.5rem}
-.setup-card .tab-bar{display:flex;border-bottom:1px solid var(--border)}
-.setup-card .tab{flex:1;padding:.6rem;text-align:center;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s}
-.setup-card .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
-.setup-card .tab-panel{display:none;padding:1.2rem}
-.setup-card .tab-panel.active{display:block}
+.setup-card .tab-bar{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.setup-card [role="tab"]{position:relative;flex:1 0 auto;min-height:44px;padding:.7rem 1rem;background:transparent;border:0;text-align:center;font-family:inherit;font-size:.86rem;font-weight:600;cursor:pointer;color:var(--muted);white-space:nowrap;transition:color .15s}
+.setup-card [role="tab"]:hover{color:var(--fg)}
+.setup-card [role="tab"]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.setup-card [role="tabpanel"]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.setup-card [role="tab"][aria-selected="true"]{color:var(--accent)}
+.setup-card [role="tab"][aria-selected="true"]::after{content:"";position:absolute;inset:auto 0 0;border-block-end:3px solid var(--accent)}
+.setup-card .tab-panel-inner{padding:1.25rem}
+.setup-steps{padding-left:1.25rem;margin:.6rem 0 .9rem;font-size:.9rem;color:var(--fg)}
+.setup-steps li{margin-bottom:.4rem}
+.setup-directory-box{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.9rem 1rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;margin-bottom:1rem}
+.setup-directory-box p{font-size:.88rem;color:var(--fg)}
+.setup-details{margin-top:.9rem;font-size:.85rem;color:var(--muted)}
+.setup-details summary{cursor:pointer;font-weight:600;color:var(--fg);margin-bottom:.5rem}
+.disclaimer-banner{max-width:860px;margin:0 auto 2.5rem;padding:0 1.5rem}
+.disclaimer-box{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:var(--radius);padding:1rem 1.2rem;font-size:.84rem;line-height:1.6;color:#374151}
+.disclaimer-box strong{color:#111827}
+.disclaimer-box p+p{margin-top:.45rem}
 pre{background:#1e293b;color:#e2e8f0;padding:1rem;border-radius:8px;overflow-x:auto;font-size:.85rem;line-height:1.6}
 pre .comment{color:#94a3b8}
 pre .string{color:#a5f3fc}
@@ -250,7 +279,8 @@ footer a{color:var(--muted)}
   <h1>入札情報を<span>AIで</span></h1>
   <p>中小企業庁 官公需情報ポータルサイトの公開入札公示データを、AIアシスタントから直接検索・順位付け・要件整理・エクスポート。<br>公式調達書類の確認を前提とした、実務向けの読み取り専用MCPサーバーです。<br><span style="font-size:.92rem">Search, rank, extract requirements, and export Japanese public procurement notices (KKJ) directly from Claude, ChatGPT, and Cursor.</span></p>
   <div class="hero-actions">
-    <a href="#setup" class="btn btn-primary">今すぐ使う / Get Started</a>
+    <a href="https://claude.ai/directory/jp-bids-mcp-connector" class="btn btn-primary" rel="noopener noreferrer">Claudeに追加（公式ディレクトリ） / Add to Claude</a>
+    <a href="#setup" class="btn btn-outline">ChatGPT・接続手順 / Setup</a>
     <a href="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp" class="btn btn-outline">GitHub</a>
   </div>
 </section>
@@ -262,7 +292,7 @@ footer a{color:var(--muted)}
   </div>
   <div class="stat-card">
     <div class="stat-num">KKJ</div>
-    <div class="stat-label">公式公開API</div>
+    <div class="stat-label">公開検索API参照</div>
   </div>
   <div class="stat-card">
     <div class="stat-num">OAuth</div>
@@ -274,43 +304,81 @@ footer a{color:var(--muted)}
   </div>
 </section>
 
-<section class="setup" id="setup">
-  <h2>セットアップ / Setup</h2>
-  <div class="setup-card">
-    <div class="tab-bar">
-      <div class="tab active" data-tab="remote">リモート（推奨）/ Remote</div>
-      <div class="tab" data-tab="claude">Claude Desktop</div>
-      <div class="tab" data-tab="cursor">Cursor</div>
-    </div>
-    <div class="tab-panel active" id="tab-remote">
-      <p style="font-size:.9rem;color:var(--muted);margin-bottom:.8rem">インストール不要。リモートURLを登録するだけ。 / No install required — just add the remote MCP URL.</p>
-      <pre><span class="comment"># MCP対応クライアントにこのURLを登録</span>
-<span class="string">https://mcp.bid-jp.com/mcp</span>
+<aside class="disclaimer-banner" role="note" aria-label="運営主体および政府非提携に関する免責事項 / Independent operator & government non-affiliation disclaimer">
+  <div class="disclaimer-box">
+    <p><strong>運営主体・政府非提携に関する明示（免責事項）:</strong> JP Bids（JP Bids MCP）は<strong>スグクル株式会社</strong>が独自に開発・運営する民間サービスであり、日本国政府・経済産業省・中小企業庁・官公需情報ポータルサイト（KKJ）または各発注機関の公式サービス・提携事業・推奨製品ではありません。公開検索APIのデータを参考情報として読み取り専用で整理するものであり、代理入札や応募手続きは行いません。参加資格・提出期限・仕様の最終確認は必ず各発注機関の公式調達書類原本で行ってください。</p>
+    <p lang="en"><strong>Independent Service &amp; Government Non-Affiliation Disclaimer:</strong> JP Bids (JP Bids MCP) is independently developed and operated by <strong>Sugukuru Inc.</strong> (スグクル株式会社) and is <strong>not</strong> an official service of, affiliated with, or endorsed by the Government of Japan, the Small and Medium Enterprise Agency (SME Agency / 中小企業庁), the KKJ portal (<code>kkj.go.jp</code>), or any procuring agency. All outputs are read-only reference summaries of public KKJ API notices; always verify official procurement documents directly with the issuing agency before making bidding decisions.</p>
+  </div>
+</aside>
 
-<span class="comment"># トランスポート: Streamable HTTP</span>
-<span class="comment"># 認証: OAuth 2.0（自動）</span></pre>
+<section class="setup" id="setup">
+  <h2>60秒で始める接続手順 / Quick Setup</h2>
+  <div class="setup-card">
+    <div class="tab-bar" role="tablist" aria-label="AIクライアント別セットアップ手順">
+      <button type="button" role="tab" id="tab-btn-claude" aria-selected="true" data-tab="claude">Claude（1クリック推奨）</button>
+      <button type="button" role="tab" id="tab-btn-chatgpt" aria-selected="false" data-tab="chatgpt">ChatGPT</button>
+      <button type="button" role="tab" id="tab-btn-cursor" aria-selected="false" data-tab="cursor">Cursor</button>
+      <button type="button" role="tab" id="tab-btn-remote" aria-selected="false" data-tab="remote">リモートURL / CLI</button>
     </div>
-    <div class="tab-panel" id="tab-claude">
-      <p style="font-size:.9rem;color:var(--muted);margin-bottom:.8rem">claude_desktop_config.json に追加：</p>
-      <pre>{
+    <div role="tabpanel" id="tab-claude" aria-labelledby="tab-btn-claude">
+      <div class="tab-panel-inner">
+        <div class="setup-directory-box">
+          <p><strong>Claude 公式コネクタディレクトリ掲載中</strong><br><span style="color:var(--muted);font-size:.82rem">インストール・アカウント作成不要で Claude.ai / Claude Desktop にすぐ追加できます。</span></p>
+          <a href="https://claude.ai/directory/jp-bids-mcp-connector" class="btn btn-primary" rel="noopener noreferrer">Claude Directory で開く →</a>
+        </div>
+        <p style="font-size:.88rem;color:var(--muted)">またはカスタムコネクタとして手動追加する場合（3ステップ）：</p>
+        <ol class="setup-steps">
+          <li>Claude の <strong>「設定（またはカスタマイズ） → コネクタ（Connectors）」</strong> を開く</li>
+          <li><strong>「カスタムコネクタを追加」</strong> で名前に <code>官公需入札ワークスペース (JP Bids)</code>（または <code>JP Bids</code>）、URL に <code>https://mcp.bid-jp.com/mcp</code> を入力</li>
+          <li>同意画面で <strong>「許可する / Allow」</strong> をクリック（OAuth 2.0 PKCE 自動認可・パスワード登録不要）</li>
+        </ol>
+        <details class="setup-details">
+          <summary>開発者向け: ローカル stdio 起動（claude_desktop_config.json）</summary>
+          <pre>{
   <span class="key">"mcpServers"</span>: {
     <span class="key">"jp-bids"</span>: {
       <span class="key">"command"</span>: <span class="string">"npx"</span>,
-      <span class="key">"args"</span>: [<span class="string">"--yes"</span>, <span class="string">"mcp-remote"</span>,
-              <span class="string">"https://mcp.bid-jp.com/mcp"</span>]
+      <span class="key">"args"</span>: [<span class="string">"-y"</span>, <span class="string">"jp-bids-mcp"</span>]
     }
   }
 }</pre>
+        </details>
+      </div>
     </div>
-    <div class="tab-panel" id="tab-cursor">
-      <p style="font-size:.9rem;color:var(--muted);margin-bottom:.8rem">.cursor/mcp.json に追加：</p>
-      <pre>{
+    <div role="tabpanel" id="tab-chatgpt" aria-labelledby="tab-btn-chatgpt" hidden="until-found">
+      <div class="tab-panel-inner">
+        <p style="font-size:.9rem;color:var(--muted)">ChatGPT（Apps / Connectors 対応プラン）でインストール不要・3ステップ接続：</p>
+        <ol class="setup-steps">
+          <li>ChatGPT の <strong>「設定（Settings） → アプリ / コネクタ（Apps / Connectors）」</strong> を開く</li>
+          <li>MCP サーバー URL に <code>https://mcp.bid-jp.com/mcp</code> を入力し、認証方式に <strong>OAuth 2.0</strong> を選択</li>
+          <li>同意画面で <strong>「許可する / Allow」</strong> を1クリックすると、7つの入札調査ツールと対話型画面（<strong>AI Bid Workspace</strong>）が有効になります</li>
+        </ol>
+        <pre><span class="comment"># ChatGPT MCP Connector URL (Streamable HTTP + OAuth 2.0 DCR / PKCE S256)</span>
+<span class="string">https://mcp.bid-jp.com/mcp</span></pre>
+      </div>
+    </div>
+    <div role="tabpanel" id="tab-cursor" aria-labelledby="tab-btn-cursor" hidden="until-found">
+      <div class="tab-panel-inner">
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:.8rem">.cursor/mcp.json に追加（初回接続時に OAuth 2.0 で自動認可）：</p>
+        <pre>{
   <span class="key">"mcpServers"</span>: {
     <span class="key">"jp-bids"</span>: {
       <span class="key">"url"</span>: <span class="string">"https://mcp.bid-jp.com/mcp"</span>
     }
   }
 }</pre>
+      </div>
+    </div>
+    <div role="tabpanel" id="tab-remote" aria-labelledby="tab-btn-remote" hidden="until-found">
+      <div class="tab-panel-inner">
+        <p style="font-size:.9rem;color:var(--muted);margin-bottom:.8rem">任意の MCP 対応クライアントまたはローカル CLI から利用可能：</p>
+        <pre><span class="comment"># リモート Streamable HTTP エンドポイント（OAuth 2.0 DCR + PKCE S256）</span>
+<span class="string">https://mcp.bid-jp.com/mcp</span>
+
+<span class="comment"># ローカル stdio 起動 / CLI から直接16列CSV出力（認証不要）</span>
+<span class="string">npx --yes jp-bids-mcp</span>
+<span class="string">npx --yes jp-bids-export --prefecture 鹿児島県 --category 役務 --query システム &gt; bids.csv</span></pre>
+      </div>
     </div>
   </div>
 </section>
@@ -450,27 +518,80 @@ footer a{color:var(--muted)}
   <h2>今日から入札業務をAIで</h2>
   <p>対応するMCPクライアントへ接続先を登録し、OAuth認可を経て入札検索を利用できます。</p>
   <div class="hero-actions">
-    <a href="#setup" class="btn btn-primary">セットアップへ / Setup</a>
+    <a href="https://claude.ai/directory/jp-bids-mcp-connector" class="btn btn-primary" rel="noopener noreferrer">Claudeに追加 / Add to Claude</a>
+    <a href="#setup" class="btn btn-outline">ChatGPT・セットアップへ / Setup</a>
     <a href="#usecases" class="btn btn-outline">ユースケース / Use Cases</a>
     <a href="/feedback" class="btn btn-outline">ご意見・フィードバック / Feedback</a>
   </div>
 </section>
 
 <footer>
-  <p>&copy; 2025-2026 <a href="https://sugu-kuru.co.jp">スグクル株式会社 (Sugukuru Inc.)</a> &nbsp;|&nbsp; <a href="/privacy">プライバシー / Privacy</a> &nbsp;|&nbsp; <a href="/terms">利用規約 / Terms</a> &nbsp;|&nbsp; <a href="/feedback">フィードバック / Feedback</a> &nbsp;|&nbsp; <a href="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp">GitHub</a> &nbsp;|&nbsp; <a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids">Glama</a></p>
+  <p>&copy; 2025-2026 <a href="https://sugu-kuru.co.jp">スグクル株式会社 (Sugukuru Inc.)</a> &nbsp;|&nbsp; <a href="https://claude.ai/directory/jp-bids-mcp-connector" rel="noopener noreferrer">Claude Directory</a> &nbsp;|&nbsp; <a href="/privacy">プライバシー / Privacy</a> &nbsp;|&nbsp; <a href="/terms">利用規約 / Terms</a> &nbsp;|&nbsp; <a href="/feedback">フィードバック / Feedback</a> &nbsp;|&nbsp; <a href="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp">GitHub</a> &nbsp;|&nbsp; <a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids">Glama</a></p>
   <p style="margin-top:.5rem">データ出典 / Data Source: <a href="https://www.kkj.go.jp/">中小企業庁 官公需情報ポータルサイト (KKJ)</a>（<a href="https://www.kkj.go.jp/s/help/notes/">サイト利用上の注意</a>）</p>
+  <p style="margin-top:.35rem">※JP Bids はスグクル株式会社が独自に運営する民間サービスであり、日本国政府・中小企業庁・KKJの公式サービスではありません。 / Independently operated by Sugukuru Inc.; not affiliated with or endorsed by the Japanese Government, SME Agency, or KKJ.</p>
 </footer>
 
 <script>
-document.querySelectorAll('.tab-bar').forEach(bar => {
-  bar.addEventListener('click', e => {
-    const tab = e.target.closest('.tab');
-    if (!tab) return;
-    const card = bar.closest('.setup-card');
-    for (const t of card.querySelectorAll('.tab')) t.classList.remove('active');
-    for (const p of card.querySelectorAll('.tab-panel')) p.classList.remove('active');
-    tab.classList.add('active');
-    card.querySelector(`#tab-${tab.dataset.tab}`).classList.add('active');
+document.querySelectorAll('.setup-card').forEach(card => {
+  const tabs = Array.from(card.querySelectorAll('[role="tab"]'));
+  const panels = Array.from(card.querySelectorAll('[role="tabpanel"]'));
+  const FOCUSABLE = 'a[href],button:not([disabled]),summary,input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+  function syncPanelTabIndex(panel, active) {
+    panel.removeAttribute('tabindex');
+    if (active && !panel.querySelector(FOCUSABLE)) {
+      panel.tabIndex = 0;
+    }
+  }
+
+  function selectTab(nextTab, moveFocus = false) {
+    for (const t of tabs) {
+      const active = t === nextTab;
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.tabIndex = active ? 0 : -1;
+    }
+    for (const p of panels) {
+      const active = p.id === `tab-${nextTab.dataset.tab}`;
+      if (active) {
+        p.removeAttribute('hidden');
+      } else {
+        p.setAttribute('hidden', 'until-found');
+      }
+      syncPanelTabIndex(p, active);
+    }
+    if (moveFocus) nextTab.focus();
+    try {
+      nextTab.scrollIntoView?.({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+    } catch {
+      nextTab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }
+  }
+
+  for (const p of panels) {
+    syncPanelTabIndex(p, !p.hasAttribute('hidden'));
+  }
+
+  tabs.forEach((t, idx) => {
+    t.tabIndex = idx === 0 ? 0 : -1;
+    t.addEventListener('click', () => selectTab(t, false));
+    t.addEventListener('keydown', e => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        selectTab(tabs[nextIdx], true);
+      }
+    });
+  });
+
+  panels.forEach(panel => {
+    panel.addEventListener('beforematch', () => {
+      const matchingTab = tabs.find(t => `tab-${t.dataset.tab}` === panel.id);
+      if (matchingTab) selectTab(matchingTab, false);
+    });
   });
 });
 </script>

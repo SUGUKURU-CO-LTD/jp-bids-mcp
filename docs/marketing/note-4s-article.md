@@ -260,7 +260,7 @@ A. 結果として私が運営する [JP Bids MCP](https://mcp.bid-jp.com) を�
 - [Stripe MCP](https://docs.stripe.com/mcp)
 - [Supabase MCP Server](https://github.com/supabase-community/supabase-mcp)
 - [デジタル庁 Jグランツ MCP](https://github.com/digital-go-jp/jgrants-mcp-server)
-- [JP Bids MCP](https://github.com/sugukurukabe/koko-call-mcp) / [mcp.bid-jp.com](https://mcp.bid-jp.com)
+- [JP Bids MCP](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) / [mcp.bid-jp.com](https://mcp.bid-jp.com)
 - OECD, *Productivity Statistics — Intangible investment*, 2024 edition
 
 ---

@@ -1,6 +1,23 @@
 import type { Attribution } from "./attribution.js";
 import type { Bid, BidRequirementExtraction } from "./bid.js";
 
+export const KNOWN_REQUIREMENT_LABELS: Readonly<Record<string, string>> = {
+  organizationName: "発注機関",
+  prefectureName: "都道府県",
+  cityName: "市区町村",
+  category: "調達区分",
+  procedureType: "入札方式",
+  certification: "資格等級",
+  noticeDate: "公告日",
+  tenderSubmissionDeadline: "提出期限",
+  openingTendersEvent: "開札日時",
+  periodEndTime: "納入・履行期限",
+};
+
+export function formatKnownRequirementLabel(key: string): string {
+  return KNOWN_REQUIREMENT_LABELS[key] ?? key;
+}
+
 export function extractBidRequirements(
   bid: Bid,
   attribution: Attribution,

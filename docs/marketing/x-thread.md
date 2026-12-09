@@ -48,7 +48,7 @@ JP Bids MCP を公開しました。
 
 会話の中に、JSON でも外部リンクでもなく、表が置かれる。
 
-https://github.com/sugukurukabe/koko-call-mcp
+https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 ```
 
 ### パターン C — 英語
@@ -60,7 +60,7 @@ Public procurement notice search from the SME Agency KKJ portal, exposed through
 One tool renders results as a table inside the conversation,
 using MCP Apps. Not JSON. Not a link out.
 
-https://github.com/sugukurukabe/koko-call-mcp
+https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 ```
 
 ---

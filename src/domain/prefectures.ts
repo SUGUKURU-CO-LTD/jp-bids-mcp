@@ -112,6 +112,176 @@ export const prefectureCodeToName = new Map(
   prefectureEntries.map((entry) => [entry.code, entry.name]),
 );
 
+const shortJapaneseToPrefecture = new Map<string, PrefectureName>(
+  prefectureEntries.flatMap((entry) => {
+    const pairs: Array<[string, PrefectureName]> = [[entry.name, entry.name]];
+    if (entry.name !== "北海道") {
+      pairs.push([entry.name.replace(/[都府県]$/, ""), entry.name]);
+    }
+    return pairs;
+  }),
+);
+
+const ENGLISH_PREFECTURE_ALIASES: Readonly<Record<string, PrefectureName>> = {
+  hokkaido: "北海道",
+  hokkai: "北海道",
+  aomori: "青森県",
+  iwate: "岩手県",
+  miyagi: "宮城県",
+  akita: "秋田県",
+  yamagata: "山形県",
+  fukushima: "福島県",
+  hukusima: "福島県",
+  ibaraki: "茨城県",
+  tochigi: "栃木県",
+  totigi: "栃木県",
+  gunma: "群馬県",
+  gumma: "群馬県",
+  saitama: "埼玉県",
+  chiba: "千葉県",
+  tiba: "千葉県",
+  tokyo: "東京都",
+  kanagawa: "神奈川県",
+  niigata: "新潟県",
+  toyama: "富山県",
+  ishikawa: "石川県",
+  isikawa: "石川県",
+  fukui: "福井県",
+  hukui: "福井県",
+  yamanashi: "山梨県",
+  yamanasi: "山梨県",
+  nagano: "長野県",
+  gifu: "岐阜県",
+  gihu: "岐阜県",
+  shizuoka: "静岡県",
+  sizuoka: "静岡県",
+  aichi: "愛知県",
+  aiti: "愛知県",
+  mie: "三重県",
+  shiga: "滋賀県",
+  siga: "滋賀県",
+  kyoto: "京都府",
+  osaka: "大阪府",
+  hyogo: "兵庫県",
+  hiogo: "兵庫県",
+  nara: "奈良県",
+  wakayama: "和歌山県",
+  tottori: "鳥取県",
+  shimane: "島根県",
+  simane: "島根県",
+  okayama: "岡山県",
+  hiroshima: "広島県",
+  hirosima: "広島県",
+  yamaguchi: "山口県",
+  yamaguti: "山口県",
+  tokushima: "徳島県",
+  tokusima: "徳島県",
+  kagawa: "香川県",
+  ehime: "愛媛県",
+  kochi: "高知県",
+  koti: "高知県",
+  fukuoka: "福岡県",
+  hukuoka: "福岡県",
+  saga: "佐賀県",
+  nagasaki: "長崎県",
+  kumamoto: "熊本県",
+  oita: "大分県",
+  ooita: "大分県",
+  miyazaki: "宮崎県",
+  kagoshima: "鹿児島県",
+  kagosima: "鹿児島県",
+  okinawa: "沖縄県",
+};
+
+function normalizeLatinPrefectureKey(value: string): string | undefined {
+  const stripped = value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  if (!/^[A-Za-z\s.'-]+$/.test(stripped)) {
+    return undefined;
+  }
+  const ascii = stripped
+    .toLowerCase()
+    .trim()
+    .replace(/(?:[\s-]+(?:prefecture|pref\.?|metropolis|ken|to|fu|do))$/, "")
+    .replace(/[\s.'-]+/g, "");
+  return ascii.length > 0 ? ascii : undefined;
+}
+
+export function resolvePrefectureAlias(raw: string): PrefectureName | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  const directJp = shortJapaneseToPrefecture.get(trimmed);
+  if (directJp) return directJp;
+  const latinKey = normalizeLatinPrefectureKey(trimmed);
+  if (latinKey) {
+    return ENGLISH_PREFECTURE_ALIASES[latinKey];
+  }
+  return undefined;
+}
+
+export function completePrefectureNames(query: string): PrefectureName[] {
+  const trimmed = query.trim();
+  if (!trimmed) {
+    return prefectureEntries.map((entry) => entry.name).slice(0, 20);
+  }
+  const latinKey = normalizeLatinPrefectureKey(trimmed);
+  if (latinKey) {
+    const matched = new Set<PrefectureName>();
+    for (const [alias, prefName] of Object.entries(ENGLISH_PREFECTURE_ALIASES)) {
+      if (alias.startsWith(latinKey) || alias.includes(latinKey)) {
+        matched.add(prefName);
+      }
+    }
+    return [...matched].slice(0, 20);
+  }
+  return prefectureEntries
+    .map((entry) => entry.name)
+    .filter((name) => name.includes(trimmed))
+    .slice(0, 20);
+}
+
+function preprocessSinglePrefectureInput(value: unknown): unknown {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed === "") return undefined;
+    return resolvePrefectureAlias(trimmed) ?? trimmed;
+  }
+  return value;
+}
+
+function preprocessPrefectureFilterInput(value: unknown): unknown {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === "string") {
+    return preprocessSinglePrefectureInput(value);
+  }
+  if (Array.isArray(value)) {
+    const normalized: unknown[] = [];
+    for (const item of value) {
+      if (item === undefined || item === null) continue;
+      if (typeof item === "string") {
+        const trimmed = item.trim();
+        if (trimmed === "") continue;
+        normalized.push(resolvePrefectureAlias(trimmed) ?? trimmed);
+      } else {
+        normalized.push(item);
+      }
+    }
+    return normalized;
+  }
+  return value;
+}
+
+export const OptionalSinglePrefectureSchema = z
+  .preprocess(preprocessSinglePrefectureInput, PrefectureNameSchema.optional())
+  .optional();
+
+export const OptionalPrefectureFilterSchema = z
+  .preprocess(
+    preprocessPrefectureFilterInput,
+    z.union([PrefectureNameSchema, z.array(PrefectureNameSchema)]).optional(),
+  )
+  .optional();
+
 export function toLgCode(prefectures: PrefectureName | PrefectureName[]): string {
   const names = Array.isArray(prefectures) ? prefectures : [prefectures];
   const codes = names.map((name) => prefectureNameToCode.get(name));
