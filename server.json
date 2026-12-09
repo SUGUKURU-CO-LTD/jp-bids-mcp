@@ -7,12 +7,12 @@
     "url": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
     "source": "github"
   },
-  "version": "0.10.2",
+  "version": "0.10.3",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "jp-bids-mcp",
-      "version": "0.10.2",
+      "version": "0.10.3",
       "transport": {
         "type": "stdio"
       }

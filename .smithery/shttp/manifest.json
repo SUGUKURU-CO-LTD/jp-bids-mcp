@@ -7,7 +7,7 @@
       "serverInfo": {
         "name": "JP Bids",
         "title": "官公需入札ワークスペース (JP Bids)",
-        "version": "0.10.2",
+        "version": "0.10.3",
         "description": "官公需入札ワークスペース (JP Bids) — 中小企業庁KKJの官公需入札公告を検索・比較・要件整理・16列CSV出力できる完全無料・読み取り専用のMCPサーバー（公開7ツール＋AI Bid Workspace）。Free, read-only MCP for Japan's KKJ public procurement notices."
       },
       "tools": [

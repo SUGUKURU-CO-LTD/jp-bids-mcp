@@ -4,6 +4,13 @@
 
 ### Unreleased
 
+### 0.10.3
+
+- **日本人向けアプリ・ツール・リソース名統一 (`官公需入札ワークスペース (JP Bids)`)**: `serverInfo.name` は `"JP Bids"` を維持しつつ `serverInfo.title` を `"官公需入札ワークスペース (JP Bids)"`、`search_bids_app` のツールタイトルを `"官公需入札ワークスペース"`、公開4リソース（`attribution://kkj`, `docs://api-reference`, `codes://prefectures`, `prefecture://{lg_code}`）のタイトルをすべて日本語へ統一。
+- **厳格サンドボックス (`sandbox="allow-scripts"`) 検索修正・UI UX改善**: ヘッダー検索バーを `<form>` からセマンティックな `<search>` + ボタン/Enter 送信へ変更し、都道府県・調達区分のみの空キーワード検索に対応。引き継がれている詳細条件をバナー表示＋1クリッククリア可能にし、検索欄の古い入力残留や資格等級の重複表示を解消。
+- **プロトコル・OAuth・CORS 互換強化**: `POST /mcp` の `Accept: */*` / `Accept: application/*` での `406 Not Acceptable` を修正。`client_secret_post` / `client_secret_basic`、`offline_access` スコープ許容、`/.well-known` および `/oauth/*` のクロスオリジン CORS と同意画面タイトル重複解消を実施。
+- **正本URL統一と配布物同期**: npm / `server.json` / `.well-known` / プラグイン / ドキュメントすべての正本リポジトリURLを `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` へ統一。
+
 ### 0.10.2
 
 - **Cloudflare エッジゲートウェイ本番稼働 (`workers/jp-bids-edge-gateway` / `mcp.bid-jp.com`)**: Cloud Run の前段に Cloudflare Workers を配置し、3区分自己修復（読取専用ステイルキャッシュ配信・KKJ サーキットブレーカー・認証系バイパス）、非 PII の Workers Analytics Engine テレメトリ、日次ソルト付きクライアント IP ハッシュによる OAuth レート制限分離（`X-Jpbids-Edge-Auth` + `X-Jpbids-Client-Ip-Hash`）、および Turnstile + D1 による日英フィードバック窓口（`/feedback`）と毎週月曜 09:00 JST の週次集計 Cron を稼働。運用・再利用プレイブックを [`docs/cloudflare-edge-mcp-playbook.md`](docs/cloudflare-edge-mcp-playbook.md) に整備。
@@ -199,6 +206,13 @@
 
 ### Unreleased
 
+### 0.10.3
+
+- **日本人向けアプリ・ツール・リソース名統一 (`官公需入札ワークスペース (JP Bids)`)**: `serverInfo.name` は `"JP Bids"` を維持しつつ `serverInfo.title` を `"官公需入札ワークスペース (JP Bids)"`、`search_bids_app` のツールタイトルを `"官公需入札ワークスペース"`、公開4リソース（`attribution://kkj`, `docs://api-reference`, `codes://prefectures`, `prefecture://{lg_code}`）のタイトルをすべて日本語へ統一。
+- **厳格サンドボックス (`sandbox="allow-scripts"`) 検索修正・UI UX改善**: ヘッダー検索バーを `<form>` からセマンティックな `<search>` + ボタン/Enter 送信へ変更し、都道府県・調達区分のみの空キーワード検索に対応。引き継がれている詳細条件をバナー表示＋1クリッククリア可能にし、検索欄の古い入力残留や資格等級の重複表示を解消。
+- **プロトコル・OAuth・CORS 互換強化**: `POST /mcp` の `Accept: */*` / `Accept: application/*` での `406 Not Acceptable` を修正。`client_secret_post` / `client_secret_basic`、`offline_access` スコープ許容、`/.well-known` および `/oauth/*` のクロスオリジン CORS と同意画面タイトル重複解消を実施。
+- **正本URL統一と配布物同期**: npm / `server.json` / `.well-known` / プラグイン / ドキュメントすべての正本リポジトリURLを `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` へ統一。
+
 ### 0.10.2
 
 - **Cloudflare Edge Gateway live cutover (`workers/jp-bids-edge-gateway` / `mcp.bid-jp.com`)**: Deployed a Cloudflare Worker in front of Cloud Run with 3-class self-healing (read-only stale fallback, KKJ circuit breaker, zero-cache auth pass-through), non-PII Workers Analytics Engine telemetry, daily-salted client IP-hash OAuth rate-limit isolation (`X-Jpbids-Edge-Auth` + `X-Jpbids-Client-Ip-Hash`), a bilingual `/feedback` form backed by Turnstile and D1, and a weekly Monday 09:00 JST summary cron. Documented the architecture and reusable rollout checklist in [`docs/cloudflare-edge-mcp-playbook.md`](docs/cloudflare-edge-mcp-playbook.md).
@@ -393,6 +407,13 @@
 ## Bahasa Indonesia
 
 ### Unreleased
+
+### 0.10.3
+
+- **日本人向けアプリ・ツール・リソース名統一 (`官公需入札ワークスペース (JP Bids)`)**: `serverInfo.name` は `"JP Bids"` を維持しつつ `serverInfo.title` を `"官公需入札ワークスペース (JP Bids)"`、`search_bids_app` のツールタイトルを `"官公需入札ワークスペース"`、公開4リソース（`attribution://kkj`, `docs://api-reference`, `codes://prefectures`, `prefecture://{lg_code}`）のタイトルをすべて日本語へ統一。
+- **厳格サンドボックス (`sandbox="allow-scripts"`) 検索修正・UI UX改善**: ヘッダー検索バーを `<form>` からセマンティックな `<search>` + ボタン/Enter 送信へ変更し、都道府県・調達区分のみの空キーワード検索に対応。引き継がれている詳細条件をバナー表示＋1クリッククリア可能にし、検索欄の古い入力残留や資格等級の重複表示を解消。
+- **プロトコル・OAuth・CORS 互換強化**: `POST /mcp` の `Accept: */*` / `Accept: application/*` での `406 Not Acceptable` を修正。`client_secret_post` / `client_secret_basic`、`offline_access` スコープ許容、`/.well-known` および `/oauth/*` のクロスオリジン CORS と同意画面タイトル重複解消を実施。
+- **正本URL統一と配布物同期**: npm / `server.json` / `.well-known` / プラグイン / ドキュメントすべての正本リポジトリURLを `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` へ統一。
 
 ### 0.10.2
 

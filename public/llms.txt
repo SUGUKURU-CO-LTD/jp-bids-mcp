@@ -5,7 +5,7 @@
 
 公式エンドポイント: `https://mcp.bid-jp.com/mcp`（Streamable HTTP + OAuth 2.0 + Cloudflare エッジ保護）
 Claude 公式コネクタディレクトリ（1クリック追加）: https://claude.ai/directory/jp-bids-mcp-connector
-公開バージョン: `0.10.2`
+公開バージョン: `0.10.3`
 フィードバック窓口: `https://mcp.bid-jp.com/feedback`
 ライセンス: Apache-2.0
 リポジトリ: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
