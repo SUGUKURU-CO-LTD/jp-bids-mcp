@@ -4,10 +4,11 @@
 > A read-only Model Context Protocol server that exposes public procurement notice data from Japan's SME Agency KKJ portal as 7 AI tools for search, ranking, requirement extraction, and shortlist export (free, read-centric).
 
 公式エンドポイント: `https://mcp.bid-jp.com/mcp`（Streamable HTTP + OAuth 2.0 + Cloudflare エッジ保護）
+Claude 公式コネクタディレクトリ（1クリック追加）: https://claude.ai/directory/jp-bids-mcp-connector
 公開バージョン: `0.10.2`
 フィードバック窓口: `https://mcp.bid-jp.com/feedback`
 ライセンス: Apache-2.0
-リポジトリ: https://github.com/sugukurukabe/koko-call-mcp
+リポジトリ: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 MCP Registry metadata name: `io.github.sugukurukabe/jp-bids`
 npm: https://www.npmjs.com/package/jp-bids-mcp
 
@@ -16,6 +17,7 @@ npm: https://www.npmjs.com/package/jp-bids-mcp
 JP Bids MCP は、日本の官公需入札情報（中小企業庁 官公需情報ポータルサイト KKJ が公開する公示データ）を、Model Context Protocol（MCP `2025-11-25` ネイティブ＋ステートレス `2026-07-28` HTTP境界アダプタ、MCP Apps `2026-01-26`）で AI に提供するサーバーです。Claude Desktop / Cursor / ChatGPT などの MCP 対応クライアントから、自然言語で入札を検索し、要件チェックリストを抽出し、自社プロファイルに基づきランキングし、CSV または JSON に出力できます。完全無料・読み取り中心で動作し、Stripe等の課金呼出しは行いません。
 
 公示データは `https://kkj.go.jp` の公開 API を経由して取得します。本サーバーは入札を読み取るだけで、応札や提出は扱いません。
+JP Bids（JP Bids MCP）はスグクル株式会社（Sugukuru Inc.）が独自に開発・運営する民間サービスであり、日本国政府・中小企業庁・官公需情報ポータルサイト（KKJ）または各発注機関の公式サービス・提携事業・推奨製品ではありません。 / Independently operated by Sugukuru Inc.; not affiliated with or endorsed by the Government of Japan, the SME Agency, or KKJ.
 
 ## 公開 7 ツール / Public Tools
 
@@ -31,27 +33,27 @@ JP Bids MCP は、日本の官公需入札情報（中小企業庁 官公需情�
 
 ## ドキュメント / Documentation
 
-- README (英語): https://github.com/sugukurukabe/koko-call-mcp/blob/main/README.md
-- README (日本語): https://github.com/sugukurukabe/koko-call-mcp/blob/main/README.ja.md
-- README (Bahasa Indonesia): https://github.com/sugukurukabe/koko-call-mcp/blob/main/README.id.md
-- ユースケース集: https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/use-cases.md
-- Cloudflare エッジ運用プレイブック: https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/cloudflare-edge-mcp-playbook.md
-- API リファレンス: https://github.com/sugukurukabe/koko-call-mcp/tree/main/docs/api
+- README (英語): https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/README.md
+- README (日本語): https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/README.ja.md
+- README (Bahasa Indonesia): https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/README.id.md
+- ユースケース集: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/use-cases.md
+- Cloudflare エッジ運用プレイブック: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/cloudflare-edge-mcp-playbook.md
+- API リファレンス: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/docs/api
 - Cursor / Claude セットアップ: https://mcp.bid-jp.com/#setup
 - フィードバック窓口: https://mcp.bid-jp.com/feedback
 
 ## 解説記事 / Articles
 
-- JP Bids MCP × Jグランツ MCP × freee MCP — 入札・補助金・会計をひとつの会話で: https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/zenn-jp-bids-jgrants.md
-- Investor Radar — 官公需公告を上場銘柄へ名寄せする: https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/investor-radar.md
-- 無形資産の4SからみたMCP — 小さなプロトコルがなぜ新しい価値を生むのか: https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/mcp-intangible-assets-4s.md
-- 会話の中に画面を置く — MCP Apps で入札ワークスペースを実装する（MCP Apps UI の実装解説。単一HTML配信、CSP の connectDomains 空許可、Host/View通信分類と拒否時のフォールバック設計）: https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/mcp-apps-bid-workspace.md
+- JP Bids MCP × Jグランツ MCP × freee MCP — 入札・補助金・会計をひとつの会話で: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/zenn-jp-bids-jgrants.md
+- Investor Radar — 官公需公告を上場銘柄へ名寄せする: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/investor-radar.md
+- 無形資産の4SからみたMCP — 小さなプロトコルがなぜ新しい価値を生むのか: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/mcp-intangible-assets-4s.md
+- 会話の中に画面を置く — MCP Apps で入札ワークスペースを実装する（MCP Apps UI の実装解説。単一HTML配信、CSP の connectDomains 空許可、Host/View通信分類と拒否時のフォールバック設計）: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/mcp-apps-bid-workspace.md
 
 ## エコシステム / Ecosystem
 
 - Jグランツ MCP（補助金・デジタル庁公式 OSS）: https://github.com/digital-go-jp/jgrants-mcp-server
 - freee MCP（会計・freee 株式会社）: https://www.npmjs.com/package/freee-mcp
-- Investor Radar + 市場データ MCP: 公告と公開終値を同じ会話で（full_local限定の参考実装・投資助言ではない） https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/investor-radar.md
+- Investor Radar + 市場データ MCP: 公告と公開終値を同じ会話で（full_local限定の参考実装・投資助言ではない） https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/investor-radar.md
 
 ## 著者 / Author
 

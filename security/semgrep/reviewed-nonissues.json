@@ -38,12 +38,12 @@
     {
       "rule": "vendor.javascript.lang.security.detect-child-process.detect-child-process",
       "path": "scripts/apps-harness/verify-ui-browser-acceptance.mjs",
-      "line": 727,
-      "sourceSha256": "16bc07c752cb45198c92b66ea3d1336d14fb8af10788b9b7511c107c7d2817a0",
+      "line": 726,
+      "sourceSha256": "10598ab7526eba32165392e63ff42489675109068bb5be156195e05dd56675b5",
       "classification": "NOT_APPLICABLE_IN_THIS_FIXED_CONTEXT",
       "reason": "Offline test browser executable selected from trusted local configuration; argv is an array and shell is not enabled.",
       "evidence": "findLocalBrowserExecutable checks configured/local browser paths; dedicated mkdtemp profile; no request-controlled argument or shell expansion.",
-      "reviewedAt": "2026-11-17",
+      "reviewedAt": "2026-12-09",
       "requiresReviewOnAnySourceChange": true
     },
     {

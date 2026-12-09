@@ -22,18 +22,30 @@ export function assertDateOnly(value: string, fieldName: string): string {
   return value;
 }
 
-export function formatKkjDateRange(after?: string, before?: string): string | undefined {
+export function formatKkjDateRange(
+  after?: string,
+  before?: string,
+  afterField = "after",
+  beforeField = "before",
+): string | undefined {
   if (!after && !before) {
     return undefined;
   }
   if (after) {
-    assertDateOnly(after, "after");
+    assertDateOnly(after, afterField);
   }
   if (before) {
-    assertDateOnly(before, "before");
+    assertDateOnly(before, beforeField);
   }
-  if (after && before && after === before) {
-    return after;
+  if (after && before) {
+    if (after > before) {
+      throw new UserInputError(
+        `${afterField} (${after}) が ${beforeField} (${before}) より後の日付になっています。開始日と終了日の前後を確認して再指定してください。`,
+      );
+    }
+    if (after === before) {
+      return after;
+    }
   }
   return `${after ?? ""}/${before ?? ""}`;
 }

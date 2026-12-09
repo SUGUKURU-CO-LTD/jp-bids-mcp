@@ -11,83 +11,77 @@ import {
 import { signBidRef, verifyBidRef } from "../domain/bid-ref.js";
 import { extractBidRequirements } from "../domain/bid-requirements.js";
 import { exportBidShortlist } from "../domain/bid-shortlist.js";
+import { nullToUndefined } from "../domain/codes.js";
 import { UserInputError } from "../lib/errors.js";
 import type { ServerProfile } from "../lib/profile.js";
 import { toolError } from "../lib/tool-result.js";
 import { enrichWithDocumentExtraction } from "./document-extraction.js";
-import { buildSearchBidsParams, searchBidsInputSchema } from "./search-bids.js";
+import {
+  buildSearchBidsParams,
+  hasActiveSearchFilterParams,
+  searchBidsInputSchema,
+} from "./search-bids.js";
 
-const SEARCH_PARAM_KEYS = [
-  "query",
-  "project_name",
-  "organization_name",
-  "prefecture",
-  "category",
-  "procedure_type",
-  "certification",
-  "issued_after",
-  "issued_before",
-  "due_after",
-  "due_before",
-  "opening_after",
-  "opening_before",
-  "period_end_after",
-  "period_end_before",
-] as const;
-
-function hasSearchParams(args: Record<string, unknown>): boolean {
-  return SEARCH_PARAM_KEYS.some((key) => args[key] !== undefined);
+function normalizeKeywords(items: string[] | undefined): string[] | undefined {
+  if (!items) return undefined;
+  const cleaned = items.map((s) => s.trim()).filter((s) => s.length > 0);
+  return cleaned.length > 0 ? cleaned : undefined;
 }
 
-const inputSchema = {
-  ...searchBidsInputSchema,
-  bid_refs: z
-    .array(z.string().min(1))
-    .min(1)
-    .max(50)
-    .optional()
-    .describe(
+const ExportFormatSchema = z.preprocess(
+  (value) => {
+    if (value === undefined || value === null) return undefined;
+    if (typeof value === "string") {
+      const trimmed = value.trim().toLowerCase();
+      return trimmed === "" ? undefined : trimmed;
+    }
+    return value;
+  },
+  z.enum(["csv", "json"]).default("csv"),
+);
+
+function buildExportBidShortlistInputSchema(profile: ServerProfile) {
+  return {
+    ...searchBidsInputSchema,
+    bid_refs: nullToUndefined(z.array(z.string().min(1)).min(1).max(50)).describe(
       "エクスポート対象とする bid_ref の配列（最大50件）。指定時は検索を行わず指定案件のみを出力します（Selection-only mode）。",
     ),
-  format: z
-    .enum(["csv", "json"])
-    .default("csv")
-    .describe("出力フォーマット。'csv' または 'json'。デフォルトは 'csv'。"),
-  preferred_keywords: z
-    .array(z.string().min(1))
-    .optional()
-    .describe("優先したい語句。例: ソフトウェア、保守、クラウド。"),
-  avoid_keywords: z
-    .array(z.string().min(1))
-    .optional()
-    .describe("避けたい語句。例: 工事、常駐、夜間。"),
-  due_within_days: z
-    .number()
-    .int()
-    .min(1)
-    .max(180)
-    .default(30)
-    .describe("この日数以内に提出期限が来る案件を優先。デフォルト30日。"),
-  shortlist_limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(50)
-    .optional()
-    .describe(
+    format: ExportFormatSchema.describe(
+      "出力フォーマット。'csv' または 'json'。デフォルトは 'csv'。",
+    ),
+    preferred_keywords: nullToUndefined(z.array(z.string())).describe(
+      "優先したい語句。例: ソフトウェア、保守、クラウド。",
+    ),
+    avoid_keywords: nullToUndefined(z.array(z.string())).describe(
+      "避けたい語句。例: 工事、常駐、夜間。",
+    ),
+    due_within_days: z
+      .number()
+      .int()
+      .min(1)
+      .max(180)
+      .default(30)
+      .describe("この日数以内に提出期限が来る案件を優先。デフォルト30日。"),
+    shortlist_limit: nullToUndefined(z.number().int().min(1).max(50)).describe(
       "出力する最大件数。検索モードではデフォルト10件。選択モードでは指定がなければ全選択件数を出力します。",
     ),
-  fetch_documents: z
-    .boolean()
-    .default(false)
-    .describe("trueの場合、上位案件のPDF/HTML抽出結果をCSVに参加資格・提出期限列として追加する。"),
-};
+    fetch_documents: z
+      .boolean()
+      .default(false)
+      .describe(
+        profile === "public_mvp"
+          ? "既定値は false。Public MVP では shortlist の一括資料抽出は無効のため、常に false を指定してください（true を指定するとエラーになります。個別案件の要件整理には extract_bid_requirements を使用してください）。"
+          : "trueの場合、上位案件のPDF/HTML抽出結果をCSVに参加資格・提出期限列として追加する。",
+      ),
+  };
+}
 
 export function registerExportBidShortlist(
   server: McpServer,
   client: KkjClient,
   profile: ServerProfile = "public_mvp",
 ): void {
+  const inputSchema = buildExportBidShortlistInputSchema(profile);
   server.registerTool(
     "export_bid_shortlist",
     {
@@ -122,7 +116,7 @@ export function registerExportBidShortlist(
           if (args.bid_refs.length > 50) {
             throw new UserInputError("一度に指定できる bid_ref は最大50件です。");
           }
-          if (hasSearchParams(args as Record<string, unknown>)) {
+          if (hasActiveSearchFilterParams(args as Record<string, unknown>)) {
             throw new UserInputError(
               "bid_refs 指定時は検索条件（query, prefecture等）を同時に指定できません。",
             );
@@ -134,9 +128,10 @@ export function registerExportBidShortlist(
             );
           }
 
-          // Check token duplicates
+          // Check token duplicates (after trimming accidental whitespace)
+          const normalizedRefs = args.bid_refs.map((r) => r.trim());
           const seenRefs = new Set<string>();
-          for (const ref of args.bid_refs) {
+          for (const ref of normalizedRefs) {
             if (seenRefs.has(ref)) {
               throw new UserInputError("指定された bid_refs に重複した案件参照が含まれています。");
             }
@@ -145,7 +140,7 @@ export function registerExportBidShortlist(
 
           const bids: RankingInputBid[] = [];
           const seenKeys = new Set<string>();
-          for (const ref of args.bid_refs) {
+          for (const ref of normalizedRefs) {
             const verification = verifyBidRef(ref);
             if (!verification.valid) {
               throw new UserInputError(
@@ -164,28 +159,32 @@ export function registerExportBidShortlist(
             });
           }
 
+          const preferredKeywords = normalizeKeywords(args.preferred_keywords);
+          const avoidKeywords = normalizeKeywords(args.avoid_keywords);
           const rankingOptions: BidRankingOptions = {
             dueWithinDays: args.due_within_days,
             shortlistLimit: args.shortlist_limit ?? bids.length,
           };
-          if (args.preferred_keywords) {
-            rankingOptions.preferredKeywords = args.preferred_keywords;
+          if (preferredKeywords) {
+            rankingOptions.preferredKeywords = preferredKeywords;
           }
-          if (args.avoid_keywords) {
-            rankingOptions.avoidKeywords = args.avoid_keywords;
+          if (avoidKeywords) {
+            rankingOptions.avoidKeywords = avoidKeywords;
           }
 
           ranked = rankSelectionBids(bids, rankingOptions);
         } else {
+          const preferredKeywords = normalizeKeywords(args.preferred_keywords);
+          const avoidKeywords = normalizeKeywords(args.avoid_keywords);
           const rankingOptions: BidRankingOptions = {
             dueWithinDays: args.due_within_days,
             shortlistLimit: args.shortlist_limit ?? 10,
           };
-          if (args.preferred_keywords) {
-            rankingOptions.preferredKeywords = args.preferred_keywords;
+          if (preferredKeywords) {
+            rankingOptions.preferredKeywords = preferredKeywords;
           }
-          if (args.avoid_keywords) {
-            rankingOptions.avoidKeywords = args.avoid_keywords;
+          if (avoidKeywords) {
+            rankingOptions.avoidKeywords = avoidKeywords;
           }
 
           const searchResult = await client.search(buildSearchBidsParams(args));

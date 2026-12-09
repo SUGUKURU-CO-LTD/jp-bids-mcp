@@ -5,31 +5,29 @@
     "hasAuthAdapter": false,
     "serverCard": {
       "serverInfo": {
-        "name": "JP Bids MCP",
-        "title": "JP Bids MCP",
+        "name": "JP Bids",
+        "title": "官公需入札ワークスペース (JP Bids)",
         "version": "0.10.2",
-        "description": "Read-only MCP for Japan's KKJ public procurement notices (free, 7 tools, MCP Apps UI)."
+        "description": "官公需入札ワークスペース (JP Bids) — 中小企業庁KKJの官公需入札公告を検索・比較・要件整理・16列CSV出力できる完全無料・読み取り専用のMCPサーバー（公開7ツール＋AI Bid Workspace）。Free, read-only MCP for Japan's KKJ public procurement notices."
       },
       "tools": [
         {
           "name": "search_bids",
           "title": "官公需入札検索",
-          "description": "日本全国の官公需入札情報を検索する。USE THIS WHEN: キーワード・件名・発注機関・都道府県・期間で入札候補を探したいとき。DO NOT USE WHEN: 既に Key があり1件の詳細が欲しいとき（get_bid_detail を使う）、追うべき順に並べたいとき（rank_bids を使う）。Search Japanese public procurement bids by keyword, project name, organization, prefecture, or date range. Cari tender pengadaan pemerintah Jepang berdasarkan kata kunci, nama proyek, instansi, prefektur, atau rentang tanggal.",
+          "description": "日本全国の官公需入札情報を検索する。query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲のいずれか1つ以上を指定してください。USE THIS WHEN: キーワード・件名・発注機関・都道府県・区分・資格等級・期間で入札候補を探したいとき。DO NOT USE WHEN: 既に bid_ref や Key があり1件の詳細が欲しいとき（get_bid_detail を使う）、追うべき順に採点・優先度評価したいとき（rank_bids を使う）、過去1〜30日の新着公告を一覧したいとき（list_recent_bids を使う）。Search Japanese public procurement bids by keyword, project name, organization, prefecture, category, qualification grade, or date range. Cari tender pengadaan pemerintah Jepang berdasarkan kata kunci, nama proyek, instansi, prefektur, kategori, kualifikasi, atau rentang tanggal.",
           "inputSchema": {
             "type": "object",
             "properties": {
               "query": {
-                "description": "自由記述キーワード。複数キーワードはAND結合で検索されます。",
-                "type": "string",
-                "minLength": 1
+                "description": "自由記述キーワード（単一キーワード推奨。複数語はAND結合となるため、ヒットしにくい場合は「システム」「保守」「清掃」など1語に絞ってください）。少なくとも1つ以上の検索条件（query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲）を指定してください。",
+                "type": "string"
               },
               "project_name": {
-                "description": "件名で絞り込む場合に指定します。",
-                "type": "string",
-                "minLength": 1
+                "description": "件名（公告タイトル）に含まれる語句で絞り込む場合に指定します。幅広く探す場合は query を使ってください。",
+                "type": "string"
               },
               "prefecture": {
-                "description": "都道府県名で絞り込む。配列で複数指定可。例: 鹿児島県、東京都。",
+                "description": "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
                 "anyOf": [
                   {
                     "type": "string",
@@ -141,40 +139,26 @@
                 ]
               },
               "category": {
-                "description": "入札区分。物品、役務、工事、その他。",
+                "description": "入札区分。物品、工事、役務 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "物品",
-                  "工事",
-                  "役務"
-                ]
+                "enum": ["物品", "工事", "役務"]
               },
               "procedure_type": {
-                "description": "公示種別。一般競争入札、指名競争入札、随意契約など。",
+                "description": "公示種別。一般競争入札、簡易公募型競争入札、簡易公募型指名競争入札 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "一般競争入札",
-                  "簡易公募型競争入札",
-                  "簡易公募型指名競争入札"
-                ]
+                "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
               },
               "certification": {
                 "description": "全省庁統一資格の等級。A、B、C、D から複数指定可。",
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "A",
-                    "B",
-                    "C",
-                    "D"
-                  ]
+                  "enum": ["A", "B", "C", "D"]
                 }
               },
               "organization_name": {
-                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省。",
-                "type": "string",
-                "minLength": 1
+                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省、デジタル庁。",
+                "type": "string"
               },
               "issued_after": {
                 "description": "公告日 YYYY-MM-DD 以降",
@@ -290,11 +274,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "物品",
-                            "工事",
-                            "役務"
-                          ]
+                          "enum": ["物品", "工事", "役務"]
                         },
                         {
                           "type": "string"
@@ -305,11 +285,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "一般競争入札",
-                            "簡易公募型競争入札",
-                            "簡易公募型指名競争入札"
-                          ]
+                          "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
                         },
                         {
                           "type": "string"
@@ -344,10 +320,7 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "name",
-                          "uri"
-                        ],
+                        "required": ["name", "uri"],
                         "additionalProperties": false
                       }
                     },
@@ -361,11 +334,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "resultId",
-                    "key",
-                    "projectName"
-                  ],
+                  "required": ["resultId", "key", "projectName"],
                   "additionalProperties": false
                 }
               },
@@ -375,10 +344,7 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
+                  "type": ["string", "number"]
                 }
               },
               "attribution": {
@@ -421,10 +387,7 @@
                     "type": "boolean"
                   },
                   "next_cursor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "total_count": {
                     "type": "integer",
@@ -432,10 +395,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "has_more",
-                  "total_count"
-                ],
+                "required": ["has_more", "total_count"],
                 "additionalProperties": false
               },
               "searchCriteria": {
@@ -446,13 +406,7 @@
                 "additionalProperties": {}
               }
             },
-            "required": [
-              "searchHits",
-              "returnedCount",
-              "bids",
-              "query",
-              "attribution"
-            ],
+            "required": ["searchHits", "returnedCount", "bids", "query", "attribution"],
             "$schema": "http://json-schema.org/draft-07/schema#",
             "additionalProperties": false
           },
@@ -467,71 +421,126 @@
         {
           "name": "list_recent_bids",
           "title": "直近の官公需入札一覧",
-          "description": "過去1〜30日間に公告された新着官公需入札を一覧する。USE THIS WHEN: 毎朝の営業チェック、都道府県別の新着確認、直近公告の漏れ確認をしたいとき。DO NOT USE WHEN: 古い公告や細かい条件検索が必要なとき（search_bids を使う）。List recently published bid notices from the past 1–30 days for daily morning sales checks. Daftar pengumuman tender baru dalam 1–30 hari terakhir untuk cek pagi harian.",
+          "description": "過去1〜30日間に公告された新着官公需入札を一覧する。USE THIS WHEN: 今週・直近の新着公告を公告日で一覧したいとき、毎朝の営業チェックや都道府県別の新着確認をしたいとき。DO NOT USE WHEN: 古い公告やキーワード・発注機関・資格等級による条件検索が必要なとき（search_bids を使う）。List recently published bid notices from the past 1–30 days for daily morning sales checks. Daftar pengumuman tender baru dalam 1–30 hari terakhir untuk cek pagi harian.",
           "inputSchema": {
             "type": "object",
             "properties": {
               "prefecture": {
-                "description": "都道府県名で絞り込む。例: 鹿児島県。",
-                "type": "string",
-                "enum": [
-                  "北海道",
-                  "青森県",
-                  "岩手県",
-                  "宮城県",
-                  "秋田県",
-                  "山形県",
-                  "福島県",
-                  "茨城県",
-                  "栃木県",
-                  "群馬県",
-                  "埼玉県",
-                  "千葉県",
-                  "東京都",
-                  "神奈川県",
-                  "新潟県",
-                  "富山県",
-                  "石川県",
-                  "福井県",
-                  "山梨県",
-                  "長野県",
-                  "岐阜県",
-                  "静岡県",
-                  "愛知県",
-                  "三重県",
-                  "滋賀県",
-                  "京都府",
-                  "大阪府",
-                  "兵庫県",
-                  "奈良県",
-                  "和歌山県",
-                  "鳥取県",
-                  "島根県",
-                  "岡山県",
-                  "広島県",
-                  "山口県",
-                  "徳島県",
-                  "香川県",
-                  "愛媛県",
-                  "高知県",
-                  "福岡県",
-                  "佐賀県",
-                  "長崎県",
-                  "熊本県",
-                  "大分県",
-                  "宮崎県",
-                  "鹿児島県",
-                  "沖縄県"
+                "description": "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "北海道",
+                      "青森県",
+                      "岩手県",
+                      "宮城県",
+                      "秋田県",
+                      "山形県",
+                      "福島県",
+                      "茨城県",
+                      "栃木県",
+                      "群馬県",
+                      "埼玉県",
+                      "千葉県",
+                      "東京都",
+                      "神奈川県",
+                      "新潟県",
+                      "富山県",
+                      "石川県",
+                      "福井県",
+                      "山梨県",
+                      "長野県",
+                      "岐阜県",
+                      "静岡県",
+                      "愛知県",
+                      "三重県",
+                      "滋賀県",
+                      "京都府",
+                      "大阪府",
+                      "兵庫県",
+                      "奈良県",
+                      "和歌山県",
+                      "鳥取県",
+                      "島根県",
+                      "岡山県",
+                      "広島県",
+                      "山口県",
+                      "徳島県",
+                      "香川県",
+                      "愛媛県",
+                      "高知県",
+                      "福岡県",
+                      "佐賀県",
+                      "長崎県",
+                      "熊本県",
+                      "大分県",
+                      "宮崎県",
+                      "鹿児島県",
+                      "沖縄県"
+                    ]
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "北海道",
+                        "青森県",
+                        "岩手県",
+                        "宮城県",
+                        "秋田県",
+                        "山形県",
+                        "福島県",
+                        "茨城県",
+                        "栃木県",
+                        "群馬県",
+                        "埼玉県",
+                        "千葉県",
+                        "東京都",
+                        "神奈川県",
+                        "新潟県",
+                        "富山県",
+                        "石川県",
+                        "福井県",
+                        "山梨県",
+                        "長野県",
+                        "岐阜県",
+                        "静岡県",
+                        "愛知県",
+                        "三重県",
+                        "滋賀県",
+                        "京都府",
+                        "大阪府",
+                        "兵庫県",
+                        "奈良県",
+                        "和歌山県",
+                        "鳥取県",
+                        "島根県",
+                        "岡山県",
+                        "広島県",
+                        "山口県",
+                        "徳島県",
+                        "香川県",
+                        "愛媛県",
+                        "高知県",
+                        "福岡県",
+                        "佐賀県",
+                        "長崎県",
+                        "熊本県",
+                        "大分県",
+                        "宮崎県",
+                        "鹿児島県",
+                        "沖縄県"
+                      ]
+                    }
+                  }
                 ]
               },
               "category": {
-                "description": "入札区分。物品、役務、工事、その他。",
+                "description": "入札区分。物品、工事、役務 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "物品",
-                  "工事",
-                  "役務"
-                ]
+                "enum": ["物品", "工事", "役務"]
               },
               "days": {
                 "default": 7,
@@ -622,11 +631,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "物品",
-                            "工事",
-                            "役務"
-                          ]
+                          "enum": ["物品", "工事", "役務"]
                         },
                         {
                           "type": "string"
@@ -637,11 +642,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "一般競争入札",
-                            "簡易公募型競争入札",
-                            "簡易公募型指名競争入札"
-                          ]
+                          "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
                         },
                         {
                           "type": "string"
@@ -676,10 +677,7 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "name",
-                          "uri"
-                        ],
+                        "required": ["name", "uri"],
                         "additionalProperties": false
                       }
                     },
@@ -693,11 +691,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "resultId",
-                    "key",
-                    "projectName"
-                  ],
+                  "required": ["resultId", "key", "projectName"],
                   "additionalProperties": false
                 }
               },
@@ -707,10 +701,7 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
+                  "type": ["string", "number"]
                 }
               },
               "attribution": {
@@ -753,10 +744,7 @@
                     "type": "boolean"
                   },
                   "next_cursor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "total_count": {
                     "type": "integer",
@@ -764,10 +752,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "has_more",
-                  "total_count"
-                ],
+                "required": ["has_more", "total_count"],
                 "additionalProperties": false
               },
               "searchCriteria": {
@@ -778,13 +763,7 @@
                 "additionalProperties": {}
               }
             },
-            "required": [
-              "searchHits",
-              "returnedCount",
-              "bids",
-              "query",
-              "attribution"
-            ],
+            "required": ["searchHits", "returnedCount", "bids", "query", "attribution"],
             "$schema": "http://json-schema.org/draft-07/schema#",
             "additionalProperties": false
           },
@@ -805,13 +784,11 @@
             "properties": {
               "bid_ref": {
                 "description": "search_bids または list_recent_bids が返した bid_ref トークン（優先）",
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "bid_key": {
                 "description": "search_bids または list_recent_bids が返した Key フィールド",
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               }
             },
             "$schema": "http://json-schema.org/draft-07/schema#"
@@ -888,11 +865,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "物品",
-                            "工事",
-                            "役務"
-                          ]
+                          "enum": ["物品", "工事", "役務"]
                         },
                         {
                           "type": "string"
@@ -903,11 +876,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "一般競争入札",
-                            "簡易公募型競争入札",
-                            "簡易公募型指名競争入札"
-                          ]
+                          "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
                         },
                         {
                           "type": "string"
@@ -942,10 +911,7 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "name",
-                          "uri"
-                        ],
+                        "required": ["name", "uri"],
                         "additionalProperties": false
                       }
                     },
@@ -959,11 +925,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "resultId",
-                    "key",
-                    "projectName"
-                  ],
+                  "required": ["resultId", "key", "projectName"],
                   "additionalProperties": false
                 }
               },
@@ -973,10 +935,7 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
+                  "type": ["string", "number"]
                 }
               },
               "attribution": {
@@ -1019,10 +978,7 @@
                     "type": "boolean"
                   },
                   "next_cursor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "total_count": {
                     "type": "integer",
@@ -1030,10 +986,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "has_more",
-                  "total_count"
-                ],
+                "required": ["has_more", "total_count"],
                 "additionalProperties": false
               },
               "searchCriteria": {
@@ -1044,13 +997,7 @@
                 "additionalProperties": {}
               }
             },
-            "required": [
-              "searchHits",
-              "returnedCount",
-              "bids",
-              "query",
-              "attribution"
-            ],
+            "required": ["searchHits", "returnedCount", "bids", "query", "attribution"],
             "$schema": "http://json-schema.org/draft-07/schema#",
             "additionalProperties": false
           },
@@ -1070,17 +1017,15 @@
             "type": "object",
             "properties": {
               "query": {
-                "description": "自由記述キーワード。複数キーワードはAND結合で検索されます。",
-                "type": "string",
-                "minLength": 1
+                "description": "自由記述キーワード（単一キーワード推奨。複数語はAND結合となるため、ヒットしにくい場合は「システム」「保守」「清掃」など1語に絞ってください）。少なくとも1つ以上の検索条件（query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲）を指定してください。",
+                "type": "string"
               },
               "project_name": {
-                "description": "件名で絞り込む場合に指定します。",
-                "type": "string",
-                "minLength": 1
+                "description": "件名（公告タイトル）に含まれる語句で絞り込む場合に指定します。幅広く探す場合は query を使ってください。",
+                "type": "string"
               },
               "prefecture": {
-                "description": "都道府県名で絞り込む。配列で複数指定可。例: 鹿児島県、東京都。",
+                "description": "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
                 "anyOf": [
                   {
                     "type": "string",
@@ -1192,40 +1137,26 @@
                 ]
               },
               "category": {
-                "description": "入札区分。物品、役務、工事、その他。",
+                "description": "入札区分。物品、工事、役務 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "物品",
-                  "工事",
-                  "役務"
-                ]
+                "enum": ["物品", "工事", "役務"]
               },
               "procedure_type": {
-                "description": "公示種別。一般競争入札、指名競争入札、随意契約など。",
+                "description": "公示種別。一般競争入札、簡易公募型競争入札、簡易公募型指名競争入札 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "一般競争入札",
-                  "簡易公募型競争入札",
-                  "簡易公募型指名競争入札"
-                ]
+                "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
               },
               "certification": {
                 "description": "全省庁統一資格の等級。A、B、C、D から複数指定可。",
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "A",
-                    "B",
-                    "C",
-                    "D"
-                  ]
+                  "enum": ["A", "B", "C", "D"]
                 }
               },
               "organization_name": {
-                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省。",
-                "type": "string",
-                "minLength": 1
+                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省、デジタル庁。",
+                "type": "string"
               },
               "issued_after": {
                 "description": "公告日 YYYY-MM-DD 以降",
@@ -1280,16 +1211,14 @@
                 "description": "優先したい語句。例: ソフトウェア、保守、クラウド。",
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 }
               },
               "avoid_keywords": {
                 "description": "避けたい語句。例: 工事、常駐、夜間。",
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 }
               },
               "due_within_days": {
@@ -1388,11 +1317,7 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "物品",
-                                "工事",
-                                "役務"
-                              ]
+                              "enum": ["物品", "工事", "役務"]
                             },
                             {
                               "type": "string"
@@ -1403,11 +1328,7 @@
                           "anyOf": [
                             {
                               "type": "string",
-                              "enum": [
-                                "一般競争入札",
-                                "簡易公募型競争入札",
-                                "簡易公募型指名競争入札"
-                              ]
+                              "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
                             },
                             {
                               "type": "string"
@@ -1442,10 +1363,7 @@
                                 "type": "string"
                               }
                             },
-                            "required": [
-                              "name",
-                              "uri"
-                            ],
+                            "required": ["name", "uri"],
                             "additionalProperties": false
                           }
                         },
@@ -1459,11 +1377,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "resultId",
-                        "key",
-                        "projectName"
-                      ],
+                      "required": ["resultId", "key", "projectName"],
                       "additionalProperties": false
                     },
                     "score": {
@@ -1473,11 +1387,7 @@
                     },
                     "priority": {
                       "type": "string",
-                      "enum": [
-                        "pursue",
-                        "review",
-                        "skip"
-                      ]
+                      "enum": ["pursue", "review", "skip"]
                     },
                     "reasons": {
                       "type": "array",
@@ -1499,12 +1409,7 @@
                     },
                     "deadlineStatus": {
                       "type": "string",
-                      "enum": [
-                        "unknown",
-                        "passed",
-                        "today",
-                        "upcoming"
-                      ]
+                      "enum": ["unknown", "passed", "today", "upcoming"]
                     },
                     "selectionIndex": {
                       "type": "integer",
@@ -1512,14 +1417,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "bid",
-                    "score",
-                    "priority",
-                    "reasons",
-                    "risks",
-                    "nextActions"
-                  ],
+                  "required": ["bid", "score", "priority", "reasons", "risks", "nextActions"],
                   "additionalProperties": false
                 }
               },
@@ -1529,10 +1427,7 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
+                  "type": ["string", "number"]
                 }
               },
               "attribution": {
@@ -1578,10 +1473,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "version",
-                  "summary"
-                ],
+                "required": ["version", "summary"],
                 "additionalProperties": false
               }
             },
@@ -1614,17 +1506,15 @@
             "properties": {
               "bid_ref": {
                 "description": "search_bids、rank_bids、またはlist_recent_bidsが返したbid_refトークン（優先）",
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "bid_key": {
                 "description": "search_bids、rank_bids、またはlist_recent_bidsが返したKeyフィールド",
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "fetch_documents": {
                 "default": false,
-                "description": "trueの場合、公式公告ページまたは添付資料を一時取得して要件抽出を試みる。",
+                "description": "既定値はfalse。falseではメタデータから要件・期限・確認資料を整理し、資料本文は未確認として扱います。ユーザーが公式原本や添付資料の直接確認を明示的に求めた場合のみtrueを指定します。trueでも環境の文書取得設定により取得できない場合があります。",
                 "type": "boolean"
               },
               "target_uris": {
@@ -1699,11 +1589,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "物品",
-                          "工事",
-                          "役務"
-                        ]
+                        "enum": ["物品", "工事", "役務"]
                       },
                       {
                         "type": "string"
@@ -1714,11 +1600,7 @@
                     "anyOf": [
                       {
                         "type": "string",
-                        "enum": [
-                          "一般競争入札",
-                          "簡易公募型競争入札",
-                          "簡易公募型指名競争入札"
-                        ]
+                        "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
                       },
                       {
                         "type": "string"
@@ -1753,10 +1635,7 @@
                           "type": "string"
                         }
                       },
-                      "required": [
-                        "name",
-                        "uri"
-                      ],
+                      "required": ["name", "uri"],
                       "additionalProperties": false
                     }
                   },
@@ -1770,11 +1649,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "resultId",
-                  "key",
-                  "projectName"
-                ],
+                "required": ["resultId", "key", "projectName"],
                 "additionalProperties": false
               },
               "knownRequirements": {
@@ -1826,11 +1701,7 @@
                     },
                     "kind": {
                       "type": "string",
-                      "enum": [
-                        "official_page",
-                        "attachment",
-                        "unknown"
-                      ]
+                      "enum": ["official_page", "attachment", "unknown"]
                     },
                     "recommendedProcessor": {
                       "type": "string",
@@ -1841,12 +1712,7 @@
                       ]
                     }
                   },
-                  "required": [
-                    "label",
-                    "uri",
-                    "kind",
-                    "recommendedProcessor"
-                  ],
+                  "required": ["label", "uri", "kind", "recommendedProcessor"],
                   "additionalProperties": false
                 }
               },
@@ -1896,11 +1762,7 @@
                     },
                     "mode": {
                       "type": "string",
-                      "enum": [
-                        "sampling",
-                        "vertex_ai",
-                        "none"
-                      ]
+                      "enum": ["sampling", "vertex_ai", "none"]
                     }
                   },
                   "required": [
@@ -1931,46 +1793,25 @@
                     }
                   },
                   "questionDeadline": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "tenderSubmissionDeadline": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "openingDate": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "briefingDate": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "deliveryDeadline": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "contractPeriod": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "contactPoint": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "disqualification": {
                     "type": "array",
@@ -1979,10 +1820,7 @@
                     }
                   },
                   "estimatedBudget": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "evaluationCriteria": {
                     "type": "array",
@@ -2033,12 +1871,7 @@
               },
               "extractionStatus": {
                 "type": "string",
-                "enum": [
-                  "disabled",
-                  "partial",
-                  "success",
-                  "failed"
-                ]
+                "enum": ["disabled", "partial", "success", "failed"]
               },
               "attribution": {
                 "type": "object",
@@ -2104,17 +1937,15 @@
             "type": "object",
             "properties": {
               "query": {
-                "description": "自由記述キーワード。複数キーワードはAND結合で検索されます。",
-                "type": "string",
-                "minLength": 1
+                "description": "自由記述キーワード（単一キーワード推奨。複数語はAND結合となるため、ヒットしにくい場合は「システム」「保守」「清掃」など1語に絞ってください）。少なくとも1つ以上の検索条件（query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲）を指定してください。",
+                "type": "string"
               },
               "project_name": {
-                "description": "件名で絞り込む場合に指定します。",
-                "type": "string",
-                "minLength": 1
+                "description": "件名（公告タイトル）に含まれる語句で絞り込む場合に指定します。幅広く探す場合は query を使ってください。",
+                "type": "string"
               },
               "prefecture": {
-                "description": "都道府県名で絞り込む。配列で複数指定可。例: 鹿児島県、東京都。",
+                "description": "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
                 "anyOf": [
                   {
                     "type": "string",
@@ -2226,40 +2057,26 @@
                 ]
               },
               "category": {
-                "description": "入札区分。物品、役務、工事、その他。",
+                "description": "入札区分。物品、工事、役務 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "物品",
-                  "工事",
-                  "役務"
-                ]
+                "enum": ["物品", "工事", "役務"]
               },
               "procedure_type": {
-                "description": "公示種別。一般競争入札、指名競争入札、随意契約など。",
+                "description": "公示種別。一般競争入札、簡易公募型競争入札、簡易公募型指名競争入札 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "一般競争入札",
-                  "簡易公募型競争入札",
-                  "簡易公募型指名競争入札"
-                ]
+                "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
               },
               "certification": {
                 "description": "全省庁統一資格の等級。A、B、C、D から複数指定可。",
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "A",
-                    "B",
-                    "C",
-                    "D"
-                  ]
+                  "enum": ["A", "B", "C", "D"]
                 }
               },
               "organization_name": {
-                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省。",
-                "type": "string",
-                "minLength": 1
+                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省、デジタル庁。",
+                "type": "string"
               },
               "issued_after": {
                 "description": "公告日 YYYY-MM-DD 以降",
@@ -2311,28 +2128,23 @@
                 }
               },
               "format": {
-                "default": "csv",
                 "description": "出力フォーマット。'csv' または 'json'。デフォルトは 'csv'。",
+                "default": "csv",
                 "type": "string",
-                "enum": [
-                  "csv",
-                  "json"
-                ]
+                "enum": ["csv", "json"]
               },
               "preferred_keywords": {
                 "description": "優先したい語句。例: ソフトウェア、保守、クラウド。",
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 }
               },
               "avoid_keywords": {
                 "description": "避けたい語句。例: 工事、常駐、夜間。",
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 }
               },
               "due_within_days": {
@@ -2350,7 +2162,7 @@
               },
               "fetch_documents": {
                 "default": false,
-                "description": "trueの場合、上位案件のPDF/HTML抽出結果をCSVに参加資格・提出期限列として追加する。",
+                "description": "既定値は false。Public MVP では shortlist の一括資料抽出は無効のため、常に false を指定してください（true を指定するとエラーになります。個別案件の要件整理には extract_bid_requirements を使用してください）。",
                 "type": "boolean"
               }
             },
@@ -2361,10 +2173,7 @@
             "properties": {
               "format": {
                 "type": "string",
-                "enum": [
-                  "csv",
-                  "json"
-                ]
+                "enum": ["csv", "json"]
               },
               "filename": {
                 "type": "string"
@@ -2436,10 +2245,7 @@
                     "type": "string"
                   }
                 },
-                "required": [
-                  "version",
-                  "summary"
-                ],
+                "required": ["version", "summary"],
                 "additionalProperties": false
               }
             },
@@ -2465,22 +2271,20 @@
         {
           "name": "search_bids_app",
           "title": "AI Bid Workspace",
-          "description": "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントではAI Bid Workspaceとして検索結果を表示する。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。",
+          "description": "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントでは官公需入札ワークスペース（AI Bid Workspace）として検索結果を表示する。query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲のいずれか1つ以上を指定してください。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認・選択・CSV出力したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。Search Japanese public tenders and render the interactive MCP Apps workspace UI (or return text + structuredContent fallback). Cari tender pengadaan pemerintah Jepang dan tampilkan ruang kerja UI interaktif MCP Apps.",
           "inputSchema": {
             "type": "object",
             "properties": {
               "query": {
-                "description": "自由記述キーワード。複数キーワードはAND結合で検索されます。",
-                "type": "string",
-                "minLength": 1
+                "description": "自由記述キーワード（単一キーワード推奨。複数語はAND結合となるため、ヒットしにくい場合は「システム」「保守」「清掃」など1語に絞ってください）。少なくとも1つ以上の検索条件（query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲）を指定してください。",
+                "type": "string"
               },
               "project_name": {
-                "description": "件名で絞り込む場合に指定します。",
-                "type": "string",
-                "minLength": 1
+                "description": "件名（公告タイトル）に含まれる語句で絞り込む場合に指定します。幅広く探す場合は query を使ってください。",
+                "type": "string"
               },
               "prefecture": {
-                "description": "都道府県名で絞り込む。配列で複数指定可。例: 鹿児島県、東京都。",
+                "description": "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
                 "anyOf": [
                   {
                     "type": "string",
@@ -2592,40 +2396,26 @@
                 ]
               },
               "category": {
-                "description": "入札区分。物品、役務、工事、その他。",
+                "description": "入札区分。物品、工事、役務 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "物品",
-                  "工事",
-                  "役務"
-                ]
+                "enum": ["物品", "工事", "役務"]
               },
               "procedure_type": {
-                "description": "公示種別。一般競争入札、指名競争入札、随意契約など。",
+                "description": "公示種別。一般競争入札、簡易公募型競争入札、簡易公募型指名競争入札 のいずれか。",
                 "type": "string",
-                "enum": [
-                  "一般競争入札",
-                  "簡易公募型競争入札",
-                  "簡易公募型指名競争入札"
-                ]
+                "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
               },
               "certification": {
                 "description": "全省庁統一資格の等級。A、B、C、D から複数指定可。",
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "enum": [
-                    "A",
-                    "B",
-                    "C",
-                    "D"
-                  ]
+                  "enum": ["A", "B", "C", "D"]
                 }
               },
               "organization_name": {
-                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省。",
-                "type": "string",
-                "minLength": 1
+                "description": "発注機関名で絞り込む。例: 農林水産省、防衛省、デジタル庁。",
+                "type": "string"
               },
               "issued_after": {
                 "description": "公告日 YYYY-MM-DD 以降",
@@ -2741,11 +2531,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "物品",
-                            "工事",
-                            "役務"
-                          ]
+                          "enum": ["物品", "工事", "役務"]
                         },
                         {
                           "type": "string"
@@ -2756,11 +2542,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "一般競争入札",
-                            "簡易公募型競争入札",
-                            "簡易公募型指名競争入札"
-                          ]
+                          "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
                         },
                         {
                           "type": "string"
@@ -2795,10 +2577,7 @@
                             "type": "string"
                           }
                         },
-                        "required": [
-                          "name",
-                          "uri"
-                        ],
+                        "required": ["name", "uri"],
                         "additionalProperties": false
                       }
                     },
@@ -2812,11 +2591,7 @@
                       "type": "string"
                     }
                   },
-                  "required": [
-                    "resultId",
-                    "key",
-                    "projectName"
-                  ],
+                  "required": ["resultId", "key", "projectName"],
                   "additionalProperties": false
                 }
               },
@@ -2826,10 +2601,7 @@
                   "type": "string"
                 },
                 "additionalProperties": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
+                  "type": ["string", "number"]
                 }
               },
               "attribution": {
@@ -2872,10 +2644,7 @@
                     "type": "boolean"
                   },
                   "next_cursor": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": ["string", "null"]
                   },
                   "total_count": {
                     "type": "integer",
@@ -2883,10 +2652,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "has_more",
-                  "total_count"
-                ],
+                "required": ["has_more", "total_count"],
                 "additionalProperties": false
               },
               "searchCriteria": {
@@ -2897,13 +2663,7 @@
                 "additionalProperties": {}
               }
             },
-            "required": [
-              "searchHits",
-              "returnedCount",
-              "bids",
-              "query",
-              "attribution"
-            ],
+            "required": ["searchHits", "returnedCount", "bids", "query", "attribution"],
             "$schema": "http://json-schema.org/draft-07/schema#",
             "additionalProperties": false
           },
@@ -2919,14 +2679,299 @@
             },
             "ui/resourceUri": "ui://jp-bids/search-results.html"
           }
+        },
+        {
+          "name": "app_inspect_bid_bundle",
+          "title": "アプリ内入札詳細・要件一括取得",
+          "description": "MCP Apps UI（官公需入札ワークスペース）専用の読み取り専用ヘルパー。1回の呼び出しで bid_ref または bid_key から詳細・参加要件チェックリスト・不足項目を返す（PDF本文は取得・保存しない）。DO NOT USE FROM CHAT: UI内部専用ヘルパーです。会話からは get_bid_detail と extract_bid_requirements を使用してください。App-only read-only helper returning bid detail and metadata requirement checklist in one RPC (do not call from chat; use get_bid_detail and extract_bid_requirements instead). Alat khusus UI (read-only) untuk detail tender dan daftar persyaratan metadata dalam satu panggilan.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "bid_ref": {
+                "description": "search_bids_app / rank_bids が返した署名付き bid_ref トークン（優先）",
+                "type": "string"
+              },
+              "bid_key": {
+                "description": "search_bids_app が返した入札 Key",
+                "type": "string"
+              }
+            },
+            "$schema": "http://json-schema.org/draft-07/schema#"
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "bid": {
+                "type": "object",
+                "properties": {
+                  "resultId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "key": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "externalDocumentUri": {
+                    "type": "string"
+                  },
+                  "projectName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "fileType": {
+                    "type": "string"
+                  },
+                  "fileSize": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "lgCode": {
+                    "type": "string"
+                  },
+                  "prefectureName": {
+                    "type": "string"
+                  },
+                  "cityCode": {
+                    "type": "string"
+                  },
+                  "cityName": {
+                    "type": "string"
+                  },
+                  "organizationName": {
+                    "type": "string"
+                  },
+                  "certification": {
+                    "type": "string"
+                  },
+                  "cftIssueDate": {
+                    "type": "string"
+                  },
+                  "periodEndTime": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["物品", "工事", "役務"]
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "procedureType": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["一般競争入札", "簡易公募型競争入札", "簡易公募型指名競争入札"]
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "tenderSubmissionDeadline": {
+                    "type": "string"
+                  },
+                  "openingTendersEvent": {
+                    "type": "string"
+                  },
+                  "itemCode": {
+                    "type": "string"
+                  },
+                  "projectDescription": {
+                    "type": "string"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "uri": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["name", "uri"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "bidRef": {
+                    "type": "string"
+                  },
+                  "attachmentsTruncated": {
+                    "type": "boolean"
+                  },
+                  "truncatedReason": {
+                    "type": "string"
+                  }
+                },
+                "required": ["resultId", "key", "projectName"],
+                "additionalProperties": false
+              },
+              "resolution": {
+                "type": "string",
+                "enum": ["snapshot", "cache", "fulltext_exact", "upstream"]
+              },
+              "fetchedAt": {
+                "type": "string"
+              },
+              "knownRequirements": {
+                "type": "object",
+                "properties": {
+                  "organizationName": {
+                    "type": "string"
+                  },
+                  "prefectureName": {
+                    "type": "string"
+                  },
+                  "cityName": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "procedureType": {
+                    "type": "string"
+                  },
+                  "certification": {
+                    "type": "string"
+                  },
+                  "noticeDate": {
+                    "type": "string"
+                  },
+                  "tenderSubmissionDeadline": {
+                    "type": "string"
+                  },
+                  "openingTendersEvent": {
+                    "type": "string"
+                  },
+                  "periodEndTime": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "documentTargets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "uri": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["official_page", "attachment", "unknown"]
+                    },
+                    "recommendedProcessor": {
+                      "type": "string",
+                      "enum": [
+                        "manual_review",
+                        "gemini_document_understanding",
+                        "document_ai_layout_parser"
+                      ]
+                    }
+                  },
+                  "required": ["label", "uri", "kind", "recommendedProcessor"],
+                  "additionalProperties": false
+                }
+              },
+              "missingRequirements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "extractionWarnings": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attribution": {
+                "type": "object",
+                "properties": {
+                  "dataSource": {
+                    "type": "string",
+                    "const": "中小企業庁 官公需情報ポータルサイト"
+                  },
+                  "apiEndpoint": {
+                    "type": "string",
+                    "const": "http://www.kkj.go.jp/api/"
+                  },
+                  "licenseUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "serviceDisclaimer": {
+                    "type": "string"
+                  },
+                  "accessedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  }
+                },
+                "required": [
+                  "dataSource",
+                  "apiEndpoint",
+                  "licenseUrl",
+                  "serviceDisclaimer",
+                  "accessedAt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "bid",
+              "resolution",
+              "knownRequirements",
+              "documentTargets",
+              "missingRequirements",
+              "extractionWarnings",
+              "attribution"
+            ],
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "additionalProperties": false
+          },
+          "annotations": {
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": true
+          },
+          "_meta": {
+            "ui": {
+              "resourceUri": "ui://jp-bids/search-results.html",
+              "visibility": ["app"]
+            },
+            "ui/resourceUri": "ui://jp-bids/search-results.html"
+          }
         }
       ],
       "resources": [
         {
           "name": "JP Bids Search Results App",
-          "title": "JP Bids Search Results",
+          "title": "官公需入札ワークスペース (JP Bids)",
           "uri": "ui://jp-bids/search-results.html",
-          "description": "Interactive MCP Apps table for JP Bids search results.",
+          "description": "官公需入札ワークスペース (JP Bids) — 検索・比較・公式リンク確認・16列CSV出力を行う対話型 MCP Apps UI。Interactive MCP Apps workspace for Japanese public procurement notices.",
           "mimeType": "text/html;profile=mcp-app",
           "_meta": {
             "ui": {
@@ -2947,10 +2992,7 @@
           "description": "官公需情報ポータルサイトの出典情報。Attribution metadata for the KKJ procurement portal. Metadata atribusi untuk portal pengadaan KKJ.",
           "mimeType": "application/json",
           "annotations": {
-            "audience": [
-              "user",
-              "assistant"
-            ],
+            "audience": ["user", "assistant"],
             "priority": 1,
             "lastModified": "2026-05-02T00:00:00.000Z"
           }
@@ -2962,9 +3004,7 @@
           "description": "JP Bids MCPで使うKKJ APIパラメータの要約。Summary of KKJ API parameters used by JP Bids MCP. Ringkasan parameter API KKJ yang digunakan JP Bids MCP.",
           "mimeType": "text/markdown",
           "annotations": {
-            "audience": [
-              "assistant"
-            ],
+            "audience": ["assistant"],
             "priority": 0.8,
             "lastModified": "2026-05-02T00:00:00.000Z"
           }
@@ -2976,10 +3016,7 @@
           "description": "都道府県名とLG_Codeの対応表。Mapping of prefecture names to JIS X0401 LG codes. Peta nama prefektur ke kode LG JIS X0401.",
           "mimeType": "application/json",
           "annotations": {
-            "audience": [
-              "user",
-              "assistant"
-            ],
+            "audience": ["user", "assistant"],
             "priority": 0.7,
             "lastModified": "2026-05-02T00:00:00.000Z"
           }
@@ -2993,15 +3030,17 @@
           "arguments": [
             {
               "name": "prefecture",
+              "description": "都道府県名（正式名称）",
               "required": false
             },
             {
               "name": "category",
+              "description": "入札区分（物品・工事・役務）",
               "required": false
             },
             {
               "name": "days",
-              "description": "確認する日数。未指定なら7日。",
+              "description": "確認する日数（1〜30）。未指定なら7日。",
               "required": false
             }
           ]
@@ -3018,10 +3057,12 @@
             },
             {
               "name": "prefecture",
+              "description": "都道府県名（正式名称）",
               "required": false
             },
             {
               "name": "category",
+              "description": "入札区分（物品・工事・役務）",
               "required": false
             },
             {
@@ -3031,7 +3072,7 @@
             },
             {
               "name": "limit",
-              "description": "表示する候補数。未指定なら10件。",
+              "description": "表示する候補数（1〜50）。未指定なら10件。",
               "required": false
             }
           ]
@@ -3043,10 +3084,12 @@
           "arguments": [
             {
               "name": "prefecture",
+              "description": "都道府県名（正式名称）",
               "required": false
             },
             {
               "name": "category",
+              "description": "入札区分（物品・工事・役務）",
               "required": false
             },
             {
@@ -3055,7 +3098,7 @@
             },
             {
               "name": "days",
-              "description": "何日先までを締切間近とみなすか。未指定なら7日。",
+              "description": "何日先までを締切間近とみなすか（1〜60）。未指定なら7日。",
               "required": false
             }
           ]

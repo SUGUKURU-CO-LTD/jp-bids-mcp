@@ -3,15 +3,21 @@ import { z } from "zod";
 import type { KkjClient, KkjSearchParams } from "../api/kkj-client.js";
 import { BidSearchResultSchema } from "../domain/bid.js";
 import { signBidRef } from "../domain/bid-ref.js";
-import { CategorySchema, categoryCodes } from "../domain/codes.js";
+import { categoryCodes, OptionalCategorySchema } from "../domain/codes.js";
 import { daysAgoDateJst, formatKkjDateRange, todayDateJst } from "../domain/date-range.js";
-import { PrefectureNameSchema, prefectureEntries, toLgCode } from "../domain/prefectures.js";
+import {
+  OptionalPrefectureFilterSchema,
+  prefectureEntries,
+  toLgCode,
+} from "../domain/prefectures.js";
 import { toolError } from "../lib/tool-result.js";
-import { capSearchResult } from "./search-bids.js";
+import { capSearchResult, formatSearchSummary } from "./search-bids.js";
 
 const inputSchema = {
-  prefecture: PrefectureNameSchema.optional().describe("都道府県名で絞り込む。例: 鹿児島県。"),
-  category: CategorySchema.optional().describe("入札区分。物品、役務、工事、その他。"),
+  prefecture: OptionalPrefectureFilterSchema.describe(
+    "都道府県名（「東京都」「大阪府」「北海道」「鹿児島県」など正式名称。配列で複数指定可）。省略時は全国対象になります。",
+  ),
+  category: OptionalCategorySchema.describe("入札区分。物品、工事、役務 のいずれか。"),
   days: z
     .number()
     .int()
@@ -49,7 +55,7 @@ export function registerListRecentBids(server: McpServer, client: KkjClient): vo
         if (issueRange) {
           params.CFT_Issue_Date = issueRange;
         }
-        if (args.prefecture) {
+        if (args.prefecture && (!Array.isArray(args.prefecture) || args.prefecture.length > 0)) {
           params.LG_Code = toLgCode(args.prefecture);
         } else {
           params.LG_Code = prefectureEntries.map((entry) => entry.code).join(",");
@@ -75,7 +81,11 @@ export function registerListRecentBids(server: McpServer, client: KkjClient): vo
           content: [
             {
               type: "text" as const,
-              text: `${since} から ${until} までの新着入札: ${result.searchHits}件\n出典: ${result.attribution.dataSource}`,
+              text: [
+                `${since} から ${until} までの新着入札: ${result.searchHits}件（取得 ${capped.returnedCount}件）`,
+                "",
+                formatSearchSummary(capped),
+              ].join("\n"),
             },
           ],
           structuredContent: capped,

@@ -1,6 +1,7 @@
 {
   "schema_version": "0.1.0",
   "name": "JP Bids",
+  "title": "官公需入札ワークスペース (JP Bids)",
   "version": "0.10.2",
   "type": "mcp_server",
   "homepage": "https://mcp.bid-jp.com",

@@ -12,9 +12,11 @@
 JP Bids MCP は、中小企業庁の官公需情報ポータルサイト（KKJ）が公開する入札公示データを Model Context Protocol（MCP `2025-11-25` ネイティブ＋ステートレス `2026-07-28` HTTP境界アダプタ、MCP Apps `2026-01-26`）で AI に提供する読み取り専用サーバーです。Claude Desktop / Cursor / ChatGPT などの MCP 対応クライアントから、自然言語で入札公告を検索・順位付け・要件チェックリスト抽出・CSV/JSON出力できます。完全無料・読み取り中心で動作し、Stripe等の課金呼出しは行いません。
 
 - 公式エンドポイント: `https://mcp.bid-jp.com/mcp`
+- Claude 公式コネクタディレクトリ（1クリック追加）: `https://claude.ai/directory/jp-bids-mcp-connector`
 - 公開バージョン: `0.10.2`
 - トランスポート: Streamable HTTP（MCP `2025-11-25` ＋ ステートレス `2026-07-28` HTTP境界アダプタ）
-- 認証: OAuth 2.0 Authorization Code + PKCE (S256) + Dynamic Client Registration（Firestore Native TTL 全5コレクション有効）
+- 認証: OAuth 2.0 Authorization Code + PKCE (S256) + Dynamic Client Registration（`none` / `client_secret_post` / `client_secret_basic` 対応、Firestore Native TTL 全5コレクション有効）
+- 運営主体・非提携明示: スグクル株式会社（Sugukuru Inc.）による独立運営サービスであり、日本国政府・中小企業庁・官公需情報ポータルサイト（KKJ）の公式サービスではありません（Independently operated by Sugukuru Inc.; not an official service of the Government of Japan, SME Agency, or KKJ）
 - エッジ保護・窓口: Cloudflare Workers（自己修復・非PIIテレメトリ・`/feedback` Turnstile + D1）
 - フィードバック窓口: `https://mcp.bid-jp.com/feedback`
 - ライセンス: Apache-2.0
@@ -66,25 +68,30 @@ JP Bids MCP は MCP `2025-11-25`（`@modelcontextprotocol/sdk@1.32.2` ネイテ�
 }
 ```
 
-### Claude Desktop
+### Claude（Claude.ai / Claude Desktop）
 
-`claude_desktop_config.json` に以下を追加:
+- **1クリック追加（推奨）**: Claude 公式コネクタディレクトリ https://claude.ai/directory/jp-bids-mcp-connector を開いて追加し、OAuth 2.0 同意画面で「許可する / Allow」をクリック。
+- **カスタムコネクタ追加**: Claude の「設定 → コネクタ → カスタムコネクタを追加」で URL `https://mcp.bid-jp.com/mcp` を登録。
+
+### ChatGPT（Apps / Connectors）
+
+ChatGPT の「設定（Settings）→ アプリ / コネクタ（Apps / Connectors）」で MCP サーバー URL `https://mcp.bid-jp.com/mcp`（認証方式: OAuth 2.0）を登録し、同意画面で「許可する / Allow」をクリック。
+
+### ローカル stdio モード（claude_desktop_config.json / CLI）
 
 ```json
 {
   "mcpServers": {
     "jp-bids": {
       "command": "npx",
-      "args": ["--yes", "mcp-remote", "https://mcp.bid-jp.com/mcp"]
+      "args": ["-y", "jp-bids-mcp"]
     }
   }
 }
 ```
 
-### ローカル stdio モード
-
 ```bash
-npx jp-bids-mcp
+npx --yes jp-bids-mcp
 ```
 
 ## 5. ユースケース / Use Cases
@@ -118,7 +125,7 @@ npx jp-bids-mcp
 
 以下のInvestor Radar関連機能は`full_local`限定であり、公開MVPの7ツールには含まれません。
 
-- ドキュメント: https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/investor-radar.md
+- ドキュメント: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/investor-radar.md
 - 機能: KKJ 公告を上場銘柄へ名寄せ。J-Quants キーがあれば公開終値。市場データ MCP を同じ会話に並べると日足と突き合わせ
 - 制約: 投資助言ではない。KKJ は公告であり公式落札結果ではない
 
@@ -130,17 +137,17 @@ npx jp-bids-mcp
 - サイト利用上の注意・参照URL: https://www.kkj.go.jp/s/help/notes/
 - 本サーバーの返答には常に上記の出典および注意事項URLを含めます。AI クライアント側でもこの出典をユーザーへ提示してください。
 - コードのライセンス: Apache-2.0
-- リポジトリ: https://github.com/sugukurukabe/koko-call-mcp
+- リポジトリ: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 
 ## 8. 解説記事 / Articles
 
-- 「JP Bids MCP × Jグランツ MCP × freee MCP — 入札・補助金・会計をひとつの会話で」 https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/zenn-jp-bids-jgrants.md
-- 「無形資産の4SからみたMCP — 小さなプロトコルが、なぜ新しい価値を生むのか」 https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/mcp-intangible-assets-4s.md
-- 「会話の中に画面を置く — MCP Apps で入札ワークスペースを実装する」 https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/mcp-apps-bid-workspace.md
+- 「JP Bids MCP × Jグランツ MCP × freee MCP — 入札・補助金・会計をひとつの会話で」 https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/zenn-jp-bids-jgrants.md
+- 「無形資産の4SからみたMCP — 小さなプロトコルが、なぜ新しい価値を生むのか」 https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/mcp-intangible-assets-4s.md
+- 「会話の中に画面を置く — MCP Apps で入札ワークスペースを実装する」 https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/mcp-apps-bid-workspace.md
   MCP Apps UI「AI Bid Workspace」の設計解説。`ui://jp-bids/search-results.html` を `text/html;profile=mcp-app` の単一HTMLバンドルとして配信する構成、CSP の `connectDomains: []` によるデータ経路分離、ホストアクション拒否時のフォールバック、view-model 分離によるテスト設計を扱う。
-- 「官公需の公告に、銘柄コードを付ける — Investor Radar」 https://github.com/sugukurukabe/koko-call-mcp/blob/main/articles/investor-radar.md
+- 「官公需の公告に、銘柄コードを付ける — Investor Radar」 https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/articles/investor-radar.md
   ローカル開発用 `full_local` プロファイル向けの参考実装解説（公開MVP 7ツールには含まれない）。KKJ公告の組織名・件名から上場企業カタログへの名寄せとイベントウィンドウ検証の設計を扱う。
-- 「Cloudflare × Cloud Run 運用・再利用プレイブック」 https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/cloudflare-edge-mcp-playbook.md
+- 「Cloudflare × Cloud Run 運用・再利用プレイブック」 https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/cloudflare-edge-mcp-playbook.md
   Cloudflare Workers エッジゲートウェイによる自己修復・非PIIテレメトリ・OAuth IPハッシュ分離・Turnstile + D1 `/feedback` 窓口・無停止カットオーバーの実装・運用ガイド。
 
 ## 9. 著者 / Author
@@ -163,7 +170,7 @@ A. はい、完全無料です。公開プロファイル（Public MVP, 7ツー�
 A. はい。Cursor / Claude Desktop / ChatGPT / その他の MCP 対応クライアントすべてで使えます。リモート URL `https://mcp.bid-jp.com/mcp` を設定するだけです。
 
 ### Q. 自分のサーバーで動かせますか？
-A. はい。`npx jp-bids-mcp` でローカル stdio モード起動、または Docker で `https://github.com/sugukurukabe/koko-call-mcp/blob/main/Dockerfile` を使ってホスティングできます。Apache-2.0 ライセンスです。
+A. はい。`npx jp-bids-mcp` でローカル stdio モード起動、または Docker で `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/Dockerfile` を使ってホスティングできます。Apache-2.0 ライセンスです。
 
 ### Q. 入札の応札・提出はできますか？
 A. いいえ。本サーバーは読み取り専用です。応札・提出は引き続き各発注機関のサイトから行ってください。

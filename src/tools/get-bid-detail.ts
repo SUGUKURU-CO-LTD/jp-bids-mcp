@@ -1,22 +1,18 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
 import type { KkjClient } from "../api/kkj-client.js";
 import { createAttribution } from "../domain/attribution.js";
 import { type Bid, BidSearchResultSchema } from "../domain/bid.js";
 import { resolveBid } from "../domain/bid-resolver.js";
+import { OptionalStringSchema } from "../domain/codes.js";
 import { resourceLink, toolError } from "../lib/tool-result.js";
 
 const inputSchema = {
-  bid_ref: z
-    .string()
-    .min(1)
-    .optional()
-    .describe("search_bids または list_recent_bids が返した bid_ref トークン（優先）"),
-  bid_key: z
-    .string()
-    .min(1)
-    .optional()
-    .describe("search_bids または list_recent_bids が返した Key フィールド"),
+  bid_ref: OptionalStringSchema.describe(
+    "search_bids または list_recent_bids が返した bid_ref トークン（優先）",
+  ),
+  bid_key: OptionalStringSchema.describe(
+    "search_bids または list_recent_bids が返した Key フィールド",
+  ),
 };
 
 export function registerGetBidDetail(server: McpServer, client: KkjClient): void {
@@ -62,6 +58,18 @@ export function registerGetBidDetail(server: McpServer, client: KkjClient): void
           },
           attribution: createAttribution(),
         };
+        const regionText =
+          [exact.prefectureName, exact.cityName, exact.location].filter(Boolean).join(" ") ||
+          "不明";
+        const attachmentLines =
+          exact.attachments && exact.attachments.length > 0
+            ? [
+                "添付資料:",
+                ...exact.attachments
+                  .filter((att) => Boolean(att.uri))
+                  .map((att) => `  - ${att.name}: ${att.uri}`),
+              ]
+            : [];
         const officialLinks = buildOfficialLinks(exact);
         return {
           content: [
@@ -69,8 +77,20 @@ export function registerGetBidDetail(server: McpServer, client: KkjClient): void
               type: "text" as const,
               text: [
                 `■ ${exact.projectName}`,
-                `機関: ${exact.organizationName ?? "不明"}`,
+                `機関: ${exact.organizationName ?? "不明"} | 地域: ${regionText}`,
+                `区分: ${exact.category ?? "不明"} | 種別: ${exact.procedureType ?? "不明"} | 資格: ${exact.certification ?? "不明"}`,
+                `公告日: ${exact.cftIssueDate ?? "不明"} | 提出期限: ${exact.tenderSubmissionDeadline ?? "不明"} | 開札: ${exact.openingTendersEvent ?? "不明"}${exact.periodEndTime ? ` | 納入・履行期限: ${exact.periodEndTime}` : ""}`,
                 `Key: ${exact.key}`,
+                ...(args.bid_ref ? [`bid_ref: ${args.bid_ref.trim()}`] : []),
+                ...(exact.externalDocumentUri ? [`公式公告URL: ${exact.externalDocumentUri}`] : []),
+                ...attachmentLines,
+                ...(exact.projectDescription
+                  ? ["", "概要:", exact.projectDescription, ""]
+                  : resolved.resolution === "snapshot"
+                    ? [
+                        `※ スナップショット(bid_ref)には公告本文が含まれません。公告本文も取得する場合は bid_key="${exact.key}" のみを指定してください。`,
+                      ]
+                    : []),
                 `取得方式: ${resolutionLabel}`,
                 ...(resolved.fetchedAt ? [`取得日時: ${resolved.fetchedAt}`] : []),
                 `出典: ${detail.attribution.dataSource}`,

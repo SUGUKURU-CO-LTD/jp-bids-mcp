@@ -28,7 +28,7 @@ JP Bids MCP（入札）と Jグランツ MCP（補助金）は、同じ MCP 2025
 
 ### JP Bids MCP（入札 / Japan procurement bids）
 
-JP Bids MCP は、KKJ 公開 API を Model Context Protocol（MCP）化した読み取り専用サーバーです。[GitHub: sugukurukabe/koko-call-mcp](https://github.com/sugukurukabe/koko-call-mcp) で公開されており、スグクル株式会社が開発・運営しています。
+JP Bids MCP は、KKJ 公開 API を Model Context Protocol（MCP）化した読み取り専用サーバーです。[GitHub: SUGUKURU-CO-LTD/jp-bids-mcp](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp) で公開されており、スグクル株式会社が開発・運営しています。
 
 主な機能：
 
@@ -139,7 +139,7 @@ freee MCP は、freee 株式会社が提供する freee API を、MCP 経由で�
 3. **請求**: 案件タイトル・金額・納品日から請求書を自動生成
 4. **分析**: 入札準備経費（旅費・印刷・外注）と受注実績を突合し、費用対効果をレポート
 
-設定ファイルと4つのワークフロー例は[examples/freee-integration/](https://github.com/sugukurukabe/koko-call-mcp/tree/main/examples/freee-integration)に公開しています。
+設定ファイルと4つのワークフロー例は[examples/freee-integration/](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/examples/freee-integration)に公開しています。
 
 ## 今後の展望 — 入札 × 補助金 × 会計の先にある拡張
 
@@ -196,8 +196,8 @@ MCP Apps（旧称: MCP-UI）は、MCP の tool 実行結果を JSON ではなく
 
 JP Bids MCP（入札）× Jグランツ MCP（補助金）× freee MCP（会計）は、いずれも独立した MCP サーバーですが、同じ AI 会話に追加することで「公的資金の取得から経理処理まで」を一つの文脈で扱える環境になります。
 
-- **入札 × 補助金**: Jグランツ連携の 3 ワークフローを [examples/jgrants-integration/](https://github.com/sugukurukabe/koko-call-mcp/tree/main/examples/jgrants-integration) に公開しました
-- **入札 × 会計**: freee 連携の 4 ワークフローを [examples/freee-integration/](https://github.com/sugukurukabe/koko-call-mcp/tree/main/examples/freee-integration) に公開しました
+- **入札 × 補助金**: Jグランツ連携の 3 ワークフローを [examples/jgrants-integration/](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/examples/jgrants-integration) に公開しました
+- **入札 × 会計**: freee 連携の 4 ワークフローを [examples/freee-integration/](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/examples/freee-integration) に公開しました
 - **MCP Apps**: `search_bids_app` により、検索結果テーブル・再検索 UI・CSV/JSON 出力ボタンが、会話の中に直接描画されます
 
 公的資金の流れを AI が読めるようになると、入札と補助金と会計の境界が、人ではなく会話の側に移ります。

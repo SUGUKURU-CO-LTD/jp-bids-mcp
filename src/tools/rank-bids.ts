@@ -9,50 +9,32 @@ import {
   rankSelectionBids,
 } from "../domain/bid-ranking.js";
 import { signBidRef, verifyBidRef } from "../domain/bid-ref.js";
+import { nullToUndefined } from "../domain/codes.js";
 import { UserInputError } from "../lib/errors.js";
 import { toolError } from "../lib/tool-result.js";
-import { buildSearchBidsParams, searchBidsInputSchema } from "./search-bids.js";
+import {
+  buildSearchBidsParams,
+  hasActiveSearchFilterParams,
+  searchBidsInputSchema,
+} from "./search-bids.js";
 
-const SEARCH_PARAM_KEYS = [
-  "query",
-  "project_name",
-  "organization_name",
-  "prefecture",
-  "category",
-  "procedure_type",
-  "certification",
-  "issued_after",
-  "issued_before",
-  "due_after",
-  "due_before",
-  "opening_after",
-  "opening_before",
-  "period_end_after",
-  "period_end_before",
-] as const;
-
-function hasSearchParams(args: Record<string, unknown>): boolean {
-  return SEARCH_PARAM_KEYS.some((key) => args[key] !== undefined);
+function normalizeKeywords(items: string[] | undefined): string[] | undefined {
+  if (!items) return undefined;
+  const cleaned = items.map((s) => s.trim()).filter((s) => s.length > 0);
+  return cleaned.length > 0 ? cleaned : undefined;
 }
 
 const rankBidsInputSchema = {
   ...searchBidsInputSchema,
-  bid_refs: z
-    .array(z.string().min(1))
-    .min(1)
-    .max(50)
-    .optional()
-    .describe(
-      "採点対象とする bid_ref の配列（最大50件）。指定時は検索を行わず指定案件のみを採点します（Selection-only mode）。",
-    ),
-  preferred_keywords: z
-    .array(z.string().min(1))
-    .optional()
-    .describe("優先したい語句。例: ソフトウェア、保守、クラウド。"),
-  avoid_keywords: z
-    .array(z.string().min(1))
-    .optional()
-    .describe("避けたい語句。例: 工事、常駐、夜間。"),
+  bid_refs: nullToUndefined(z.array(z.string().min(1)).min(1).max(50)).describe(
+    "採点対象とする bid_ref の配列（最大50件）。指定時は検索を行わず指定案件のみを採点します（Selection-only mode）。",
+  ),
+  preferred_keywords: nullToUndefined(z.array(z.string())).describe(
+    "優先したい語句。例: ソフトウェア、保守、クラウド。",
+  ),
+  avoid_keywords: nullToUndefined(z.array(z.string())).describe(
+    "避けたい語句。例: 工事、常駐、夜間。",
+  ),
   due_within_days: z
     .number()
     .int()
@@ -60,15 +42,9 @@ const rankBidsInputSchema = {
     .max(180)
     .default(30)
     .describe("この日数以内に提出期限が来る案件を優先します。"),
-  shortlist_limit: z
-    .number()
-    .int()
-    .min(1)
-    .max(50)
-    .optional()
-    .describe(
-      "ランキング結果として返す最大件数。検索モードではデフォルト10件。選択モードでは指定がなければ全選択件数を返します。",
-    ),
+  shortlist_limit: nullToUndefined(z.number().int().min(1).max(50)).describe(
+    "ランキング結果として返す最大件数。検索モードではデフォルト10件。選択モードでは指定がなければ全選択件数を返します。",
+  ),
 };
 
 export function registerRankBids(server: McpServer, client: KkjClient): void {
@@ -98,7 +74,7 @@ export function registerRankBids(server: McpServer, client: KkjClient): void {
           if (args.bid_refs.length > 50) {
             throw new UserInputError("一度に指定できる bid_ref は最大50件です。");
           }
-          if (hasSearchParams(args as Record<string, unknown>)) {
+          if (hasActiveSearchFilterParams(args as Record<string, unknown>)) {
             throw new UserInputError(
               "bid_refs 指定時は検索条件（query, prefecture等）を同時に指定できません。",
             );
@@ -110,9 +86,10 @@ export function registerRankBids(server: McpServer, client: KkjClient): void {
             );
           }
 
-          // Check token duplicates
+          // Check token duplicates (after trimming accidental whitespace)
+          const normalizedRefs = args.bid_refs.map((r) => r.trim());
           const seenRefs = new Set<string>();
-          for (const ref of args.bid_refs) {
+          for (const ref of normalizedRefs) {
             if (seenRefs.has(ref)) {
               throw new UserInputError("指定された bid_refs に重複した案件参照が含まれています。");
             }
@@ -121,7 +98,7 @@ export function registerRankBids(server: McpServer, client: KkjClient): void {
 
           const bids: RankingInputBid[] = [];
           const seenKeys = new Set<string>();
-          for (const ref of args.bid_refs) {
+          for (const ref of normalizedRefs) {
             const verification = verifyBidRef(ref);
             if (!verification.valid) {
               throw new UserInputError(
@@ -140,15 +117,17 @@ export function registerRankBids(server: McpServer, client: KkjClient): void {
             });
           }
 
+          const preferredKeywords = normalizeKeywords(args.preferred_keywords);
+          const avoidKeywords = normalizeKeywords(args.avoid_keywords);
           const rankingOptions: BidRankingOptions = {
             dueWithinDays: args.due_within_days,
             shortlistLimit: args.shortlist_limit ?? bids.length,
           };
-          if (args.preferred_keywords) {
-            rankingOptions.preferredKeywords = args.preferred_keywords;
+          if (preferredKeywords) {
+            rankingOptions.preferredKeywords = preferredKeywords;
           }
-          if (args.avoid_keywords) {
-            rankingOptions.avoidKeywords = args.avoid_keywords;
+          if (avoidKeywords) {
+            rankingOptions.avoidKeywords = avoidKeywords;
           }
 
           const result = rankSelectionBids(bids, rankingOptions);
@@ -159,15 +138,17 @@ export function registerRankBids(server: McpServer, client: KkjClient): void {
         }
 
         // Standard search-and-rank mode
+        const preferredKeywords = normalizeKeywords(args.preferred_keywords);
+        const avoidKeywords = normalizeKeywords(args.avoid_keywords);
         const rankingOptions: BidRankingOptions = {
           dueWithinDays: args.due_within_days,
           shortlistLimit: args.shortlist_limit ?? 10,
         };
-        if (args.preferred_keywords) {
-          rankingOptions.preferredKeywords = args.preferred_keywords;
+        if (preferredKeywords) {
+          rankingOptions.preferredKeywords = preferredKeywords;
         }
-        if (args.avoid_keywords) {
-          rankingOptions.avoidKeywords = args.avoid_keywords;
+        if (avoidKeywords) {
+          rankingOptions.avoidKeywords = avoidKeywords;
         }
         const searchResult = await client.search(buildSearchBidsParams(args));
         const bidsWithRef = searchResult.bids.map((bid) => ({
@@ -207,10 +188,26 @@ function formatRankingSummary(result: z.infer<typeof BidRankingResultSchema>): s
     `出典: ${result.attribution.dataSource}`,
     "",
   ];
+  if (result.rankedBids.length === 0) {
+    lines.push(
+      "ヒント: 条件に一致する候補が0件でした。キーワードを1語に絞るか、都道府県・区分・期間条件を広げて再実行してください。",
+      "",
+    );
+  }
   for (const rankedBid of result.rankedBids.slice(0, 10)) {
     lines.push(
       `■ ${rankedBid.score}点 / ${rankedBid.priority}: ${rankedBid.bid.projectName}`,
       `  機関: ${rankedBid.bid.organizationName ?? "不明"} | 地域: ${rankedBid.bid.prefectureName ?? "不明"}`,
+      `  提出期限: ${rankedBid.bid.tenderSubmissionDeadline ?? "不明"} | 区分: ${rankedBid.bid.category ?? "不明"} | 資格: ${rankedBid.bid.certification ?? "不明"}`,
+      `  Key: ${rankedBid.bid.key}`,
+    );
+    if (rankedBid.bid.externalDocumentUri) {
+      lines.push(`  公式URL: ${rankedBid.bid.externalDocumentUri}`);
+    }
+    if (rankedBid.bid.bidRef) {
+      lines.push(`  bid_ref: ${rankedBid.bid.bidRef}`);
+    }
+    lines.push(
       `  理由: ${rankedBid.reasons.join(" / ") || "追加確認が必要"}`,
       `  リスク: ${rankedBid.risks.join(" / ") || "大きなリスクは未検出"}`,
       `  次: ${rankedBid.nextActions[0] ?? "公式書類を確認する"}`,

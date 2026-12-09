@@ -16,7 +16,7 @@ npm パッケージは `jp-bids-mcp@0.9.0`。公開リモート（`https://mcp.b
 
 ## 同じ会話に株価を置く
 
-公開終値は、JP Bids が預からない。利用者が自分の J-Quants API キー（refresh token）を `jquants_api_key` または環境変数 `JQUANTS_API_KEY` で渡したときだけ、`analyze_award_price_impact` が公告日前後の終値系列を返す。サーバーはキーを保存しない（[ADR-0026](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0026-jquants-passthrough-auth.md)）。
+公開終値は、JP Bids が預からない。利用者が自分の J-Quants API キー（refresh token）を `jquants_api_key` または環境変数 `JQUANTS_API_KEY` で渡したときだけ、`analyze_award_price_impact` が公告日前後の終値系列を返す。サーバーはキーを保存しない（[ADR-0026](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0026-jquants-passthrough-auth.md)）。
 
 市場データ MCP を同じ Cursor / Claude セッションに並べれば、日足や開示と突き合わせできる。JP Bids は官公需側の橋であり、市場側のマスタではない。二つのサーバーが一つの会話にいる、というだけのことだ。
 
@@ -36,7 +36,7 @@ npm パッケージは `jp-bids-mcp@0.9.0`。公開リモート（`https://mcp.b
 
 ## 実装が先に決めた境界
 
-KKJ 由来の名寄せはコアに置いた。株価はパススルーにした。EDINET の XBRL は自前で解析しない。公式ロードマップの Tasks 拡張は、SDK `@modelcontextprotocol/sdk` 1.29.0 に無いので同期ツールのまま出した（[ADR-0025](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0025-investor-radar-scope.md)）。
+KKJ 由来の名寄せはコアに置いた。株価はパススルーにした。EDINET の XBRL は自前で解析しない。公式ロードマップの Tasks 拡張は、SDK `@modelcontextprotocol/sdk` 1.29.0 に無いので同期ツールのまま出した（[ADR-0025](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0025-investor-radar-scope.md)）。
 
 知っているだけでは足りない。schema に落ち、test に通り、`jp-bids-mcp@0.9.0` として release されて初めて、この橋は実在する。
 
@@ -49,5 +49,5 @@ JP_BIDS_PROFILE=full_local npx -y jp-bids-mcp
 仕様書は古びた紙ではない。機械に制度の壁を教えるための地図である。官公需の一行に銘柄コードを付けることは、相場を語ることではない。公的な事実が、どの会社の名前で書かれているかを、省略せずに返すことだ。
 
 - ランディング: [https://mcp.bid-jp.com/](https://mcp.bid-jp.com/)
-- 設計メモ: [docs/investor-radar.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/investor-radar.md)
-- GitHub Release: [v0.9.0](https://github.com/sugukurukabe/koko-call-mcp/releases/tag/v0.9.0)
+- 設計メモ: [docs/investor-radar.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/investor-radar.md)
+- GitHub Release: [v0.9.0](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/releases/tag/v0.9.0)

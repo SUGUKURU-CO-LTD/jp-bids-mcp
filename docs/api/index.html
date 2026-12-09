@@ -13,7 +13,7 @@
 <a href="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml"><img src="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
 <a href="https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp"><img src="https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp" alt="Smithery"></a>
-<a href="https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp"><img src="https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp/badges/score.svg" alt="Glama"></a></p>
+<a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids"><img src="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg" alt="Glama"></a></p>
 <p>日本の官公需入札情報を普段お使いのAI（Claude / ChatGPT）から検索・比較・公式URL確認・16列CSV出力できるMCPサーバー（<strong>v0.10.2・完全無料・インストール不要・公開7ツール・Cloudflareエッジ保護</strong>）。<br>
 Search, compare, verify official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government procurement notices via MCP (<strong>v0.10.2, 100% free, read-centric, 7 public tools + interactive AI Bid Workspace UI + Cloudflare Edge Gateway</strong>).<br>
 Cari, bandingkan, periksa URL resmi, dan ekspor CSV/JSON 16 kolom pengumuman pengadaan pemerintah Jepang melalui MCP (<strong>v0.10.2, sepenuhnya gratis, read-centric, 7 alat publik + Cloudflare Edge Gateway</strong>).</p>
@@ -28,12 +28,17 @@ All 7 <code>public_mvp</code> tools and the interactive <strong>AI Bid Workspace
 <pre><code class="text">https://mcp.bid-jp.com/mcp
 </code><button type="button">Copy</button></pre>
 
-<h3 id="1-connect-in-claude-claudeai-claude-desktop--3-steps" class="tsd-anchor-link">1. Connect in Claude (<a href="http://Claude.ai">Claude.ai</a> / Claude Desktop) — 3 Steps<a href="#1-connect-in-claude-claudeai-claude-desktop--3-steps" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="1-connect-in-claude-claudeai-claude-desktop" class="tsd-anchor-link">1. Connect in Claude (<a href="http://Claude.ai">Claude.ai</a> / Claude Desktop)<a href="#1-connect-in-claude-claudeai-claude-desktop" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><strong>Option A (Recommended — 1-Click Official Directory)</strong>: Open <strong><a href="https://claude.ai/directory/jp-bids-mcp-connector">JP Bids on Claude Connectors Directory</a></strong> and click <strong>Allow / 許可する</strong> on the OAuth 2.0 consent screen.</li>
+<li><strong>Option B (Custom Connector — 3 Steps)</strong>:
 <ol>
 <li>Open Claude and go to <strong>Settings / Customize → Connectors</strong> (設定 → コネクタ).</li>
 <li>Click <strong>Add Custom Connector</strong>, enter name <code>JP Bids</code> and URL <code>https://mcp.bid-jp.com/mcp</code>.</li>
 <li>Click <strong>Allow / 許可する</strong> on the 1-click OAuth 2.0 consent screen (Dynamic Client Registration + PKCE S256 — no account or password required).</li>
 </ol>
+</li>
+</ul>
 <h3 id="2-connect-in-chatgpt-apps-connectors--3-steps" class="tsd-anchor-link">2. Connect in ChatGPT (Apps / Connectors) — 3 Steps<a href="#2-connect-in-chatgpt-apps-connectors--3-steps" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ol>
 <li>Open ChatGPT <strong>Settings → Apps / Connectors</strong>.</li>
@@ -199,7 +204,7 @@ Registry metadata name: io.github.sugukurukabe/jp-bids
 <li><a href="media/USER_GUIDE.ja.md">User Guide (Japanese)</a> · <a href="media/FUNCTIONAL_SPEC.md">Functional Spec</a> · <a href="media/VERIFICATION_STATUS.md">Verification Status</a></li>
 <li><a href="media/cloudflare-edge-mcp-playbook.md">Cloudflare Edge Playbook</a> · <a href="media/GO_LIVE_TODAY_RUNBOOK.md">Go-Live Runbook</a> · <a href="media/remote-release-checklist.md">Remote Release Checklist</a> · <a href="media/mcp-directories.md">Directory Submissions</a></li>
 <li><a href="media/architecture.md">Architecture</a> · <a href="media/mcp-apps.md">MCP Apps UI</a> · <a href="media/ai-bid-radar.md">AI Bid Radar</a> · <a href="media/deployment-cloud-run.md">Cloud Run Deployment</a> · <a href="media/oauth.md">OAuth Operations</a> · <a href="media/adr">ADRs</a></li>
-<li><a href="https://glama.ai/mcp/servers/sugukurukabe/koko-call-mcp">Glama Server Listing</a> · <a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids">Glama Remote Connector</a> · <a href="media/README.md">Antigravity Plugin</a> (browse tools, quality scores, and test online via MCP Inspector)</li>
+<li><a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids">Glama Remote Connector</a> · <a href="media/README.md">Antigravity Plugin</a> (browse tools, quality scores, and test online via MCP Inspector; Japanese display name: <code>官公需入札ワークスペース (JP Bids)</code>)</li>
 </ul>
 <h2 id="notes-policies--注意事項" class="tsd-anchor-link">Notes &amp; Policies / 注意事項<a href="#notes-policies--注意事項" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>Data source: Small and Medium Enterprise Agency KKJ Portal Search API (<code>中小企業庁 官公需情報ポータルサイト</code>). Provided by Sugukuru Inc. (not an official government agency product). This server never stores upstream attachment PDFs; always verify original procurement documents from the issuing agency before bidding.</p>
@@ -228,7 +233,7 @@ Registry metadata name: io.github.sugukurukabe/jp-bids
 <li><a href="#60-second-1-click-start-free-no-install--60秒で始める1クリック接続"><span>60-<wbr/>Second 1-<wbr/>Click <wbr/>Start (<wbr/>Free / <wbr/>No <wbr/>Install) — 60秒で始める1クリック接続</span></a></li>
 <li>
 <ul>
-<li><a href="#1-connect-in-claude-claudeai-claude-desktop--3-steps"><span>1. <wbr/>Connect in <wbr/>Claude (<wbr/>Claude.ai / <wbr/>Claude <wbr/>Desktop) — 3 <wbr/>Steps</span></a></li>
+<li><a href="#1-connect-in-claude-claudeai-claude-desktop"><span>1. <wbr/>Connect in <wbr/>Claude (<wbr/>Claude.ai / <wbr/>Claude <wbr/>Desktop)</span></a></li>
 <li><a href="#2-connect-in-chatgpt-apps-connectors--3-steps"><span>2. <wbr/>Connect in <wbr/>Chat<wbr/>GPT (<wbr/>Apps / <wbr/>Connectors) — 3 <wbr/>Steps</span></a></li>
 <li><a href="#3-ready-to-copy-prompts-search-→-compare-→-official-link-→-16-col-csv"><span>3. <wbr/>Ready-<wbr/>to-<wbr/>Copy <wbr/>Prompts (<wbr/>Search → <wbr/>Compare → <wbr/>Official <wbr/>Link → 16-<wbr/>Col <wbr/>CSV)</span></a></li>
 <li><a href="#4-optional-1-click-claude-skill-upload-"><span>4. <wbr/>Optional 1-<wbr/>Click <wbr/>Claude <wbr/>Skill <wbr/>Upload ()</span></a></li></ul></li>

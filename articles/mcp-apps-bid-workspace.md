@@ -351,7 +351,7 @@ npm run apps:capture
 ## 参考 / References
 
 - [Model Context Protocol 仕様](https://modelcontextprotocol.io/specification/2025-11-25)
-- [JP Bids MCP — GitHub](https://github.com/sugukurukabe/koko-call-mcp)（`src/apps/` に本記事のコード、`docs/adr/0014-mcp-apps-host-actions.md` に設計判断）
+- [JP Bids MCP — GitHub](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp)（`src/apps/` に本記事のコード、`docs/adr/0014-mcp-apps-host-actions.md` に設計判断）
 - [中小企業庁 官公需情報ポータルサイト](https://www.kkj.go.jp/)
 - [JP Bids MCP × Jグランツ MCP × freee MCP — 入札・補助金・会計をひとつの会話で](https://zenn.dev/sugukuru_labs/articles/zenn-jp-bids-jgrants)
 - [Public MCP JP Gateway — 公的データMCPを束ねる](https://zenn.dev/sugukuru_labs/articles/public-mcp-jp-gateway)

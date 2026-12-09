@@ -13,7 +13,7 @@ import {
   isVerifiedEdgeAuth,
 } from "../lib/edge-telemetry.js";
 import { parsePortEnv, parsePositiveNumberEnv } from "../lib/env.js";
-import { parseAllowedOrigins, validateOrigin } from "../lib/http.js";
+import { parseAllowedOrigins, validateOrigin, withConfiguredBaseOrigin } from "../lib/http.js";
 import {
   getActiveProfile,
   isProductionEnvironment,
@@ -25,7 +25,17 @@ import { createJpBidsServer } from "../mcp.js";
 import { createOAuthRouterWithStore } from "../oauth/router.js";
 import { createOAuthStoreFromEnv } from "../oauth/store.js";
 
-const LEGACY_SDK_PROTOCOL_VERSIONS = new Set(["2025-11-25"]);
+const PRIMARY_ADVERTISED_PROTOCOL_VERSIONS = ["2025-11-25", "2026-07-28"] as const;
+const LEGACY_COMPATIBLE_PROTOCOL_VERSIONS = [
+  "2025-06-18",
+  "2025-03-26",
+  "2024-11-05",
+  "2024-10-07",
+] as const;
+const LEGACY_SDK_PROTOCOL_VERSIONS = new Set([
+  "2025-11-25",
+  ...LEGACY_COMPATIBLE_PROTOCOL_VERSIONS,
+]);
 const STATELESS_2026_PROTOCOL_VERSION = "2026-07-28";
 const supportedProtocolVersions = new Set([
   ...LEGACY_SDK_PROTOCOL_VERSIONS,
@@ -193,7 +203,8 @@ function validateMcpProtocolAndRoutingContract(
       "Unsupported MCP protocol version",
       {
         protocol_version: headerProtocolVersion,
-        supported: [...supportedProtocolVersions],
+        supported: [...PRIMARY_ADVERTISED_PROTOCOL_VERSIONS],
+        legacy_compatible: [...LEGACY_COMPATIBLE_PROTOCOL_VERSIONS],
       },
     );
     return { ok: false, effectiveVersion: "legacy" };
@@ -216,7 +227,8 @@ function validateMcpProtocolAndRoutingContract(
         "Unsupported MCP protocol version in params._meta",
         {
           meta_protocol_version: metaProtocolVersionRaw ?? null,
-          supported: [...supportedProtocolVersions],
+          supported: [...PRIMARY_ADVERTISED_PROTOCOL_VERSIONS],
+          legacy_compatible: [...LEGACY_COMPATIBLE_PROTOCOL_VERSIONS],
         },
       );
       return { ok: false, effectiveVersion: "legacy" };
@@ -477,14 +489,93 @@ function validateMcpProtocolAndRoutingContract(
   return { ok: true, effectiveVersion: "legacy" };
 }
 
+function syncRawHeader(
+  rawHeaders: string[] | undefined,
+  headerNameLower: "mcp-protocol-version" | "accept",
+  targetValue: string,
+): void {
+  if (!Array.isArray(rawHeaders)) return;
+  let found = false;
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    if (rawHeaders[i]?.toLowerCase() === headerNameLower) {
+      rawHeaders[i + 1] = targetValue;
+      found = true;
+    }
+  }
+  if (!found) {
+    rawHeaders.push(headerNameLower, targetValue);
+  }
+}
+
 function rewriteIncomingProtocolVersionHeader(req: Request, targetVersion: string): void {
   req.headers["mcp-protocol-version"] = targetVersion;
-  if (Array.isArray(req.rawHeaders)) {
-    for (let i = 0; i < req.rawHeaders.length; i += 2) {
-      if (req.rawHeaders[i]?.toLowerCase() === "mcp-protocol-version") {
-        req.rawHeaders[i + 1] = targetVersion;
-      }
+  syncRawHeader(req.rawHeaders, "mcp-protocol-version", targetVersion);
+}
+
+function parseMediaRangeQValue(params: string[]): number {
+  for (const rawParam of params) {
+    const eqIndex = rawParam.indexOf("=");
+    if (eqIndex <= 0) continue;
+    const key = rawParam.slice(0, eqIndex).trim().toLowerCase();
+    if (key !== "q") continue;
+    const parsed = Number.parseFloat(rawParam.slice(eqIndex + 1).trim());
+    if (!Number.isFinite(parsed) || parsed < 0) return 0;
+    return Math.min(1, parsed);
+  }
+  return 1;
+}
+
+function analyzeAcceptHeader(rawAccept: string | undefined): {
+  acceptsJson: boolean;
+  acceptsEventStream: boolean;
+} {
+  const trimmed = rawAccept?.trim() ?? "";
+  if (trimmed === "") {
+    return { acceptsJson: true, acceptsEventStream: false };
+  }
+  let explicitJsonQ: number | undefined;
+  let wildcardJsonQ: number | undefined;
+  let explicitSseQ: number | undefined;
+  let wildcardSseQ: number | undefined;
+
+  for (const item of trimmed.split(",")) {
+    const segments = item.trim().split(";");
+    const mediaType = segments[0]?.trim().toLowerCase() ?? "";
+    if (!mediaType) continue;
+    const q = parseMediaRangeQValue(segments.slice(1));
+
+    if (mediaType === "application/json") {
+      explicitJsonQ = Math.max(explicitJsonQ ?? 0, q);
+    } else if (mediaType === "application/*" || mediaType === "*/*") {
+      wildcardJsonQ = Math.max(wildcardJsonQ ?? 0, q);
     }
+
+    if (mediaType === "text/event-stream") {
+      explicitSseQ = Math.max(explicitSseQ ?? 0, q);
+    } else if (mediaType === "text/*" || mediaType === "*/*") {
+      wildcardSseQ = Math.max(wildcardSseQ ?? 0, q);
+    }
+  }
+
+  const effectiveJsonQ = explicitJsonQ !== undefined ? explicitJsonQ : (wildcardJsonQ ?? 0);
+  const effectiveSseQ = explicitSseQ !== undefined ? explicitSseQ : (wildcardSseQ ?? 0);
+  return {
+    acceptsJson: effectiveJsonQ > 0,
+    acceptsEventStream: effectiveSseQ > 0,
+  };
+}
+
+function ensureStatelessJsonAcceptHeader(req: Request): void {
+  const rawAccept = req.header("accept");
+  const { acceptsJson } = analyzeAcceptHeader(rawAccept);
+  const rawLower = (rawAccept ?? "").toLowerCase();
+  if (
+    acceptsJson &&
+    (!rawLower.includes("application/json") || !rawLower.includes("text/event-stream"))
+  ) {
+    const normalizedAccept = "application/json, text/event-stream";
+    req.headers.accept = normalizedAccept;
+    syncRawHeader(req.rawHeaders, "accept", normalizedAccept);
   }
 }
 
@@ -632,7 +723,7 @@ function assertProductionConfig(allowedOrigins: ReadonlySet<string>): void {
 }
 
 function getBaseUrl(req: Request): string {
-  if (process.env.JP_BIDS_BASE_URL) return process.env.JP_BIDS_BASE_URL;
+  if (process.env.JP_BIDS_BASE_URL) return process.env.JP_BIDS_BASE_URL.replace(/\/+$/, "");
   const proto = req.header("x-forwarded-proto") || req.protocol;
   const host = req.header("x-forwarded-host") || req.header("host") || "localhost:8080";
   return `${proto}://${host}`;
@@ -643,6 +734,10 @@ export function createHttpApp(): express.Express {
   app.set("trust proxy", 1);
   const allowedOrigins = parseAllowedOrigins(process.env.ALLOWED_ORIGINS);
   assertProductionConfig(allowedOrigins);
+  const effectiveAllowedOrigins = withConfiguredBaseOrigin(
+    allowedOrigins,
+    process.env.JP_BIDS_BASE_URL,
+  );
   const proApiKeys = parseProApiKeys(process.env.JP_BIDS_PRO_API_KEYS);
   const oauthSecret = resolveOAuthSecret();
   const oauthStore = oauthSecret ? createOAuthStoreFromEnv() : undefined;
@@ -662,10 +757,31 @@ export function createHttpApp(): express.Express {
     );
   }
 
+  const corsExposedHeaders = ["WWW-Authenticate", "MCP-Protocol-Version", "Mcp-Session-Id"];
+  const restrictedCors = cors({
+    origin: effectiveAllowedOrigins.size === 0 ? true : [...effectiveAllowedOrigins],
+    exposedHeaders: corsExposedHeaders,
+  });
+  const publicCors = cors({
+    origin: true,
+    exposedHeaders: corsExposedHeaders,
+  });
+  const resolveRequestSelfOrigin = (req: Request): string | undefined => {
+    try {
+      return new URL(getBaseUrl(req)).origin;
+    } catch {
+      return undefined;
+    }
+  };
+
   app.use(express.json({ limit: "1mb" }));
-  app.use(cors({ origin: allowedOrigins.size === 0 ? true : [...allowedOrigins] }));
   app.use(validateLocalHostHeader(allowedOrigins));
-  app.use(validateOrigin(allowedOrigins));
+  app.use("/.well-known", publicCors);
+  app.use("/oauth/register", publicCors);
+  app.use("/oauth/token", publicCors);
+  app.post("/oauth/authorize", validateOrigin(effectiveAllowedOrigins, resolveRequestSelfOrigin));
+  app.use("/mcp", restrictedCors, validateOrigin(effectiveAllowedOrigins));
+  app.use("/stats", restrictedCors, validateOrigin(effectiveAllowedOrigins));
 
   if (oauthSecret) {
     app.use(createOAuthRouterWithStore(oauthSecret, oauthStore ?? createOAuthStoreFromEnv()));
@@ -843,6 +959,7 @@ export function createHttpApp(): express.Express {
       if (isVerifiedEdgeAuth(req.header(EDGE_AUTH_HEADER), process.env.JP_BIDS_EDGE_AUTH_SECRET)) {
         installEdgeTelemetryResponseAdapter(res, extractMcpRequestTelemetry(req.body));
       }
+      ensureStatelessJsonAcceptHeader(req);
       if (contract.effectiveVersion === "2026-07-28") {
         // @modelcontextprotocol/sdk 1.32.2 implements MCP 2025-11-25 natively.
         // After enforcing the 2026-07-28 stateless request contract above, adapt the

@@ -2,13 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 import { EXPECTED_BASE_COLUMNS } from "../../src/apps/export-diagnostics.js";
 import {
   applyHostTheme,
+  EXAMPLE_PROMPTS,
+  extractToolResultErrorText,
   formatModelContextSummary,
   handleExportBids,
   handleInAppSearch,
+  handleOpenOfficialLink,
   handleRankSelected,
   handleSyncModelContext,
+  isAllowedBidOfficialUrl,
+  resolveExampleSearchQuery,
 } from "../../src/apps/search-results.js";
 import type { Bid } from "../../src/domain/bid.js";
+import { prefectureEntries } from "../../src/domain/prefectures.js";
 
 type SearchApp = Parameters<typeof handleInAppSearch>[0];
 type RankingApp = Parameters<typeof handleRankSelected>[0];
@@ -438,5 +444,329 @@ describe("K1-a: searchCriteria preservation and in-app search handlers", () => {
       query: "クラウド基盤",
       limit: 20,
     });
+  });
+
+  it("omits old project_name/Project_Name and 47-prefecture nationwide LG_Code on in-app re-search, and surfaces server error text", async () => {
+    let calledArgs: Record<string, unknown> = {};
+    let shouldFail = false;
+
+    const mockApp = {
+      getHostCapabilities: () => ({ serverTools: true }),
+      callServerTool: vi.fn(async ({ arguments: args }) => {
+        calledArgs = args;
+        if (shouldFail) {
+          return {
+            isError: true,
+            content: [{ type: "text", text: "官公需情報ポータルの応答が遅延しています。" }],
+          };
+        }
+        return {
+          isError: false,
+          structuredContent: { searchHits: 1, returnedCount: 1, bids: [] },
+        };
+      }),
+    };
+
+    // 1. Old project_name / Project_Name must NOT constrain new keyword query; 47-code LG_Code must be treated as nationwide
+    const all47Codes = prefectureEntries.map((e) => e.code).join(",");
+    await handleInAppSearch(
+      mockApp as unknown as SearchApp,
+      "清掃",
+      {
+        project_name: "システム",
+        Project_Name: "旧タイトル条件",
+        LG_Code: all47Codes,
+        category: "役務",
+      },
+      () => {},
+      () => {},
+      () => {},
+    );
+
+    expect(calledArgs).toEqual({
+      query: "清掃",
+      limit: 20,
+      category: "役務",
+    });
+    expect("project_name" in calledArgs).toBe(false);
+    expect("prefecture" in calledArgs).toBe(false);
+
+    // 2. Empty array prefecture: [] or 47-element prefecture array also omitted, while short/English aliases normalize cleanly
+    await handleInAppSearch(
+      mockApp as unknown as SearchApp,
+      "セキュリティ",
+      {
+        prefecture: [],
+      },
+      () => {},
+      () => {},
+      () => {},
+    );
+    expect("prefecture" in calledArgs).toBe(false);
+
+    await handleInAppSearch(
+      mockApp as unknown as SearchApp,
+      "セキュリティ",
+      {
+        prefecture: ["東京", "Osaka"],
+      },
+      () => {},
+      () => {},
+      () => {},
+    );
+    expect(calledArgs.prefecture).toEqual(["東京都", "大阪府"]);
+
+    // 3. When callServerTool returns isError: true with content text, setError receives the actual Japanese message and isSearching resets to false
+    shouldFail = true;
+    let searching = false;
+    let capturedErr = "";
+    await handleInAppSearch(
+      mockApp as unknown as SearchApp,
+      "保守",
+      { category: "役務" },
+      () => {},
+      (v) => {
+        searching = v;
+      },
+      (msg) => {
+        capturedErr = msg;
+      },
+    );
+    expect(searching).toBe(false);
+    expect(capturedErr).toBe("官公需情報ポータルの応答が遅延しています。");
+
+    // 4. When callServerTool returns isError: false without structuredContent, applyResult still receives content text as fallbackErrorMessage
+    const fallbackApp = {
+      getHostCapabilities: () => ({ serverTools: true }),
+      callServerTool: vi.fn(async () => ({
+        isError: false,
+        content: [{ type: "text", text: "構造化データなしの案内メッセージ" }],
+      })),
+    };
+    let receivedFallback: string | null | undefined;
+    await handleInAppSearch(
+      fallbackApp as unknown as SearchApp,
+      "保守",
+      {},
+      (_sc, fallbackMsg) => {
+        receivedFallback = fallbackMsg;
+      },
+      () => {},
+      () => {},
+    );
+    expect(receivedFallback).toBe("構造化データなしの案内メッセージ");
+  });
+
+  it("extracts tool error text safely and uses a single high-hit keyword for EXAMPLE_PROMPTS[2]", () => {
+    expect(extractToolResultErrorText(null)).toBeNull();
+    expect(extractToolResultErrorText({ content: [] })).toBeNull();
+    expect(
+      extractToolResultErrorText({
+        isError: true,
+        content: [
+          { type: "image", data: "ignored" },
+          { type: "text", text: "  検索条件を1つ以上指定してください。  " },
+        ],
+      }),
+    ).toBe("検索条件を1つ以上指定してください。");
+
+    const overlong = "あ".repeat(600);
+    const truncated = extractToolResultErrorText({
+      isError: true,
+      content: [{ type: "text", text: overlong }],
+    });
+    expect(truncated?.length).toBe(501);
+    expect(truncated?.endsWith("…")).toBe(true);
+
+    const example3 = resolveExampleSearchQuery(EXAMPLE_PROMPTS[2]);
+    expect(example3).toEqual({
+      query: "保守",
+      criteria: { organization_name: "防衛省" },
+    });
+    expect(example3.query).not.toMatch(/\s/);
+  });
+
+  it("blocks unassociated and unsafe URLs in handleOpenOfficialLink without copying, while allowing associated http:// clipboard fallback", async () => {
+    const originalClipboard = globalThis.navigator?.clipboard;
+    const copiedStrings: string[] = [];
+    Object.defineProperty(globalThis.navigator, "clipboard", {
+      value: {
+        writeText: vi.fn(async (text: string) => {
+          copiedStrings.push(text);
+        }),
+      },
+      configurable: true,
+    });
+
+    try {
+      const openedUrls: string[] = [];
+      const mockApp = {
+        getHostCapabilities: () => ({ openLinks: {} }),
+        openLink: vi.fn(async ({ url }: { url: string }) => {
+          openedUrls.push(url);
+          return { isError: false };
+        }),
+      };
+
+      const bid: Bid = {
+        resultId: 1,
+        key: "KKJ-URL-001",
+        projectName: "テスト調達",
+        externalDocumentUri: "https://www.city.kirishima.lg.jp/bids/001.html",
+        attachments: [
+          { name: "legacy-http.pdf", uri: "http://www.city.kirishima.lg.jp/docs/001.pdf" },
+          { name: "xss-attempt", uri: "javascript:alert(document.domain)" },
+        ],
+      };
+
+      // 1. Associated HTTPS URL: opens via host openLink, does NOT touch clipboard
+      let msg = "";
+      await handleOpenOfficialLink(
+        mockApp as unknown as SearchApp,
+        "https://www.city.kirishima.lg.jp/bids/001.html",
+        bid,
+        null,
+        (m) => {
+          msg = m;
+        },
+      );
+      expect(openedUrls).toEqual(["https://www.city.kirishima.lg.jp/bids/001.html"]);
+      expect(copiedStrings).toEqual([]);
+      expect(msg).toBe("");
+
+      // 2. Associated HTTP (non-HTTPS) URL: isAllowedBidOfficialUrl stays false, openLink is NOT called, clipboard fallback runs with non-HTTPS explanation
+      const legacyHttpUrl = "http://www.city.kirishima.lg.jp/docs/001.pdf";
+      expect(isAllowedBidOfficialUrl(legacyHttpUrl, bid)).toBe(false);
+      await handleOpenOfficialLink(
+        mockApp as unknown as SearchApp,
+        legacyHttpUrl,
+        bid,
+        null,
+        (m) => {
+          msg = m;
+        },
+      );
+      expect(openedUrls).toHaveLength(1);
+      expect(copiedStrings).toEqual([legacyHttpUrl]);
+      expect(msg).toContain("非HTTPS (http://)");
+
+      // 3. Unassociated external HTTPS/HTTP URLs and unsafe schemes (even if attached to bid): blocked WITHOUT copying to clipboard!
+      copiedStrings.length = 0;
+      for (const unsafeOrUnassociated of [
+        "https://attacker.example.com/phish",
+        "http://attacker.example.com/phish",
+        "javascript:alert(document.domain)",
+        "data:text/html,<script>alert(1)</script>",
+      ]) {
+        msg = "";
+        await handleOpenOfficialLink(
+          mockApp as unknown as SearchApp,
+          unsafeOrUnassociated,
+          bid,
+          null,
+          (m) => {
+            msg = m;
+          },
+        );
+        expect(openedUrls).toHaveLength(1);
+        expect(copiedStrings).toEqual([]);
+        expect(msg).toContain("開くこともコピーすることもできません");
+      }
+
+      // 4. Verified InlineBidInspector extraTargets: opens https:, copies http:, and still blocks javascript:
+      const inspectorTargets = [
+        { uri: "https://www.city.kirishima.lg.jp/docs/attachment-11.pdf" },
+        { uri: "http://www.city.kirishima.lg.jp/docs/attachment-12.pdf" },
+        { uri: "javascript:alert(1)" },
+      ];
+      await handleOpenOfficialLink(
+        mockApp as unknown as SearchApp,
+        "https://www.city.kirishima.lg.jp/docs/attachment-11.pdf",
+        bid,
+        null,
+        (m) => {
+          msg = m;
+        },
+        inspectorTargets,
+      );
+      expect(openedUrls).toContain("https://www.city.kirishima.lg.jp/docs/attachment-11.pdf");
+
+      await handleOpenOfficialLink(
+        mockApp as unknown as SearchApp,
+        "http://www.city.kirishima.lg.jp/docs/attachment-12.pdf",
+        bid,
+        null,
+        (m) => {
+          msg = m;
+        },
+        inspectorTargets,
+      );
+      expect(copiedStrings).toEqual(["http://www.city.kirishima.lg.jp/docs/attachment-12.pdf"]);
+
+      copiedStrings.length = 0;
+      await handleOpenOfficialLink(
+        mockApp as unknown as SearchApp,
+        "javascript:alert(1)",
+        bid,
+        null,
+        (m) => {
+          msg = m;
+        },
+        inspectorTargets,
+      );
+      expect(copiedStrings).toEqual([]);
+      expect(msg).toContain("開くこともコピーすることもできません");
+    } finally {
+      Object.defineProperty(globalThis.navigator, "clipboard", {
+        value: originalClipboard,
+        configurable: true,
+      });
+    }
+  });
+
+  it("allows blank query in-app search when prefecture or category override is provided", async () => {
+    let calledArgs: Record<string, unknown> = {};
+    const mockApp = {
+      getHostCapabilities: () => ({ serverTools: true }),
+      callServerTool: vi.fn(async ({ arguments: args }) => {
+        calledArgs = args;
+        return {
+          isError: false,
+          structuredContent: {
+            bids: [],
+            searchCriteria: args,
+          },
+        };
+      }),
+    };
+
+    let applied = false;
+    let searching = false;
+    let errorMsg = "";
+
+    await handleInAppSearch(
+      mockApp as unknown as SearchApp,
+      "",
+      { query: "旧キーワード", prefecture: "東京都", limit: 15 },
+      () => {
+        applied = true;
+      },
+      (v) => {
+        searching = v;
+      },
+      (msg) => {
+        errorMsg = msg;
+      },
+      { prefecture: "鹿児島県", category: "役務" },
+    );
+
+    expect(mockApp.callServerTool).toHaveBeenCalledTimes(1);
+    expect(calledArgs.query).toBeUndefined();
+    expect(calledArgs.prefecture).toBe("鹿児島県");
+    expect(calledArgs.category).toBe("役務");
+    expect(calledArgs.limit).toBe(15);
+    expect(applied).toBe(true);
+    expect(searching).toBe(false);
+    expect(errorMsg).toBe("");
   });
 });

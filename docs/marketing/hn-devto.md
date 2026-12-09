@@ -39,7 +39,7 @@ J-Grants + freee MCP workflow demos are published in the repo, showing how procu
 
 **Free & Open Source (Apache-2.0)**
 Remote (Public MVP, 7 tools): https://mcp.bid-jp.com/mcp
-GitHub: https://github.com/sugukurukabe/koko-call-mcp
+GitHub: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 
 Happy to answer questions about MCP implementation patterns for public data APIs.
 ```
@@ -121,7 +121,7 @@ npx jp-bids-mcp --http                       # HTTP mode
 
 Remote (no install): `https://mcp.bid-jp.com/mcp`
 
-GitHub: https://github.com/sugukurukabe/koko-call-mcp
+GitHub: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 
 Smithery: https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp
 ```

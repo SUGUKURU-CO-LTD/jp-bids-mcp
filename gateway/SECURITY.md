@@ -133,7 +133,7 @@ const childAuthHeaders: Record<string, string> = {};
 
 - セキュリティ: security@sugu-kuru.co.jp
 - 一般: info@sugu-kuru.co.jp
-- GitHub: https://github.com/sugukurukabe/koko-call-mcp
+- GitHub: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
 
 ---
 

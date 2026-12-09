@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.sugukurukabe/jp-bids",
-  "title": "JP Bids",
-  "description": "Read-only MCP for Japan's KKJ public procurement notices (free, 7 tools, MCP Apps UI).",
+  "title": "官公需入札ワークスペース (JP Bids)",
+  "description": "官公需入札を検索・比較・要件整理・16列CSV出力できる無料・読み取り専用MCPサーバー（7ツール＋AI Bid Workspace）。",
   "repository": {
     "url": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
     "source": "github"

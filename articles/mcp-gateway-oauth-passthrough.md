@@ -37,7 +37,7 @@ Gateway に credential を集約する構成は、コードを短くする代わ
 
 ## 決定 — 鍵を持たず、預からず、ログにも残さない
 
-[ADR-0021](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0021-moneyforward-accounting-mcp-integration.md) §2 で、以下の方針を決定しました。
+[ADR-0021](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0021-moneyforward-accounting-mcp-integration.md) §2 で、以下の方針を決定しました。
 
 > Gateway は MoneyForward の OAuth トークンを持たない。MCPクライアント（Cursor / Claude / Gemini CLI）が MoneyForward アプリポータルで OAuth 認可を完了し、取得した access token を Gateway へのリクエストヘッダに含めて送信する。Gateway はそのトークンをそのまま子MCPへ転送する。
 
@@ -57,7 +57,7 @@ Gateway に credential を集約する構成は、コードを短くする代わ
 
 ## 抽出は 1 ループだけ — server.ts の 18 行
 
-ヘッダの抽出は [`gateway/src/server.ts`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/server.ts) の L101-L118 で完結しています。
+ヘッダの抽出は [`gateway/src/server.ts`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/server.ts) の L101-L118 で完結しています。
 
 ```typescript
 // X-Mcp-Child-Authorization-{server-id} ヘッダを抽出して子MCPのOAuthトークンを取得する
@@ -88,7 +88,7 @@ const context = { tier, isOAuthAuthenticated, actorHash, childAuthHeaders };
 
 ## トークン解決の優先順 — ヘッダ > 引数 > 環境変数
 
-抽出されたトークンは [`gateway/src/tools/call-registered-mcp.ts`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/tools/call-registered-mcp.ts) の L137-L144 で解決されます。
+抽出されたトークンは [`gateway/src/tools/call-registered-mcp.ts`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/tools/call-registered-mcp.ts) の L137-L144 で解決されます。
 
 ```typescript
 // OAuth トークンの解決優先順: ヘッダ > 引数 > 環境変数
@@ -114,7 +114,7 @@ nullish coalescing（`??`）で 4 段階のフォールバックを組んでい�
 
 ## credential と監査の物理的分離 — AuditEvent には何が残るか
 
-Gateway の監査ログは [`gateway/src/audit/audit-logger.ts`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/audit/audit-logger.ts) の `AuditEvent` interface で定義されています。
+Gateway の監査ログは [`gateway/src/audit/audit-logger.ts`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/audit/audit-logger.ts) の `AuditEvent` interface で定義されています。
 
 ```typescript
 export interface AuditEvent {
@@ -135,7 +135,7 @@ export interface AuditEvent {
 
 ここに `token` や `authorization` というフィールドはありません。`actor_hash` は Gateway の Pro API キーから生成される SHA-256 の先頭 16 文字であり、MoneyForward や freee の OAuth トークンとは完全に別物です。
 
-[`gateway/src/lib/auth.ts`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/lib/auth.ts) L51-L53 で生成しています。
+[`gateway/src/lib/auth.ts`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/lib/auth.ts) L51-L53 で生成しています。
 
 ```typescript
 export function hashActor(rawActor: string): string {
@@ -157,7 +157,7 @@ export function hashActor(rawActor: string): string {
 
 ## テストで境界を縛る — Authorization: Bearer として下流に届く実測
 
-設計上の分離は、テストで縛らなければ信用できません。[`gateway/tests/proxy/header-passthrough.spec.ts`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/tests/proxy/header-passthrough.spec.ts) では 3 つの境界を検証しています。
+設計上の分離は、テストで縛らなければ信用できません。[`gateway/tests/proxy/header-passthrough.spec.ts`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/tests/proxy/header-passthrough.spec.ts) では 3 つの境界を検証しています。
 
 1 つ目は、`proxyToolCall` に `oauthToken` を渡すと、下流の child MCP へ `Authorization: Bearer` として送られることです。
 
@@ -226,7 +226,7 @@ Cursor の `.cursor/mcp.json` から Gateway に接続する設定は、以下�
 
 これは `Record<string, string>` という型が server-id namespace を自然に切ってくれるためです。型の選択が、2 社の SaaS OAuth を衝突なく通す設計を支えています。
 
-GMO 銀行系 API は現時点の public Gateway では提供していません。利用許諾と API 取得が完了した後、private connector として追加する方針です（[private connector policy](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md)）。
+GMO 銀行系 API は現時点の public Gateway では提供していません。利用許諾と API 取得が完了した後、private connector として追加する方針です（[private connector policy](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md)）。
 
 ---
 
@@ -248,12 +248,12 @@ Gateway はトークンを復号しません。保存しません。ログに書
 
 - 全景記事（Zenn）: [日本の公的データと業務SaaSを束ねるPublic MCP Gatewayを作りました](https://zenn.dev/sugukuru_labs/articles/public-mcp-jp-gateway)
 - MCP Apps UI 実装の詳細記事（Zenn）: [会話の中に画面を置く — MCP Apps で入札ワークスペースを実装する](https://zenn.dev/sugukuru_labs/articles/mcp-apps-bid-workspace)
-- ADR-0021: [MoneyForward Cloud Accounting MCP Integration](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0021-moneyforward-accounting-mcp-integration.md)
-- ADR-0019: [Approval and Compliance Policy](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0019-approval-and-compliance-policy.md)
-- GMO Banking private connector policy: [docs/public-mcp-hub/gmo-banking-private-connector.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md)
-- gateway/src/server.ts: [ヘッダ抽出ロジック（L101-L118）](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/server.ts#L101-L118)
-- gateway/src/tools/call-registered-mcp.ts: [トークン解決優先順（L137-L144）](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/tools/call-registered-mcp.ts#L137-L144)
-- gateway/src/audit/audit-logger.ts: [AuditEvent interface](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/src/audit/audit-logger.ts)
-- gateway/tests/proxy/header-passthrough.spec.ts: [pass-through テスト](https://github.com/sugukurukabe/koko-call-mcp/blob/main/gateway/tests/proxy/header-passthrough.spec.ts)
+- ADR-0021: [MoneyForward Cloud Accounting MCP Integration](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0021-moneyforward-accounting-mcp-integration.md)
+- ADR-0019: [Approval and Compliance Policy](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0019-approval-and-compliance-policy.md)
+- GMO Banking private connector policy: [docs/public-mcp-hub/gmo-banking-private-connector.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md)
+- gateway/src/server.ts: [ヘッダ抽出ロジック（L101-L118）](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/server.ts#L101-L118)
+- gateway/src/tools/call-registered-mcp.ts: [トークン解決優先順（L137-L144）](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/tools/call-registered-mcp.ts#L137-L144)
+- gateway/src/audit/audit-logger.ts: [AuditEvent interface](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/src/audit/audit-logger.ts)
+- gateway/tests/proxy/header-passthrough.spec.ts: [pass-through テスト](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/gateway/tests/proxy/header-passthrough.spec.ts)
 - Model Context Protocol: [https://modelcontextprotocol.io](https://modelcontextprotocol.io)
 - MoneyForward Cloud Accounting MCP: [https://developers.biz.moneyforward.com/mcp/](https://developers.biz.moneyforward.com/mcp/)

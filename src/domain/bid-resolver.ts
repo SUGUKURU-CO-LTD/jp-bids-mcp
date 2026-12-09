@@ -31,7 +31,9 @@ export interface ResolveBidOptions {
  * If bid_ref is provided, it is cryptographically verified; failures are strictly fatal and never fall back.
  */
 export async function resolveBid(options: ResolveBidOptions): Promise<ResolvedBidResult> {
-  const { bid_key, bid_ref, client, baseUrl, now } = options;
+  const { baseUrl, client, now } = options;
+  const bid_ref = options.bid_ref?.trim() || undefined;
+  const bid_key = options.bid_key?.trim() || undefined;
   const signingSecret =
     options.signingSecret ??
     process.env.JP_BIDS_OAUTH_SECRET ??

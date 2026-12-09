@@ -3,14 +3,14 @@ import { z } from "zod";
 import type { KkjClient, KkjSearchParams } from "../api/kkj-client.js";
 import { PastAwardSummarySchema } from "../domain/bid.js";
 import {
-  CategorySchema,
   categoryCodes,
-  ProcedureTypeSchema,
+  OptionalCategorySchema,
+  OptionalProcedureTypeSchema,
   procedureTypeCodes,
 } from "../domain/codes.js";
 import { daysAgoDate, formatKkjDateRange, todayDate } from "../domain/date-range.js";
 import { summarizePastAwards } from "../domain/past-awards.js";
-import { PrefectureNameSchema, toLgCode } from "../domain/prefectures.js";
+import { OptionalPrefectureFilterSchema, toLgCode } from "../domain/prefectures.js";
 import { UserInputError } from "../lib/errors.js";
 import { toolError } from "../lib/tool-result.js";
 
@@ -20,13 +20,10 @@ const inputSchema = {
     .min(1)
     .optional()
     .describe("自由記述キーワード。例: システム、保守、クラウド。"),
-  prefecture: z
-    .union([PrefectureNameSchema, z.array(PrefectureNameSchema)])
-    .optional()
-    .describe("都道府県名で絞り込む。配列で複数指定可。"),
-  category: CategorySchema.optional().describe("入札区分。物品、役務、工事、その他。"),
-  procedure_type: ProcedureTypeSchema.optional().describe(
-    "公示種別。一般競争入札、指名競争入札、随意契約など。",
+  prefecture: OptionalPrefectureFilterSchema.describe("都道府県名で絞り込む。配列で複数指定可。"),
+  category: OptionalCategorySchema.describe("入札区分。物品、工事、役務 のいずれか。"),
+  procedure_type: OptionalProcedureTypeSchema.describe(
+    "公示種別。一般競争入札、簡易公募型競争入札、簡易公募型指名競争入札 のいずれか。",
   ),
   organization_name: z.string().min(1).optional().describe("発注機関名で絞り込む場合に指定。"),
   window_days: z
@@ -63,10 +60,13 @@ export function registerAnalyzePastAwards(server: McpServer, client: KkjClient):
     },
     async (args) => {
       try {
+        const hasPrefecture = Boolean(
+          args.prefecture && (!Array.isArray(args.prefecture) || args.prefecture.length > 0),
+        );
         if (
           !args.query &&
           !args.organization_name &&
-          !args.prefecture &&
+          !hasPrefecture &&
           !args.category &&
           !args.procedure_type
         ) {
@@ -86,7 +86,7 @@ export function registerAnalyzePastAwards(server: McpServer, client: KkjClient):
         if (args.organization_name) {
           params.Organization_Name = args.organization_name;
         }
-        if (args.prefecture) {
+        if (hasPrefecture && args.prefecture) {
           params.LG_Code = toLgCode(args.prefecture);
         }
         if (args.category) {

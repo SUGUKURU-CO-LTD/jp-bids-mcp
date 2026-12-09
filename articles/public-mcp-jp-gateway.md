@@ -27,7 +27,7 @@ MCP Gateway が必要になる最初の理由は、MCP サーバーが増える�
 
 JP Bids MCP だけなら、Cursor や Claude Desktop が直接つなげば十分です。J-Grants も、AgriOps も、不動産インテルも、法人番号も、freee も、MoneyForward も、単体なら直接つなげます。しかし複数本を同じ会話で扱う設計にすると、認証、rate limit、監査ログ、tool surface、routing の問題が一気に出てきます。
 
-特に freee MCP は単体で約 270 ツールを持ちます。J-Grants、JP Bids、MoneyForward などを足すと、LLM に 300 以上の tool definition を渡す構成になり得ます（出典: [ADR-0017 Dynamic Tool Surface](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0017-dynamic-tool-surface.md)）。
+特に freee MCP は単体で約 270 ツールを持ちます。J-Grants、JP Bids、MoneyForward などを足すと、LLM に 300 以上の tool definition を渡す構成になり得ます（出典: [ADR-0017 Dynamic Tool Surface](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0017-dynamic-tool-surface.md)）。
 
 これは単にコンテキストが長いという話ではありません。入札検索だけをしたいエージェントに、会計の請求書作成ツールや仕訳作成ツールを見せる理由はありません。
 
@@ -249,7 +249,7 @@ Public MCP JP Gateway の security model は 4 層に分けました。
 | Mode | `bid_search` / `subsidy_search` / `financial_check` / `agri_research` / `full_orchestration` | tool surface の最小化 |
 | Per-tool policy | `required_approval` / `compliance_check` | 副作用 tool の二重ロック |
 
-加えて audit log は actor hash と decision を残し、入力全文や財務データは保存しない方針にしています（出典: [feasibility.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/feasibility.md)）。
+加えて audit log は actor hash と decision を残し、入力全文や財務データは保存しない方針にしています（出典: [feasibility.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/feasibility.md)）。
 
 ---
 
@@ -280,7 +280,7 @@ Connected servers include: jp-bids, jgrants, agriops, freee, moneyforward-ca, ho
 
 GMO銀行系APIは、現時点の公開 Gateway では提供していません。利用許諾とAPI取得が完了した後、社内利用または契約範囲内の private connector として追加する予定です。
 
-この判断は単なる実装都合ではなく、公開Gatewayとprivate connectorの境界を明確にするためのものです。運用方針は [`docs/public-mcp-hub/gmo-banking-private-connector.md`](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md) に分けました。
+この判断は単なる実装都合ではなく、公開Gatewayとprivate connectorの境界を明確にするためのものです。運用方針は [`docs/public-mcp-hub/gmo-banking-private-connector.md`](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md) に分けました。
 
 ---
 
@@ -307,15 +307,15 @@ gBizID やマイナンバー/JPKI は初期 MVP に入れません。行政サ�
 ## References
 
 - note 版: 業務読者向けに別記事として公開予定
-- ADR-0016: [Public MCP Federation Hub](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0016-public-mcp-federation-hub.md)
-- ADR-0017: [Dynamic Tool Surface](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0017-dynamic-tool-surface.md)
-- ADR-0018: [Cache Strategy](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0018-cache-strategy.md)
-- ADR-0019: [Approval and Compliance Policy](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0019-approval-and-compliance-policy.md)
-- ADR-0020: [LLM Router Fallback](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0020-llm-router-fallback.md)
-- ADR-0022: [Gateway Expansion Packs](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/adr/0022-gateway-expansion-packs.md)
-- GMO Banking private connector policy: [docs/public-mcp-hub/gmo-banking-private-connector.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md)
-- child MCP 追加手順: [CONTRIBUTING-child-mcp.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/CONTRIBUTING-child-mcp.md)
-- Feasibility memo: [docs/public-mcp-hub/feasibility.md](https://github.com/sugukurukabe/koko-call-mcp/blob/main/docs/public-mcp-hub/feasibility.md)
+- ADR-0016: [Public MCP Federation Hub](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0016-public-mcp-federation-hub.md)
+- ADR-0017: [Dynamic Tool Surface](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0017-dynamic-tool-surface.md)
+- ADR-0018: [Cache Strategy](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0018-cache-strategy.md)
+- ADR-0019: [Approval and Compliance Policy](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0019-approval-and-compliance-policy.md)
+- ADR-0020: [LLM Router Fallback](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0020-llm-router-fallback.md)
+- ADR-0022: [Gateway Expansion Packs](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/adr/0022-gateway-expansion-packs.md)
+- GMO Banking private connector policy: [docs/public-mcp-hub/gmo-banking-private-connector.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/gmo-banking-private-connector.md)
+- child MCP 追加手順: [CONTRIBUTING-child-mcp.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/CONTRIBUTING-child-mcp.md)
+- Feasibility memo: [docs/public-mcp-hub/feasibility.md](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/public-mcp-hub/feasibility.md)
 - Model Context Protocol: [https://modelcontextprotocol.io](https://modelcontextprotocol.io)
 - JP Bids MCP service site: [https://mcp.bid-jp.com](https://mcp.bid-jp.com)
 - KKJ: [https://kkj.go.jp](https://kkj.go.jp)

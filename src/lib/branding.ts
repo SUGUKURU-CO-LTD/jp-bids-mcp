@@ -1,6 +1,7 @@
 export interface Branding {
   serviceName: string;
   serviceShortName: string;
+  serviceTitle: string;
   organizationName: string;
   serviceUrl: string;
   contactUrl: string;
@@ -10,6 +11,7 @@ export interface Branding {
 const DEFAULT_BRANDING: Branding = {
   serviceName: "JP Bids",
   serviceShortName: "JP Bids",
+  serviceTitle: "官公需入札ワークスペース (JP Bids)",
   organizationName: "Sugukuru Inc.",
   serviceUrl: "https://mcp.bid-jp.com",
   contactUrl: "https://sugu-kuru.co.jp",
@@ -26,6 +28,7 @@ let cachedBranding: Branding | null = null;
  * ENV vars:
  *   JP_BIDS_BRAND_NAME         — サービス名 (e.g. "MyBids Pro")
  *   JP_BIDS_BRAND_SHORT_NAME   — 短縮名 (e.g. "MyBids")
+ *   JP_BIDS_BRAND_TITLE        — 表示タイトル (e.g. "官公需入札ワークスペース (JP Bids)")
  *   JP_BIDS_BRAND_ORG          — 運営組織名
  *   JP_BIDS_BRAND_URL          — サービスURL
  *   JP_BIDS_BRAND_CONTACT      — 問い合わせ先
@@ -37,6 +40,10 @@ export function getBranding(): Branding {
   cachedBranding = {
     serviceName: process.env.JP_BIDS_BRAND_NAME ?? DEFAULT_BRANDING.serviceName,
     serviceShortName: process.env.JP_BIDS_BRAND_SHORT_NAME ?? DEFAULT_BRANDING.serviceShortName,
+    serviceTitle:
+      process.env.JP_BIDS_BRAND_TITLE ??
+      process.env.JP_BIDS_BRAND_NAME ??
+      DEFAULT_BRANDING.serviceTitle,
     organizationName: process.env.JP_BIDS_BRAND_ORG ?? DEFAULT_BRANDING.organizationName,
     serviceUrl: process.env.JP_BIDS_BRAND_URL ?? DEFAULT_BRANDING.serviceUrl,
     contactUrl: process.env.JP_BIDS_BRAND_CONTACT ?? DEFAULT_BRANDING.contactUrl,

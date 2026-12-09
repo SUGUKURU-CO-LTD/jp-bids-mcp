@@ -11,6 +11,12 @@ import {
 } from "react";
 import { createRoot } from "react-dom/client";
 import { type Bid, type BidSearchResult, BidSearchResultSchema } from "../domain/bid.js";
+import {
+  type PrefectureName,
+  prefectureCodeToName,
+  prefectureEntries,
+  resolvePrefectureAlias,
+} from "../domain/prefectures.js";
 import { VERSION } from "../lib/version.js";
 import {
   type BidCardViewModel,
@@ -89,8 +95,30 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 }
 
-interface ToolResultLike {
+export interface ToolResultLike {
+  isError?: boolean | undefined;
   structuredContent?: unknown;
+  content?: unknown;
+}
+
+export function extractToolResultErrorText(
+  toolResult: ToolResultLike | null | undefined,
+): string | null {
+  if (!toolResult || !Array.isArray(toolResult.content)) return null;
+  for (const item of toolResult.content) {
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      (item as { type?: unknown }).type === "text" &&
+      typeof (item as { text?: unknown }).text === "string"
+    ) {
+      const trimmed = (item as { text: string }).text.trim();
+      if (trimmed.length > 0) {
+        return trimmed.length <= 500 ? trimmed : `${trimmed.slice(0, 500)}…`;
+      }
+    }
+  }
+  return null;
 }
 
 interface RankedScore {
@@ -117,7 +145,7 @@ export function resolveExampleSearchQuery(prompt: string): {
     return { query: "システム", criteria: { organization_name: "農林水産省" } };
   }
   if (prompt === EXAMPLE_PROMPTS[2]) {
-    return { query: "システム 保守", criteria: { organization_name: "防衛省" } };
+    return { query: "保守", criteria: { organization_name: "防衛省" } };
   }
   if (prompt === EXAMPLE_PROMPTS[3]) {
     return { query: "システム", criteria: { prefecture: "東京都", category: "役務" } };
@@ -145,11 +173,22 @@ export function ManualExportPanel({
   onClose: () => void;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
 
   const handleSelectAll = () => {
     if (textareaRef.current) {
       textareaRef.current.focus();
       textareaRef.current.select();
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(data.displayText);
+      setCopyFeedback("コピーしました");
+    } catch {
+      handleSelectAll();
+      setCopyFeedback("全選択しました（Ctrl+C / ⌘+C でコピー）");
     }
   };
 
@@ -160,6 +199,9 @@ export function ManualExportPanel({
           {data.type === "json" ? "JSON" : "CSV"} 手動取得欄 ({data.itemCount}件)
         </strong>
         <div className="manual-export-actions">
+          <button type="button" className="btn-link" onClick={() => void handleCopy()}>
+            コピー
+          </button>
           <button type="button" className="btn-link" onClick={handleSelectAll}>
             全選択
           </button>
@@ -168,7 +210,10 @@ export function ManualExportPanel({
           </button>
         </div>
       </div>
-      <p className="manual-export-hint">{FALLBACK_MANUAL_COPY_PROMPT}</p>
+      <p className="manual-export-hint">
+        {copyFeedback ? `${copyFeedback} — ` : ""}
+        {FALLBACK_MANUAL_COPY_PROMPT}
+      </p>
       <textarea
         ref={textareaRef}
         readOnly
@@ -248,6 +293,70 @@ function readToolInputPreview(payload: unknown): Partial<ToolProgressState> {
   };
 }
 
+function describeExtraSearchFilters(criteria: Record<string, unknown> | undefined): string[] {
+  if (!criteria) return [];
+  const tags: string[] = [];
+  const org = criteria.organization_name ?? criteria.Organization_Name;
+  if (typeof org === "string" && org.trim()) {
+    tags.push(`発注機関: ${org.trim()}`);
+  }
+  const proc = criteria.procedure_type ?? criteria.Procedure_Type;
+  if (proc !== undefined && String(proc).trim()) {
+    const raw = String(proc).trim();
+    const label =
+      raw === "1"
+        ? "一般競争入札"
+        : raw === "2"
+          ? "簡易公募型競争入札"
+          : raw === "3"
+            ? "簡易公募型指名競争入札"
+            : raw;
+    tags.push(`入札方式: ${label}`);
+  }
+  const cert = criteria.certification ?? criteria.Certification;
+  if (cert !== undefined) {
+    const items = Array.isArray(cert)
+      ? cert.map((c) => String(c).trim()).filter(Boolean)
+      : String(cert)
+          .split(",")
+          .map((c) => c.trim())
+          .filter(Boolean);
+    if (items.length > 0) {
+      tags.push(`資格等級: ${items.join("・")}`);
+    }
+  }
+  const addRangeTag = (label: string, afterVal: unknown, beforeVal: unknown, kkjVal: unknown) => {
+    const a = typeof afterVal === "string" ? afterVal.trim() : "";
+    const b = typeof beforeVal === "string" ? beforeVal.trim() : "";
+    if (a || b) {
+      tags.push(`${label}: ${a || ""}〜${b || ""}`);
+    } else if (typeof kkjVal === "string" && kkjVal.includes("/")) {
+      const [ka, kb] = kkjVal.split("/");
+      if (ka || kb) tags.push(`${label}: ${ka || ""}〜${kb || ""}`);
+    }
+  };
+  addRangeTag("公告日", criteria.issued_after, criteria.issued_before, criteria.CFT_Issue_Date);
+  addRangeTag(
+    "提出期限",
+    criteria.due_after,
+    criteria.due_before,
+    criteria.Tender_Submission_Deadline,
+  );
+  addRangeTag(
+    "開札日",
+    criteria.opening_after,
+    criteria.opening_before,
+    criteria.Opening_Tenders_Event,
+  );
+  addRangeTag(
+    "履行期限",
+    criteria.period_end_after,
+    criteria.period_end_before,
+    criteria.Period_End_Time,
+  );
+  return tags;
+}
+
 export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
   const [result, setResult] = useState<BidSearchResult | null>(null);
   const [workspace, setWorkspace] = useState<WorkspaceViewModel | null>(null);
@@ -263,6 +372,11 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
   const [isWaitingTooLong, setIsWaitingTooLong] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [searchInput, setSearchInput] = useState("");
+  const [searchPrefecture, setSearchPrefecture] = useState("");
+  const [searchCategory, setSearchCategory] = useState("");
+  const [inheritedCriteria, setInheritedCriteria] = useState<Record<string, unknown> | undefined>(
+    undefined,
+  );
   const [manualExportData, setManualExportData] = useState<ManualExportState | null>(null);
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const [filterState, setFilterState] = useState<WorkspaceFilterState>(DEFAULT_WORKSPACE_FILTER);
@@ -276,16 +390,41 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
   const laneListRef = useRef<HTMLUListElement>(null);
   const workbenchRef = useRef<HTMLElement>(null);
 
-  const applySearchResult = (structuredContent: unknown) => {
+  const applySearchResult = (structuredContent: unknown, fallbackErrorMessage?: string | null) => {
     setHasReceivedInitialResult(true);
     setIsWaitingTooLong(false);
     setToolProgress({ phase: "ready" });
+    setIsSearching(false);
     if (!isBidSearchResult(structuredContent)) {
-      setError("Tool result did not include JP Bids structured content.");
+      setError(
+        fallbackErrorMessage?.trim() ||
+          "検索結果の構造化データを取得できませんでした。条件を変えて再検索するか、下の入力例からお試しください。",
+      );
       return;
     }
     setResult(structuredContent);
     setWorkspace(toWorkspaceViewModel(structuredContent));
+    const criteria = (structuredContent.searchCriteria ?? structuredContent.query) as
+      | Record<string, unknown>
+      | undefined;
+    setInheritedCriteria(criteria);
+    const rawQuery = criteria?.query ?? criteria?.Query;
+    setSearchInput(typeof rawQuery === "string" ? rawQuery.trim() : "");
+    const rawPref = criteria?.prefecture;
+    if (typeof rawPref === "string") {
+      setSearchPrefecture(resolvePrefectureAlias(rawPref) ?? "");
+    } else if (Array.isArray(rawPref) && rawPref.length === 1 && typeof rawPref[0] === "string") {
+      setSearchPrefecture(resolvePrefectureAlias(rawPref[0]) ?? "");
+    } else if (typeof criteria?.LG_Code === "string" && !criteria.LG_Code.includes(",")) {
+      setSearchPrefecture(prefectureCodeToName.get(criteria.LG_Code.trim().padStart(2, "0")) ?? "");
+    } else {
+      setSearchPrefecture("");
+    }
+    const rawCat = criteria?.category ?? criteria?.Category;
+    if (rawCat === "1" || rawCat === 1 || rawCat === "物品") setSearchCategory("物品");
+    else if (rawCat === "2" || rawCat === 2 || rawCat === "工事") setSearchCategory("工事");
+    else if (rawCat === "3" || rawCat === 3 || rawCat === "役務") setSearchCategory("役務");
+    else setSearchCategory("");
     setSelectedKey(structuredContent.bids[0]?.key ?? null);
     setSelectedBidKeys([]);
     setRankingScores(new Map());
@@ -298,7 +437,6 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     setInlineInspectError(null);
     setIsInspecting(false);
     setError(null);
-    setIsSearching(false);
   };
 
   const {
@@ -344,7 +482,18 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
         setError(null);
       });
       app.addEventListener("toolresult", (toolResult: ToolResultLike) => {
-        applySearchResult(toolResult.structuredContent);
+        if (toolResult.isError) {
+          setHasReceivedInitialResult(true);
+          setIsWaitingTooLong(false);
+          setToolProgress({ phase: "ready" });
+          setIsSearching(false);
+          setError(
+            extractToolResultErrorText(toolResult) ??
+              "検索でエラーが返されました。条件を変えて再試行するか、下の入力例からお試しください。",
+          );
+          return;
+        }
+        applySearchResult(toolResult.structuredContent, extractToolResultErrorText(toolResult));
       });
       app.addEventListener("toolcancelled", () => {
         setToolProgress({ phase: "idle" });
@@ -358,6 +507,35 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
       });
     },
   });
+
+  const handleSearchError = (msg: string) => {
+    setHasReceivedInitialResult(true);
+    setIsWaitingTooLong(false);
+    setToolProgress({ phase: "idle" });
+    setIsSearching(false);
+    setError(msg);
+  };
+
+  const handleWelcomeExampleSelect = (prompt: string) => {
+    exportSeqRef.current++;
+    setManualExportData(null);
+    setError(null);
+    if (app?.getHostCapabilities()?.serverTools) {
+      const { query } = resolveExampleSearchQuery(prompt);
+      setToolProgress({ partialQuery: query, phase: "searching" });
+    } else {
+      setToolProgress({ phase: "idle" });
+    }
+    void handleSelectExamplePrompt(
+      app,
+      prompt,
+      setSearchInput,
+      applySearchResult,
+      setIsSearching,
+      handleSearchError,
+      setActionMessage,
+    );
+  };
 
   const visibleCards = useMemo(
     () => (workspace ? filterAndSortCards(workspace.cards, rankingScores, filterState) : []),
@@ -482,6 +660,39 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [manualExportData, inlineInspectOpen]);
 
+  const submitInAppSearch = () => {
+    if (
+      isSearching ||
+      !isConnected ||
+      (!searchInput.trim() && !searchPrefecture && !searchCategory)
+    ) {
+      return;
+    }
+    exportSeqRef.current++;
+    setManualExportData(null);
+    setError(null);
+    if (app?.getHostCapabilities()?.serverTools) {
+      const trimmed = searchInput.trim();
+      setToolProgress({
+        ...(trimmed ? { partialQuery: trimmed } : {}),
+        ...(searchPrefecture ? { partialPrefecture: searchPrefecture } : {}),
+        ...(searchCategory ? { partialCategory: searchCategory } : {}),
+        phase: "searching",
+      });
+    } else {
+      setToolProgress({ phase: "idle" });
+    }
+    void handleInAppSearch(
+      app,
+      searchInput.trim(),
+      inheritedCriteria,
+      applySearchResult,
+      setIsSearching,
+      handleSearchError,
+      { prefecture: searchPrefecture, category: searchCategory },
+    );
+  };
+
   return (
     <main className="workspace" data-density={density}>
       <header className="ws-header">
@@ -489,23 +700,41 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
           <p className="eyebrow">JP Bids · v{VERSION}</p>
           <h1>官公需入札ワークスペース</h1>
         </div>
-        <form
-          className="ws-search-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            exportSeqRef.current++;
-            setManualExportData(null);
-            setToolProgress({ partialQuery: searchInput.trim(), phase: "searching" });
-            void handleInAppSearch(
-              app,
-              searchInput.trim(),
-              (result?.searchCriteria as Record<string, unknown> | undefined) ?? result?.query,
-              applySearchResult,
-              setIsSearching,
-              setError,
-            );
-          }}
-        >
+        <search className="ws-search-form" aria-label="官公需入札検索">
+          <label htmlFor="ws-pref-select" className="visually-hidden">
+            都道府県で検索
+          </label>
+          <select
+            id="ws-pref-select"
+            className="ws-select"
+            aria-label="都道府県"
+            value={searchPrefecture}
+            onChange={(e) => setSearchPrefecture(e.target.value)}
+            disabled={isSearching || !isConnected}
+          >
+            <option value="">全国</option>
+            {prefectureEntries.map((entry) => (
+              <option key={entry.code} value={entry.name}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+          <label htmlFor="ws-cat-select" className="visually-hidden">
+            調達区分で検索
+          </label>
+          <select
+            id="ws-cat-select"
+            className="ws-select"
+            aria-label="調達区分"
+            value={searchCategory}
+            onChange={(e) => setSearchCategory(e.target.value)}
+            disabled={isSearching || !isConnected}
+          >
+            <option value="">全区分</option>
+            <option value="役務">役務</option>
+            <option value="物品">物品</option>
+            <option value="工事">工事</option>
+          </select>
           <label htmlFor="ws-search-input" className="visually-hidden">
             官公需入札キーワード検索
           </label>
@@ -515,17 +744,28 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
             type="search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="キーワードで再検索…"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                submitInAppSearch();
+              }
+            }}
+            placeholder="キーワード（例: システム）"
             disabled={isSearching || !isConnected}
           />
           <button
-            type="submit"
+            type="button"
             className="ws-search-btn"
-            disabled={isSearching || !isConnected || !searchInput.trim()}
+            onClick={submitInAppSearch}
+            disabled={
+              isSearching ||
+              !isConnected ||
+              (!searchInput.trim() && !searchPrefecture && !searchCategory)
+            }
           >
             {isSearching ? "…" : "検索"}
           </button>
-        </form>
+        </search>
         <div className="ws-header-right">
           <button
             type="button"
@@ -579,10 +819,65 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
         </div>
       )}
       {actionMessage && (
-        <div className="notice compact" role="status" aria-live="polite" aria-atomic="true">
-          {actionMessage}
+        <div
+          className="notice compact notice-dismissible"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <span>{actionMessage}</span>
+          <button
+            type="button"
+            className="btn-link notice-close"
+            onClick={() => setActionMessage(null)}
+            aria-label="通知を閉じる"
+          >
+            ×
+          </button>
         </div>
       )}
+      {(() => {
+        const extraFilterTags = describeExtraSearchFilters(inheritedCriteria);
+        if (extraFilterTags.length === 0) return null;
+        return (
+          <section
+            className="notice compact ws-active-filters"
+            aria-label="引き継がれている詳細条件"
+          >
+            <div className="ws-active-filters-tags">
+              <span className="ws-active-filters-label">引き継ぎ条件:</span>
+              {extraFilterTags.map((tag) => (
+                <span key={tag} className="tag">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="btn-link"
+              onClick={() => {
+                setInheritedCriteria(undefined);
+                if (
+                  app?.getHostCapabilities()?.serverTools &&
+                  (searchInput.trim() || searchPrefecture || searchCategory)
+                ) {
+                  void handleInAppSearch(
+                    app,
+                    searchInput.trim(),
+                    undefined,
+                    applySearchResult,
+                    setIsSearching,
+                    handleSearchError,
+                    { prefecture: searchPrefecture, category: searchCategory },
+                  );
+                }
+              }}
+            >
+              条件をクリア
+            </button>
+          </section>
+        );
+      })()}
       {manualExportData && (
         <ManualExportPanel data={manualExportData} onClose={() => setManualExportData(null)} />
       )}
@@ -617,40 +912,14 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
             {!isSearching && (
               <WelcomeScreen
                 disabled={isSearching || !isConnected}
-                onSelectExample={(prompt) => {
-                  exportSeqRef.current++;
-                  setManualExportData(null);
-                  setToolProgress({ phase: "searching" });
-                  void handleSelectExamplePrompt(
-                    app,
-                    prompt,
-                    setSearchInput,
-                    applySearchResult,
-                    setIsSearching,
-                    setError,
-                    setActionMessage,
-                  );
-                }}
+                onSelectExample={handleWelcomeExampleSelect}
               />
             )}
           </>
-        ) : isSearching ? null : error ? null : (
+        ) : isSearching ? null : (
           <WelcomeScreen
             disabled={isSearching || !isConnected}
-            onSelectExample={(prompt) => {
-              exportSeqRef.current++;
-              setManualExportData(null);
-              setToolProgress({ phase: "searching" });
-              void handleSelectExamplePrompt(
-                app,
-                prompt,
-                setSearchInput,
-                applySearchResult,
-                setIsSearching,
-                setError,
-                setActionMessage,
-              );
-            }}
+            onSelectExample={handleWelcomeExampleSelect}
           />
         ))
       ) : (
@@ -720,6 +989,23 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
               >
                 締切順
               </button>
+              <select
+                className="filter-select"
+                aria-label="一覧を調達区分で絞り込む"
+                value={filterState.category}
+                onChange={(e) => {
+                  const nextCat = e.target.value;
+                  updateFilterWithTransition((prev) => ({
+                    ...prev,
+                    category: nextCat,
+                  }));
+                }}
+              >
+                <option value="all">全区分</option>
+                <option value="役務">役務</option>
+                <option value="物品">物品</option>
+                <option value="工事">工事</option>
+              </select>
             </fieldset>
 
             {/* Selection & Batch Actions Bar */}
@@ -869,16 +1155,24 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                             <span>{card.prefectureName}</span>
                           </div>
                           <div className="card-deadline">
+                            {card.category !== "-" && <span className="tag">{card.category}</span>}
                             {card.hasPdf && <span className="tag pdf">PDF</span>}
                             <span className={`tag ${card.deadlineUrgency}`}>
                               {card.daysUntilDeadline !== null
                                 ? card.daysUntilDeadline < 0
                                   ? "! 期限切れ"
-                                  : card.deadlineUrgency === "urgent"
-                                    ? `! 残${card.daysUntilDeadline}日`
-                                    : `${card.daysUntilDeadline}日`
+                                  : card.daysUntilDeadline === 0
+                                    ? "! 本日締切"
+                                    : card.deadlineUrgency === "urgent"
+                                      ? `! 残${card.daysUntilDeadline}日`
+                                      : `残${card.daysUntilDeadline}日`
                                 : "期限不明"}
                             </span>
+                            {card.submissionDeadline !== "-" && (
+                              <span className="card-due-date">
+                                締切 {card.submissionDeadline.slice(0, 10)}
+                              </span>
+                            )}
                           </div>
                         </button>
                       </div>
@@ -967,7 +1261,7 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                         {selectedScore
                           ? `${selectedScore.score}点 / ${getPriorityDisplay(selectedScore.priority).label}`
                           : selectedCard.serverScore !== undefined
-                            ? `${selectedCard.serverScore}点 / ${selectedCard.priorityLabel ?? "-"}`
+                            ? `${selectedCard.serverScore}点 / ${getPriorityDisplay(selectedCard.priorityLabel).label}`
                             : "未評価（選択比較で評価）"}
                       </strong>
                       {selectedScore && selectedScore.reasons.length > 0 && (
@@ -978,6 +1272,23 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                         />
                       )}
                     </div>
+                  </div>
+                  <div className="summary-item">
+                    <span className="label">資格等級 / 入札方式</span>
+                    <strong>
+                      {selectedBid.certification
+                        ? selectedBid.certification.includes("等級")
+                          ? selectedBid.certification
+                          : `等級 ${selectedBid.certification}`
+                        : "公告で確認"}{" "}
+                      · {selectedBid.procedureType ?? "-"}
+                    </strong>
+                  </div>
+                  <div className="summary-item">
+                    <span className="label">案件Key</span>
+                    <strong>
+                      <code>{selectedBid.key}</code>
+                    </strong>
                   </div>
                 </div>
 
@@ -1074,6 +1385,9 @@ export function WorkspaceContent({ onRetry }: WorkspaceContentProps) {
                         selectedBid,
                         selectedCard,
                         setActionMessage,
+                        inlineInspection?.bidKey === selectedBid.key
+                          ? inlineInspection.documentTargets
+                          : undefined,
                       )
                     }
                     onSendToChat={() =>
@@ -1190,7 +1504,7 @@ export async function handleSelectExamplePrompt(
   app: ReturnType<typeof useApp>["app"],
   prompt: string,
   setSearchInput: (value: string) => void,
-  applyResult: (structuredContent: unknown) => void,
+  applyResult: (structuredContent: unknown, fallbackErrorMessage?: string | null) => void,
   setIsSearching: (v: boolean) => void,
   setError: (msg: string) => void,
   setActionMessage: (msg: string) => void,
@@ -1227,11 +1541,13 @@ export async function handleInAppSearch(
   app: ReturnType<typeof useApp>["app"],
   query: string,
   previousQuery: Record<string, unknown> | undefined,
-  applyResult: (structuredContent: unknown) => void,
+  applyResult: (structuredContent: unknown, fallbackErrorMessage?: string | null) => void,
   setIsSearching: (v: boolean) => void,
   setError: (msg: string) => void,
+  overrides?: { prefecture?: string | undefined; category?: string | undefined },
 ): Promise<void> {
-  if (!app || !query) return;
+  const hasOverrideFilter = Boolean(overrides?.prefecture || overrides?.category);
+  if (!app || (!query && !hasOverrideFilter)) return;
   if (!app.getHostCapabilities()?.serverTools) {
     setError("このHostではアプリ内再検索に対応していません。チャットから再検索してください。");
     return;
@@ -1248,79 +1564,60 @@ export async function handleInAppSearch(
     const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 20;
 
     const args: Record<string, unknown> = {
-      query,
       limit,
     };
+    if (query) {
+      args.query = query;
+    }
 
-    const LG_CODE_TO_PREFECTURE: Record<string, string> = {
-      "01": "北海道",
-      "02": "青森県",
-      "03": "岩手県",
-      "04": "宮城県",
-      "05": "秋田県",
-      "06": "山形県",
-      "07": "福島県",
-      "08": "茨城県",
-      "09": "栃木県",
-      "10": "群馬県",
-      "11": "埼玉県",
-      "12": "千葉県",
-      "13": "東京都",
-      "14": "神奈川県",
-      "15": "新潟県",
-      "16": "富山県",
-      "17": "石川県",
-      "18": "福井県",
-      "19": "山梨県",
-      "20": "長野県",
-      "21": "岐阜県",
-      "22": "静岡県",
-      "23": "愛知県",
-      "24": "三重県",
-      "25": "滋賀県",
-      "26": "京都府",
-      "27": "大阪府",
-      "28": "兵庫県",
-      "29": "奈良県",
-      "30": "和歌山県",
-      "31": "鳥取県",
-      "32": "島根県",
-      "33": "岡山県",
-      "34": "広島県",
-      "35": "山口県",
-      "36": "徳島県",
-      "37": "香川県",
-      "38": "愛媛県",
-      "39": "高知県",
-      "40": "福岡県",
-      "41": "佐賀県",
-      "42": "長崎県",
-      "43": "熊本県",
-      "44": "大分県",
-      "45": "宮崎県",
-      "46": "鹿児島県",
-      "47": "沖縄県",
-    };
-
-    if (previousQuery?.prefecture) {
-      args.prefecture = previousQuery.prefecture;
+    if (overrides && overrides.prefecture !== undefined) {
+      const resolved = resolvePrefectureAlias(overrides.prefecture);
+      if (resolved) {
+        args.prefecture = resolved;
+      }
+    } else if (typeof previousQuery?.prefecture === "string") {
+      const resolved = resolvePrefectureAlias(previousQuery.prefecture);
+      if (resolved) {
+        args.prefecture = resolved;
+      }
+    } else if (Array.isArray(previousQuery?.prefecture)) {
+      const names = [
+        ...new Set(
+          previousQuery.prefecture
+            .map((item) => (typeof item === "string" ? resolvePrefectureAlias(item) : undefined))
+            .filter((name): name is PrefectureName => Boolean(name)),
+        ),
+      ];
+      if (names.length > 0 && names.length < 47) {
+        args.prefecture = names;
+      }
     } else if (previousQuery?.LG_Code) {
       const codeStr = String(previousQuery.LG_Code).trim();
       const codes = codeStr.split(",").map((c) => c.trim().padStart(2, "0"));
-      const names = codes.map((c) => LG_CODE_TO_PREFECTURE[c]).filter(Boolean);
+      const names = [
+        ...new Set(
+          codes
+            .map((c) => prefectureCodeToName.get(c))
+            .filter((name): name is PrefectureName => Boolean(name)),
+        ),
+      ];
       if (names.length === 1 && names[0]) {
         args.prefecture = names[0];
-      } else if (names.length > 1) {
+      } else if (names.length > 1 && names.length < 47) {
         args.prefecture = names;
       }
     }
 
     const VALID_CATEGORIES = new Set(["物品", "工事", "役務"]);
-    if (
+    if (overrides && overrides.category !== undefined) {
+      if (VALID_CATEGORIES.has(overrides.category.trim())) {
+        args.category = overrides.category.trim();
+      }
+    } else if (
       typeof previousQuery?.category === "string" &&
-      VALID_CATEGORIES.has(previousQuery.category)
+      VALID_CATEGORIES.has(previousQuery.category.trim())
     ) {
-      args.category = previousQuery.category;
+      args.category = previousQuery.category.trim();
     } else if (previousQuery?.Category !== undefined) {
       const catVal = String(previousQuery.Category).trim();
       if (catVal === "1" || catVal === "物品") args.category = "物品";
@@ -1328,14 +1625,10 @@ export async function handleInAppSearch(
       else if (catVal === "3" || catVal === "役務") args.category = "役務";
     }
 
-    const org = previousQuery?.organization_name ?? previousQuery?.Organization_Name;
+    const rawOrg = previousQuery?.organization_name ?? previousQuery?.Organization_Name;
+    const org = typeof rawOrg === "string" ? rawOrg.trim() : "";
     if (org) {
       args.organization_name = org;
-    }
-
-    const proj = previousQuery?.project_name ?? previousQuery?.Project_Name;
-    if (proj) {
-      args.project_name = proj;
     }
 
     const VALID_PROCEDURES = new Set([
@@ -1421,11 +1714,14 @@ export async function handleInAppSearch(
       arguments: args,
     });
     if (result.isError) {
-      setError("検索でエラーが返されました。条件を変えて再試行してください。");
+      setError(
+        extractToolResultErrorText(result) ??
+          "検索でエラーが返されました。条件を変えて再試行してください。",
+      );
       setIsSearching(false);
       return;
     }
-    applyResult(result.structuredContent);
+    applyResult(result.structuredContent, extractToolResultErrorText(result));
     setIsSearching(false);
   } catch {
     setError("検索リクエストが失敗しました。接続を確認してください。");
@@ -1855,27 +2151,37 @@ async function copyText(
   text: string,
   copiedMessage: string,
   setActionMessage: (message: string) => void,
+  fallbackMessage?: string,
 ): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
     setActionMessage(copiedMessage);
   } catch {
-    setActionMessage(text);
+    setActionMessage(fallbackMessage ?? text);
   }
 }
 
-async function handleOpenOfficialLink(
+export async function handleOpenOfficialLink(
   app: ReturnType<typeof useApp>["app"],
   url: string,
   bid: Bid | null,
   card: BidCardViewModel | null,
   setActionMessage: (message: string) => void,
+  extraTargets?: ReadonlyArray<{ uri: string }>,
 ): Promise<void> {
-  if (!isAllowedBidOfficialUrl(url, bid, card)) {
+  if (!isAllowedBidOfficialUrl(url, bid, card, extraTargets)) {
+    if (isAssociatedHttpBidUrl(url, bid, card, extraTargets)) {
+      await copyText(
+        url,
+        "公式URLが非HTTPS (http://) のため直接開けません。URLをクリップボードにコピーしました。接続先を確認のうえブラウザで開いてください。",
+        setActionMessage,
+        `公式URLが非HTTPS (http://) のため直接開けません: ${url}`,
+      );
+      return;
+    }
     setActionMessage(
-      "このURLは案件データに含まれる公式URLではないため直接開けません。URLをコピーしました。",
+      "このURLは案件データに含まれる安全な公式URLではないため、開くこともコピーすることもできません。",
     );
-    await copyText(url, "公式URLをクリップボードにコピーしました。", setActionMessage);
     return;
   }
   if (!app?.getHostCapabilities()?.openLinks) {
@@ -1939,28 +2245,58 @@ export async function openFeedbackUrl(
   }
 }
 
+function collectAssociatedBidUrls(
+  bid: Bid | null,
+  card: BidCardViewModel | null = null,
+  extraTargets?: ReadonlyArray<{ uri: string }>,
+): Set<string> {
+  const allowed = new Set<string>();
+  if (card?.officialUrl) allowed.add(card.officialUrl);
+  const bidOfficialUrl = (bid as unknown as { officialUrl?: string })?.officialUrl;
+  if (bidOfficialUrl) {
+    allowed.add(bidOfficialUrl);
+  }
+  if (bid?.externalDocumentUri) allowed.add(bid.externalDocumentUri);
+  if (bid?.attachments) {
+    for (const att of bid.attachments) {
+      if (att.uri) allowed.add(att.uri);
+    }
+  }
+  if (extraTargets) {
+    for (const target of extraTargets) {
+      if (target.uri) allowed.add(target.uri);
+    }
+  }
+  return allowed;
+}
+
+function isAssociatedHttpBidUrl(
+  url: string,
+  bid: Bid | null,
+  card: BidCardViewModel | null = null,
+  extraTargets?: ReadonlyArray<{ uri: string }>,
+): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:") return false;
+    if (!parsed.hostname || parsed.origin === "null") return false;
+    return collectAssociatedBidUrls(bid, card, extraTargets).has(url);
+  } catch {
+    return false;
+  }
+}
+
 export function isAllowedBidOfficialUrl(
   url: string,
   bid: Bid | null,
   card: BidCardViewModel | null = null,
+  extraTargets?: ReadonlyArray<{ uri: string }>,
 ): boolean {
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== "https:") return false;
-
-    const allowed = new Set<string>();
-    if (card?.officialUrl) allowed.add(card.officialUrl);
-    const bidOfficialUrl = (bid as unknown as { officialUrl?: string })?.officialUrl;
-    if (bidOfficialUrl) {
-      allowed.add(bidOfficialUrl);
-    }
-    if (bid?.externalDocumentUri) allowed.add(bid.externalDocumentUri);
-    if (bid?.attachments) {
-      for (const att of bid.attachments) {
-        if (att.uri) allowed.add(att.uri);
-      }
-    }
-    return allowed.has(url);
+    if (!parsed.hostname || parsed.origin === "null") return false;
+    return collectAssociatedBidUrls(bid, card, extraTargets).has(url);
   } catch {
     return false;
   }
