@@ -1,11 +1,11 @@
-# JP Bids MCP
+# 官公需入札ワークスペース (JP Bids)
 
 > 中小企業庁の官公需情報ポータルサイト（KKJ）が公開する入札公示データを、AI アシスタントから検索・分析・要件抽出・エクスポートできる、完全無料・読み取り専用の Model Context Protocol サーバーです。
 > A read-only Model Context Protocol server that exposes public procurement notice data from Japan's SME Agency KKJ portal as 7 AI tools for search, ranking, requirement extraction, and shortlist export (free, read-centric).
 
 公式エンドポイント: `https://mcp.bid-jp.com/mcp`（Streamable HTTP + OAuth 2.0 + Cloudflare エッジ保護）
 Claude 公式コネクタディレクトリ（1クリック追加）: https://claude.ai/directory/jp-bids-mcp-connector
-公開バージョン: `0.10.2`
+公開バージョン: `0.10.3`
 フィードバック窓口: `https://mcp.bid-jp.com/feedback`
 ライセンス: Apache-2.0
 リポジトリ: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp
@@ -22,7 +22,7 @@ JP Bids（JP Bids MCP）はスグクル株式会社（Sugukuru Inc.）が独自�
 ## 公開 7 ツール / Public Tools
 
 - search_bids — キーワード・地域・業種で入札を検索 / Search bids by keyword, region, category
-- search_bids_app — 上記の MCP Apps 版。会話の中に検索結果テーブルを描画 / MCP Apps widget rendering search results inside the conversation
+- search_bids_app — 上記の MCP Apps 版（表示タイトル: `官公需入札ワークスペース`）。会話の中に検索結果テーブルを描画 / MCP Apps widget rendering search results inside the conversation
 - list_recent_bids — 直近の新着公告一覧 / List recent bid notices
 - get_bid_detail — 1 件の詳細取得 / Get a single bid's detail
 - rank_bids — 複数案件の適合度・提出期限緊急度を比較採点 / Compare and rank multiple bids

@@ -25,7 +25,7 @@ export function registerResources(
     "kkj_attribution",
     "attribution://kkj",
     {
-      title: "KKJ Attribution",
+      title: "官公需情報ポータルサイト（KKJ）出典情報",
       description:
         "官公需情報ポータルサイトの出典情報。Attribution metadata for the KKJ procurement portal. Metadata atribusi untuk portal pengadaan KKJ.",
       mimeType: "application/json",
@@ -50,7 +50,7 @@ export function registerResources(
     "kkj_api_reference",
     "docs://api-reference",
     {
-      title: "KKJ API Reference",
+      title: "KKJ API パラメータリファレンス",
       description:
         "JP Bids MCPで使うKKJ APIパラメータの要約。Summary of KKJ API parameters used by JP Bids MCP. Ringkasan parameter API KKJ yang digunakan JP Bids MCP.",
       mimeType: "text/markdown",
@@ -82,7 +82,7 @@ export function registerResources(
     "prefecture_codes",
     "codes://prefectures",
     {
-      title: "JIS X0401 Prefecture Codes",
+      title: "全国47都道府県コード一覧 (JIS X0401)",
       description:
         "都道府県名とLG_Codeの対応表。Mapping of prefecture names to JIS X0401 LG codes. Peta nama prefektur ke kode LG JIS X0401.",
       mimeType: "application/json",
@@ -116,7 +116,7 @@ export function registerResources(
       },
     }),
     {
-      title: "Prefecture Code Template",
+      title: "都道府県コード参照テンプレート",
       description:
         "LG_Codeから都道府県名を参照する。Look up prefecture name from a JIS LG_Code. Cari nama prefektur berdasarkan kode LG JIS.",
       mimeType: "application/json",

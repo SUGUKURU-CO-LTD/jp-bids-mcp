@@ -1,4 +1,4 @@
-# JP Bids MCP — 完全版コンテキスト / Full context for AI ingestion
+# 官公需入札ワークスペース (JP Bids) — 完全版コンテキスト / Full context for AI ingestion
 
 > 中小企業庁の官公需情報ポータルサイト（KKJ）が公開する入札公示データを、AI アシスタントから検索・順位付け・要件抽出・エクスポートできる読み取り専用 MCP サーバー。完全無料・7ツール。
 > A read-only Model Context Protocol server exposing Japan's SME Agency procurement portal as 7 AI tools for search, ranking, requirement extraction, and shortlist export (free, read-centric).
@@ -13,7 +13,7 @@ JP Bids MCP は、中小企業庁の官公需情報ポータルサイト（KKJ�
 
 - 公式エンドポイント: `https://mcp.bid-jp.com/mcp`
 - Claude 公式コネクタディレクトリ（1クリック追加）: `https://claude.ai/directory/jp-bids-mcp-connector`
-- 公開バージョン: `0.10.2`
+- 公開バージョン: `0.10.3`
 - トランスポート: Streamable HTTP（MCP `2025-11-25` ＋ ステートレス `2026-07-28` HTTP境界アダプタ）
 - 認証: OAuth 2.0 Authorization Code + PKCE (S256) + Dynamic Client Registration（`none` / `client_secret_post` / `client_secret_basic` 対応、Firestore Native TTL 全5コレクション有効）
 - 運営主体・非提携明示: スグクル株式会社（Sugukuru Inc.）による独立運営サービスであり、日本国政府・中小企業庁・官公需情報ポータルサイト（KKJ）の公式サービスではありません（Independently operated by Sugukuru Inc.; not an official service of the Government of Japan, SME Agency, or KKJ）
@@ -28,7 +28,7 @@ JP Bids MCP は、中小企業庁の官公需情報ポータルサイト（KKJ�
 ### 検索・発見 / Discovery
 
 - `search_bids(query, prefecture, category, ...)` — キーワード・地域・業種で入札を検索 / Search bids by keyword, region, category
-- `search_bids_app(...)` — 上記の MCP Apps 版。会話の中に検索結果テーブルを描画 / MCP Apps widget that renders results inside the conversation
+- `search_bids_app(...)` — 上記の MCP Apps 版（表示タイトル: `官公需入札ワークスペース`）。会話の中に検索結果テーブルを描画 / MCP Apps widget that renders results inside the conversation
 - `list_recent_bids(limit, ...)` — 直近の新着公告を一覧 / List recent notices
 - `get_bid_detail(bid_ref | bid_key)` — 1 件の詳細取得（署名付き `bid_ref` または `bid_key`） / Get a single bid detail
 

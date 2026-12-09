@@ -1,4 +1,4 @@
-# JP Bids MCP (v0.10.2)
+# 官公需入札ワークスペース — JP Bids MCP (v0.10.3)
 
 [![npm version](https://img.shields.io/npm/v/jp-bids-mcp)](https://www.npmjs.com/package/jp-bids-mcp)
 [![CI](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml)
@@ -6,9 +6,9 @@
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
 [![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
 
-日本の官公需入札情報を普段お使いのAI（Claude / ChatGPT）から検索・比較・公式URL確認・16列CSV出力できるMCPサーバー（**v0.10.2・完全無料・インストール不要・公開7ツール・Cloudflareエッジ保護**）。<br>
-Search, compare, verify official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government procurement notices via MCP (**v0.10.2, 100% free, read-centric, 7 public tools + interactive AI Bid Workspace UI + Cloudflare Edge Gateway**).<br>
-Cari, bandingkan, periksa URL resmi, dan ekspor CSV/JSON 16 kolom pengumuman pengadaan pemerintah Jepang melalui MCP (**v0.10.2, sepenuhnya gratis, read-centric, 7 alat publik + Cloudflare Edge Gateway**).
+日本の官公需入札情報を普段お使いのAI（Claude / ChatGPT）から検索・比較・公式URL確認・16列CSV出力できるMCPサーバー（**v0.10.3・完全無料・インストール不要・公開7ツール・Cloudflareエッジ保護**）。<br>
+Search, compare, verify official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government procurement notices via MCP (**v0.10.3, 100% free, read-centric, 7 public tools + interactive AI Bid Workspace UI + Cloudflare Edge Gateway**).<br>
+Cari, bandingkan, periksa URL resmi, dan ekspor CSV/JSON 16 kolom pengumuman pengadaan pemerintah Jepang melalui MCP (**v0.10.3, sepenuhnya gratis, read-centric, 7 alat publik + Cloudflare Edge Gateway**).
 
 [日本語ガイド (README.ja.md)](README.ja.md) · [使用説明書 (USER_GUIDE.ja.md)](docs/USER_GUIDE.ja.md) · [Panduan Bahasa Indonesia (README.id.md)](README.id.md)
 
@@ -29,7 +29,7 @@ https://mcp.bid-jp.com/mcp
 - **Option A (Recommended — 1-Click Official Directory)**: Open **[JP Bids on Claude Connectors Directory](https://claude.ai/directory/jp-bids-mcp-connector)** and click **Allow / 許可する** on the OAuth 2.0 consent screen.
 - **Option B (Custom Connector — 3 Steps)**:
   1. Open Claude and go to **Settings / Customize → Connectors** (設定 → コネクタ).
-  2. Click **Add Custom Connector**, enter name `JP Bids` and URL `https://mcp.bid-jp.com/mcp`.
+  2. Click **Add Custom Connector**, enter name `官公需入札ワークスペース (JP Bids)` and URL `https://mcp.bid-jp.com/mcp`.
   3. Click **Allow / 許可する** on the 1-click OAuth 2.0 consent screen (Dynamic Client Registration + PKCE S256 — no account or password required).
 
 ### 2. Connect in ChatGPT (Apps / Connectors) — 3 Steps
@@ -82,7 +82,7 @@ To give Claude built-in mastery of Japanese prefecture codes, procurement catego
 
 | Plan | Price | Included |
 |---|---|---|
-| **Public MVP (`v0.10.2`)** | **Free / 無料 / Gratis** | All 7 public tools + single-file MCP Apps UI (`AI Bid Workspace`). Zero subscriptions or runtime billing calls. |
+| **Public MVP (`v0.10.3`)** | **Free / 無料 / Gratis** | All 7 public tools + single-file MCP Apps UI (`AI Bid Workspace`). Zero subscriptions or runtime billing calls. |
 
 *(Excludes third-party AI client subscriptions or self-hosted cloud costs / 外部AIクライアント利用料や自己ホスト時のクラウド費用は除きます).*
 
@@ -116,7 +116,7 @@ JP Bids MCP pairs seamlessly with [J-Grants MCP](https://github.com/digital-go-j
 ```text
 Remote MCP:             https://mcp.bid-jp.com/mcp
 Feedback Form:          https://mcp.bid-jp.com/feedback
-Published version:      0.10.2 (npm: jp-bids-mcp@0.10.2 / MCP Registry: io.github.sugukurukabe/jp-bids@0.10.2)
+Published version:      0.10.3 (npm: jp-bids-mcp@0.10.3 / MCP Registry: io.github.sugukurukabe/jp-bids@0.10.3)
 Registry metadata name: io.github.sugukurukabe/jp-bids
 ```
 
@@ -186,7 +186,7 @@ To test UI rendering and all 35 Gate 1 acceptance sub-conditions locally with **
 node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 ```
 
-### 4. Protocol, Edge Gateway & Registry Specifications (`v0.10.2`)
+### 4. Protocol, Edge Gateway & Registry Specifications (`v0.10.3`)
 
 - **MCP `2025-11-25` & Stateless `2026-07-28` HTTP Adapter**: Runs `@modelcontextprotocol/sdk@1.32.2` (`2025-11-25` native) with a stateless `2026-07-28` HTTP boundary adapter in `src/transports/http.ts` enforcing `_meta["io.modelcontextprotocol/protocolVersion"]`, `Mcp-Method`, method-aware `Mcp-Name` (`params.name` for `tools/call`/`prompts/get`, `params.uri` for `resources/read`), `Cache-Control: no-store`, and RFC 9207 `iss` ([docs/spec-notes/mcp-2026-07-28.md](docs/spec-notes/mcp-2026-07-28.md)).
 - **Cloudflare Edge Gateway (`mcp.bid-jp.com`)**: Proxies `https://mcp.bid-jp.com/*` in front of Cloud Run with 3-class self-healing (read-only stale fallback + KKJ circuit breaker), non-PII Workers Analytics Engine telemetry, daily-salted client IP-hash OAuth rate-limit isolation, and the bilingual `/feedback` form backed by Turnstile and D1 ([docs/cloudflare-edge-mcp-playbook.md](docs/cloudflare-edge-mcp-playbook.md)).

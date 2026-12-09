@@ -2,7 +2,7 @@
   "serverInfo": {
     "name": "JP Bids",
     "title": "官公需入札ワークスペース (JP Bids)",
-    "version": "0.10.2",
+    "version": "0.10.3",
     "description": "官公需入札ワークスペース (JP Bids) — 中小企業庁KKJの官公需入札公告を検索・比較・要件整理・16列CSV出力できる完全無料・読み取り専用のMCPサーバー（公開7ツール＋AI Bid Workspace）。Free, read-only MCP for Japan's KKJ public procurement notices."
   },
   "authentication": {
@@ -2277,7 +2277,7 @@
     },
     {
       "name": "search_bids_app",
-      "title": "AI Bid Workspace",
+      "title": "官公需入札ワークスペース",
       "description": "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントでは官公需入札ワークスペース（AI Bid Workspace）として検索結果を表示する。query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲のいずれか1つ以上を指定してください。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認・選択・CSV出力したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。Search Japanese public tenders and render the interactive MCP Apps workspace UI (or return text + structuredContent fallback). Cari tender pengadaan pemerintah Jepang dan tampilkan ruang kerja UI interaktif MCP Apps.",
       "inputSchema": {
         "type": "object",

@@ -44,7 +44,7 @@
 | 4 | `rank_bids` | `true` | `false` | `true` | `true` | 追うべき入札ランキング | 無料 (Free) |
 | 5 | `extract_bid_requirements` | `true` | `false` | `false` | `true` | 入札要件抽出MVP | 無料 (Free) |
 | 6 | `export_bid_shortlist` | `true` | `false` | `false` | `true` | 入札検討shortlist CSV | 無料 (Free) |
-| 7 | `search_bids_app` | `true` | `false` | `true` | `true` | AI Bid Workspace | 無料 (Free) |
+| 7 | `search_bids_app` | `true` | `false` | `true` | `true` | 官公需入札ワークスペース | 無料 (Free) |
 
 ---
 

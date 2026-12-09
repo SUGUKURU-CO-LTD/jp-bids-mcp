@@ -11,7 +11,7 @@
 
 | 項目 | 値 |
 |---|---|
-| **Display Name** | `JP Bids`（または `JP Bids MCP`） |
+| **Display Name** | `官公需入札ワークスペース (JP Bids)`（英語短縮名: `JP Bids`） |
 | **npm Package** | `jp-bids-mcp@0.10.2`（`npx -y jp-bids-mcp`） |
 | **Canonical GitHub Repo** | `https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp` |
 | **Official MCP Registry ID** | `io.github.sugukurukabe/jp-bids`（`0.10.2`, `active`） |

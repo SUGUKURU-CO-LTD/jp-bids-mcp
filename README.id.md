@@ -1,15 +1,15 @@
-# JP Bids MCP — Panduan Bahasa Indonesia (v0.10.2)
+# 官公需入札ワークスペース — JP Bids MCP (v0.10.3)
 
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
 [![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
 
 ## Gambaran Umum / Overview / 概要
 
-**JP Bids MCP (v0.10.2)** adalah server Model Context Protocol (MCP) yang memungkinkan siapa saja mencari, membandingkan, memeriksa URL pengumuman resmi, dan mengekspor daftar tender pengadaan pemerintah Jepang (KKJ) ke CSV/JSON 16 kolom langsung melalui obrolan AI (**Claude** atau **ChatGPT**). **Tanpa instalasi, tanpa pendaftaran akun, dan 100% gratis (7 alat publik + antarmuka AI Bid Workspace + Cloudflare Edge Gateway).**
+**JP Bids MCP (v0.10.3)** adalah server Model Context Protocol (MCP) yang memungkinkan siapa saja mencari, membandingkan, memeriksa URL pengumuman resmi, dan mengekspor daftar tender pengadaan pemerintah Jepang (KKJ) ke CSV/JSON 16 kolom langsung melalui obrolan AI (**Claude** atau **ChatGPT**). **Tanpa instalasi, tanpa pendaftaran akun, dan 100% gratis (7 alat publik + antarmuka AI Bid Workspace + Cloudflare Edge Gateway).**
 
-JP Bids MCP (`v0.10.2`) connects Claude, ChatGPT, and MCP clients to Japan's SME Agency procurement portal (KKJ) with **7 free, read-centric tools**, an interactive **AI Bid Workspace** UI, and a **Cloudflare Edge Gateway**.
+JP Bids MCP (`v0.10.3`) connects Claude, ChatGPT, and MCP clients to Japan's SME Agency procurement portal (KKJ) with **7 free, read-centric tools**, an interactive **AI Bid Workspace** UI, and a **Cloudflare Edge Gateway**.
 
-JP Bids MCP (`v0.10.2`) は、中小企業庁「官公需情報ポータルサイト」の入札公告をAIとの会話だけで検索・比較・CSV出力できる完全無料のMCPサーバーです。
+JP Bids MCP (`v0.10.3`) は、中小企業庁「官公需情報ポータルサイト」の入札公告をAIとの会話だけで検索・比較・CSV出力できる完全無料のMCPサーバーです。
 
 > **Sepenuhnya Gratis & Read-Only (`public_mvp`) / Free & Read-Centric**<br>
 > Semua 7 alat `public_mvp` dan panel **AI Bid Workspace** tersedia gratis tanpa kartu kredit, tanpa paket berbayar, dan tanpa pemanggilan Stripe saat runtime (`src/lib/billing.ts` serta paket `stripe` hanya dipertahankan untuk profil pengembangan lokal `full_local` dan tidak didaftarkan pada `public_mvp`). Server ini tidak pernah mengirim penawaran atau menulis ke sistem eksternal.
@@ -28,7 +28,7 @@ https://mcp.bid-jp.com/mcp
 - **Opsi A (Direkomendasikan — 1-Klik Direktori Resmi)**: Buka **[JP Bids di Claude Connectors Directory](https://claude.ai/directory/jp-bids-mcp-connector)** lalu klik **Allow / 許可する** pada layar persetujuan OAuth 2.0.
 - **Opsi B (Custom Connector Manual — 3 Langkah)**:
   1. Buka Claude lalu pilih **Settings / Customize → Connectors** (Konektor).
-  2. Klik **Add Custom Connector**, isi nama `JP Bids` dan URL `https://mcp.bid-jp.com/mcp`.
+  2. Klik **Add Custom Connector**, isi nama `官公需入札ワークスペース (JP Bids)` dan URL `https://mcp.bid-jp.com/mcp`.
   3. Klik **Allow / 許可する** pada layar persetujuan OAuth 2.0 1-klik (Dynamic Client Registration + PKCE S256 — tanpa kata sandi atau akun baru).
 
 ### 2. Hubungkan ke ChatGPT (Apps / Connectors) — 3 Langkah
@@ -61,7 +61,7 @@ Agar Claude otomatis memahami nama 47 prefektur Jepang, kategori pengadaan (`物
 
 ---
 
-## Daftar 7 Alat Publik (Public MVP `v0.10.2`)
+## Daftar 7 Alat Publik (Public MVP `v0.10.3`)
 
 | Alat | Deskripsi | Profil |
 |---|---|---|
@@ -77,7 +77,7 @@ Agar Claude otomatis memahami nama 47 prefektur Jepang, kategori pengadaan (`物
 
 | Paket | Harga | Fitur |
 |---|---|---|
-| **Public MVP (`v0.10.2`)** | **Gratis (Free)** | Seluruh 7 alat publik + UI AI Bid Workspace (tanpa langganan berbayar atau pemanggilan Stripe saat runtime) |
+| **Public MVP (`v0.10.3`)** | **Gratis (Free)** | Seluruh 7 alat publik + UI AI Bid Workspace (tanpa langganan berbayar atau pemanggilan Stripe saat runtime) |
 
 *(※ Tidak termasuk biaya langganan klien AI pihak ketiga atau infrastruktur cloud self-hosted).*
 
@@ -97,7 +97,7 @@ Agar Claude otomatis memahami nama 47 prefektur Jepang, kategori pengadaan (`物
 ```text
 Remote MCP:             https://mcp.bid-jp.com/mcp
 Formulir Umpan Balik:   https://mcp.bid-jp.com/feedback
-Versi terbit:           0.10.2 (npm: jp-bids-mcp@0.10.2 / MCP Registry: io.github.sugukurukabe/jp-bids@0.10.2)
+Versi terbit:           0.10.3 (npm: jp-bids-mcp@0.10.3 / MCP Registry: io.github.sugukurukabe/jp-bids@0.10.3)
 Nama MCP Registry:      io.github.sugukurukabe/jp-bids
 ```
 
@@ -161,7 +161,7 @@ Untuk mereproduksi panel UI di Claude Desktop atau menjalankan seluruh 35 sub-ko
 node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 ```
 
-### 4. Spesifikasi Metadata, Edge Gateway & Registri (`v0.10.2`)
+### 4. Spesifikasi Metadata, Edge Gateway & Registri (`v0.10.3`)
 
 1. **Cloudflare Edge Gateway (`mcp.bid-jp.com`)**: Berjalan di depan Cloud Run untuk self-healing 3 kelas (cache stale read-only & pemutus sirkuit KKJ), telemetri non-PII melalui Workers Analytics Engine, isolasi rate-limit OAuth berbasis hash IP harian, serta formulir umpan balik dwibahasa (`/feedback`) berbasis Turnstile & D1 ([`docs/cloudflare-edge-mcp-playbook.md`](docs/cloudflare-edge-mcp-playbook.md)).
 2. **Manifes MCP Registry Resmi (`server.json`)**: Mematuhi `$schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"` (`io.github.sugukurukabe/jp-bids`).

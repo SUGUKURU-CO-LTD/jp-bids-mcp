@@ -2,7 +2,7 @@
   "name": "jp-bids",
   "displayName": "官公需入札ワークスペース (JP Bids)",
   "description": "中小企業庁「官公需情報ポータルサイト（KKJ）」の公開入札公告を検索・比較・公式URL確認・16列CSV出力できる完全無料・読み取り専用MCPプラグイン（公開7ツール＋AI Bid Workspace）。Search, rank, inspect official notice URLs, and export 16-column CSV shortlists of Japanese government procurement notices (KKJ).",
-  "version": "0.10.2",
+  "version": "0.10.3",
   "logo": "assets/logo.png",
   "suggestedPrompts": [
     "東京都・役務で、件名に『システム』を含む入札公告を最大5件検索して一覧整理して",

@@ -1,6 +1,6 @@
 # 官公需入札ワークスペース (JP Bids) — local submission candidate
 
-Package identity: jp-bids 0.10.2 (published on npm as `jp-bids-mcp@0.10.2` and Official MCP Registry as `io.github.sugukurukabe/jp-bids@0.10.2`).
+Package identity: jp-bids 0.10.3 (published on npm as `jp-bids-mcp@0.10.3` and Official MCP Registry as `io.github.sugukurukabe/jp-bids@0.10.3`).
 
 Remote endpoint: https://mcp.bid-jp.com/mcp (Streamable HTTP, OAuth/DCR, mcp:read).
 Publisher candidate: スグクル株式会社; console verification is not established by this manifest.
