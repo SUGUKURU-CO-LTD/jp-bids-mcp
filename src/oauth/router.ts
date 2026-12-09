@@ -215,9 +215,9 @@ function consentHtml(p: {
 }): string {
   const brand = getBranding();
   const displayName = brand.serviceName === "JP Bids" ? brand.serviceTitle : brand.serviceName;
-  const subLine = displayName.includes("官公需入札ワークスペース")
-    ? "日本の官公需入札検索 MCP サーバー<br>Japanese Government Procurement MCP Server"
-    : `官公需入札ワークスペース (${esc(brand.serviceShortName)}) — 日本の官公需入札検索 MCP サーバー<br>Japanese Government Procurement MCP Server`;
+  const subTitleJa = displayName.includes("官公需入札ワークスペース")
+    ? "日本の官公需入札検索 MCP サーバー"
+    : `官公需入札ワークスペース (${esc(brand.serviceShortName)}) — 日本の官公需入札検索 MCP サーバー`;
   return `<!DOCTYPE html>
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -234,7 +234,8 @@ button{padding:.6rem 1.4rem;border-radius:6px;border:1px solid #d1d5db;cursor:po
 </style></head>
 <body>
 <h1>${esc(displayName)}</h1>
-<p class="sub">${subLine}</p>
+<p class="sub">${subTitleJa}<br>
+Japanese Government Procurement MCP Server</p>
 <div class="card">
 <p><strong>${esc(p.clientName)}</strong> が ${esc(displayName)} へのアクセスを求めています。<br>
 <strong>${esc(p.clientName)}</strong> is requesting access to ${esc(displayName)}.</p>
