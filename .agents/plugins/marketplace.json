@@ -1,7 +1,7 @@
 {
   "name": "sugukuru-jp-bids-marketplace",
   "interface": {
-    "displayName": "SUGUKURU Public Procurement & Bids Marketplace"
+    "displayName": "スグクル 官公需・入札マーケットプレイス (SUGUKURU Bids)"
   },
   "plugins": [
     {

@@ -1,4 +1,4 @@
-# JP Bids MCP — Panduan Bahasa Indonesia (v0.10.2)
+# 官公需入札ワークスペース — JP Bids MCP (v0.10.2)
 
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
 [![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
@@ -28,7 +28,7 @@ https://mcp.bid-jp.com/mcp
 - **Opsi A (Direkomendasikan — 1-Klik Direktori Resmi)**: Buka **[JP Bids di Claude Connectors Directory](https://claude.ai/directory/jp-bids-mcp-connector)** lalu klik **Allow / 許可する** pada layar persetujuan OAuth 2.0.
 - **Opsi B (Custom Connector Manual — 3 Langkah)**:
   1. Buka Claude lalu pilih **Settings / Customize → Connectors** (Konektor).
-  2. Klik **Add Custom Connector**, isi nama `JP Bids` dan URL `https://mcp.bid-jp.com/mcp`.
+  2. Klik **Add Custom Connector**, isi nama `官公需入札ワークスペース (JP Bids)` dan URL `https://mcp.bid-jp.com/mcp`.
   3. Klik **Allow / 許可する** pada layar persetujuan OAuth 2.0 1-klik (Dynamic Client Registration + PKCE S256 — tanpa kata sandi atau akun baru).
 
 ### 2. Hubungkan ke ChatGPT (Apps / Connectors) — 3 Langkah

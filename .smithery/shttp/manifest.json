@@ -2270,7 +2270,7 @@
         },
         {
           "name": "search_bids_app",
-          "title": "AI Bid Workspace",
+          "title": "官公需入札ワークスペース",
           "description": "日本全国の官公需入札情報を検索し、MCP Apps対応クライアントでは官公需入札ワークスペース（AI Bid Workspace）として検索結果を表示する。query、project_name、organization_name、prefecture、category、procedure_type、certification、または日付範囲のいずれか1つ以上を指定してください。USE THIS WHEN: 対応クライアントで入札検索結果をカード/ワークスペースUIとして確認・選択・CSV出力したいとき。DO NOT USE WHEN: テキストと structuredContent だけで十分なとき（search_bids を使う）。非対応クライアントでも通常のテキスト要約と structuredContent を返す。Search Japanese public tenders and render the interactive MCP Apps workspace UI (or return text + structuredContent fallback). Cari tender pengadaan pemerintah Jepang dan tampilkan ruang kerja UI interaktif MCP Apps.",
           "inputSchema": {
             "type": "object",
@@ -2987,7 +2987,7 @@
         },
         {
           "name": "kkj_attribution",
-          "title": "KKJ Attribution",
+          "title": "官公需情報ポータルサイト（KKJ）出典情報",
           "uri": "attribution://kkj",
           "description": "官公需情報ポータルサイトの出典情報。Attribution metadata for the KKJ procurement portal. Metadata atribusi untuk portal pengadaan KKJ.",
           "mimeType": "application/json",
@@ -2999,7 +2999,7 @@
         },
         {
           "name": "kkj_api_reference",
-          "title": "KKJ API Reference",
+          "title": "KKJ API パラメータリファレンス",
           "uri": "docs://api-reference",
           "description": "JP Bids MCPで使うKKJ APIパラメータの要約。Summary of KKJ API parameters used by JP Bids MCP. Ringkasan parameter API KKJ yang digunakan JP Bids MCP.",
           "mimeType": "text/markdown",
@@ -3011,7 +3011,7 @@
         },
         {
           "name": "prefecture_codes",
-          "title": "JIS X0401 Prefecture Codes",
+          "title": "全国47都道府県コード一覧 (JIS X0401)",
           "uri": "codes://prefectures",
           "description": "都道府県名とLG_Codeの対応表。Mapping of prefecture names to JIS X0401 LG codes. Peta nama prefektur ke kode LG JIS X0401.",
           "mimeType": "application/json",

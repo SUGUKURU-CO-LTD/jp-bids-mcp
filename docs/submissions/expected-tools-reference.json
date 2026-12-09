@@ -107,7 +107,7 @@
     },
     {
       "name": "search_bids_app",
-      "title": "AI Bid Workspace",
+      "title": "官公需入札ワークスペース",
       "annotations": {
         "readOnlyHint": true,
         "destructiveHint": false,

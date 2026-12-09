@@ -1,4 +1,4 @@
-# JP Bids MCP (v0.10.2)
+# 官公需入札ワークスペース — JP Bids MCP (v0.10.2)
 
 [![npm version](https://img.shields.io/npm/v/jp-bids-mcp)](https://www.npmjs.com/package/jp-bids-mcp)
 [![CI](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml)
@@ -29,7 +29,7 @@ https://mcp.bid-jp.com/mcp
 - **Option A (Recommended — 1-Click Official Directory)**: Open **[JP Bids on Claude Connectors Directory](https://claude.ai/directory/jp-bids-mcp-connector)** and click **Allow / 許可する** on the OAuth 2.0 consent screen.
 - **Option B (Custom Connector — 3 Steps)**:
   1. Open Claude and go to **Settings / Customize → Connectors** (設定 → コネクタ).
-  2. Click **Add Custom Connector**, enter name `JP Bids` and URL `https://mcp.bid-jp.com/mcp`.
+  2. Click **Add Custom Connector**, enter name `官公需入札ワークスペース (JP Bids)` and URL `https://mcp.bid-jp.com/mcp`.
   3. Click **Allow / 許可する** on the 1-click OAuth 2.0 consent screen (Dynamic Client Registration + PKCE S256 — no account or password required).
 
 ### 2. Connect in ChatGPT (Apps / Connectors) — 3 Steps

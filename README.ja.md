@@ -1,4 +1,4 @@
-# JP Bids MCP — 日本語ガイド (v0.10.2)
+# 官公需入札ワークスペース (JP Bids) — 日本語ガイド (v0.10.2)
 
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
 [![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
@@ -28,7 +28,7 @@ https://mcp.bid-jp.com/mcp
 - **方法A（推奨・1クリック公式ディレクトリ）**: **[Claude Connectors Directory — JP Bids](https://claude.ai/directory/jp-bids-mcp-connector)** を開き、そのまま追加して同意画面で **「許可する / Allow」** を押すだけで接続完了です。
 - **方法B（カスタムコネクタ手動追加・3ステップ）**:
   1. Claudeを開き、**「設定（またはカスタマイズ） → コネクタ（Connectors）」** を開きます。
-  2. **「カスタムコネクタを追加」** を押し、名前に `JP Bids`、URLに `https://mcp.bid-jp.com/mcp` を入力します。
+  2. **「カスタムコネクタを追加」** を押し、名前に `官公需入札ワークスペース (JP Bids)`、URLに `https://mcp.bid-jp.com/mcp` を入力します。
   3. 表示される同意画面で **「許可する / Allow」** を1クリックすれば接続完了です（パスワード登録不要・OAuth 2.0 PKCE自動認可）。
 
 ### 2. ChatGPT（Apps / コネクタ対応プラン）で接続する（3ステップ）

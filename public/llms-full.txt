@@ -1,4 +1,4 @@
-# JP Bids MCP — 完全版コンテキスト / Full context for AI ingestion
+# 官公需入札ワークスペース (JP Bids) — 完全版コンテキスト / Full context for AI ingestion
 
 > 中小企業庁の官公需情報ポータルサイト（KKJ）が公開する入札公示データを、AI アシスタントから検索・順位付け・要件抽出・エクスポートできる読み取り専用 MCP サーバー。完全無料・7ツール。
 > A read-only Model Context Protocol server exposing Japan's SME Agency procurement portal as 7 AI tools for search, ranking, requirement extraction, and shortlist export (free, read-centric).
@@ -28,7 +28,7 @@ JP Bids MCP は、中小企業庁の官公需情報ポータルサイト（KKJ�
 ### 検索・発見 / Discovery
 
 - `search_bids(query, prefecture, category, ...)` — キーワード・地域・業種で入札を検索 / Search bids by keyword, region, category
-- `search_bids_app(...)` — 上記の MCP Apps 版。会話の中に検索結果テーブルを描画 / MCP Apps widget that renders results inside the conversation
+- `search_bids_app(...)` — 上記の MCP Apps 版（表示タイトル: `官公需入札ワークスペース`）。会話の中に検索結果テーブルを描画 / MCP Apps widget that renders results inside the conversation
 - `list_recent_bids(limit, ...)` — 直近の新着公告を一覧 / List recent notices
 - `get_bid_detail(bid_ref | bid_key)` — 1 件の詳細取得（署名付き `bid_ref` または `bid_key`） / Get a single bid detail
 

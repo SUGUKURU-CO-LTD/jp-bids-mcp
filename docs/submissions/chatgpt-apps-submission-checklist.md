@@ -113,7 +113,7 @@ OpenAIはAPIやブラウザ自動操作からの本人確認を許可してい�
 
 | フィールド | 値 |
 |---|---|
-| Display name | `JP Bids` |
+| Display name | `官公需入札ワークスペース (JP Bids)` |
 | Subtitle | `Japan government procurement & bid intelligence`（※30字制限がある場合は `Japan government bid search`） |
 | Category | `BUSINESS` |
 | Description | `docs/submissions/chatgpt-app-submission.json` の `app_info.description` を貼る |
