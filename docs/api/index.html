@@ -13,7 +13,8 @@
 <a href="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml"><img src="https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a>
 <a href="https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp"><img src="https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp" alt="Smithery"></a>
-<a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids"><img src="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg" alt="Glama"></a></p>
+<a href="https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp"><img src="https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp/badges/score.svg" alt="Glama MCP Server"></a>
+<a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids"><img src="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg" alt="Glama Connector"></a></p>
 <p>日本の官公需入札情報を普段お使いのAI（Claude / ChatGPT）から検索・比較・公式URL確認・16列CSV出力できるMCPサーバー（<strong>v0.10.3・完全無料・インストール不要・公開7ツール・Cloudflareエッジ保護</strong>）。<br>
 Search, compare, verify official notice URLs, and export 16-column CSV/JSON shortlists of Japanese government procurement notices via MCP (<strong>v0.10.3, 100% free, read-centric, 7 public tools + interactive AI Bid Workspace UI + Cloudflare Edge Gateway</strong>).<br>
 Cari, bandingkan, periksa URL resmi, dan ekspor CSV/JSON 16 kolom pengumuman pengadaan pemerintah Jepang melalui MCP (<strong>v0.10.3, sepenuhnya gratis, read-centric, 7 alat publik + Cloudflare Edge Gateway</strong>).</p>
@@ -199,12 +200,19 @@ Registry metadata name: io.github.sugukurukabe/jp-bids
 <li><strong>Official MCP Registry (<code>server.json</code>)</strong>: Conforms to <code>2025-12-11/server.schema.json</code> (<code>io.github.sugukurukabe/jp-bids</code>).</li>
 <li><strong>Server Card Discovery (<code>public/.well-known/mcp/server-card.json</code>)</strong>: Exposes full JSON schemas and <code>_meta.ui</code> bindings for the 7 <code>public_mvp</code> tools.</li>
 </ul>
+<h2 id="glama-mcp-server" class="tsd-anchor-link">Glama MCP Server<a href="#glama-mcp-server" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p><a href="https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp"><img src="https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp/badges/score.svg" alt="SUGUKURU-CO-LTD/jp-bids-mcp MCP server"></a></p>
+<p>You can view the <a href="https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp">JP Bids MCP Server listing on Glama</a> to:</p>
+<ul>
+<li>browse the server's tools and check its quality score</li>
+<li>test the server online using <a href="https://glama.ai/mcp/inspector">MCP Inspector</a></li>
+</ul>
 <h2 id="documentation" class="tsd-anchor-link">Documentation<a href="#documentation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ul>
 <li><a href="media/USER_GUIDE.ja.md">User Guide (Japanese)</a> · <a href="media/FUNCTIONAL_SPEC.md">Functional Spec</a> · <a href="media/VERIFICATION_STATUS.md">Verification Status</a></li>
 <li><a href="media/cloudflare-edge-mcp-playbook.md">Cloudflare Edge Playbook</a> · <a href="media/GO_LIVE_TODAY_RUNBOOK.md">Go-Live Runbook</a> · <a href="media/remote-release-checklist.md">Remote Release Checklist</a> · <a href="media/mcp-directories.md">Directory Submissions</a></li>
 <li><a href="media/architecture.md">Architecture</a> · <a href="media/mcp-apps.md">MCP Apps UI</a> · <a href="media/ai-bid-radar.md">AI Bid Radar</a> · <a href="media/deployment-cloud-run.md">Cloud Run Deployment</a> · <a href="media/oauth.md">OAuth Operations</a> · <a href="media/adr">ADRs</a></li>
-<li><a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids">Glama Remote Connector</a> · <a href="media/README.md">Antigravity Plugin</a> (browse tools, quality scores, and test online via MCP Inspector; Japanese display name: <code>官公需入札ワークスペース (JP Bids)</code>)</li>
+<li><a href="https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp">Glama MCP Server</a> · <a href="https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids">Glama Remote Connector</a> · <a href="media/README.md">Antigravity Plugin</a> (browse tools, quality scores, and test online via MCP Inspector; Japanese display name: <code>官公需入札ワークスペース (JP Bids)</code>)</li>
 </ul>
 <h2 id="notes-policies--注意事項" class="tsd-anchor-link">Notes &amp; Policies / 注意事項<a href="#notes-policies--注意事項" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>Data source: Small and Medium Enterprise Agency KKJ Portal Search API (<code>中小企業庁 官公需情報ポータルサイト</code>). Provided by Sugukuru Inc. (not an official government agency product). This server never stores upstream attachment PDFs; always verify original procurement documents from the issuing agency before bidding.</p>
@@ -248,6 +256,7 @@ Registry metadata name: io.github.sugukurukabe/jp-bids
 <li><a href="#2-build-from-source-optional--developer-profile"><span>2. <wbr/>Build from <wbr/>Source &amp; <wbr/>Optional  <wbr/>Developer <wbr/>Profile</span></a></li>
 <li><a href="#3-offline-mock-demo-m1m3-b-gate-1-acceptance-runner"><span>3. <wbr/>Offline <wbr/>Mock <wbr/>Demo (<wbr/>M1–<wbr/>M3-<wbr/>B) &amp; <wbr/>Gate 1 <wbr/>Acceptance <wbr/>Runner</span></a></li>
 <li><a href="#4-protocol-edge-gateway-registry-specifications-"><span>4. <wbr/>Protocol, <wbr/>Edge <wbr/>Gateway &amp; <wbr/>Registry <wbr/>Specifications ()</span></a></li></ul></li>
+<li><a href="#glama-mcp-server"><span>Glama <wbr/>MCP <wbr/>Server</span></a></li>
 <li><a href="#documentation"><span>Documentation</span></a></li>
 <li><a href="#notes-policies--注意事項"><span>Notes &amp; <wbr/>Policies / 注意事項</span></a></li></ul></div></details></div>
 <div class="site-menu">

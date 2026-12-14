@@ -1,7 +1,8 @@
 # 官公需入札ワークスペース (JP Bids) — 日本語ガイド (v0.10.3)
 
 [![Smithery](https://smithery.ai/badge/a-kabe-1qio/jp-bids-mcp)](https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp)
-[![Glama](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
+[![Glama MCP Server](https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp/badges/score.svg)](https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp)
+[![Glama Connector](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids)
 
 ## 概要 / Overview / Gambaran Umum
 
@@ -193,4 +194,4 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 
 - **データ出典**: 中小企業庁 官公需情報ポータルサイト 検索API（`https://www.kkj.go.jp/s/help/notes/`）。
 - **サービス提供者**: スグクル株式会社（政府機関・中小企業庁の公式製品ではありません）。本サーバーは添付PDF原本を保存せず、代理応募・入札手続きも行いません。応札判断の前に必ず発注機関の公式調達書類原本をご確認ください。
-- [機能仕様書](docs/FUNCTIONAL_SPEC.md) · [検証状況](docs/VERIFICATION_STATUS.md) · [Cloudflare運用プレイブック](docs/cloudflare-edge-mcp-playbook.md) · [ディレクトリ掲載状況](docs/submissions/mcp-directories.md) · [Antigravity プラグイン](plugins/antigravity/jp-bids/README.md) · [Glama (`官公需入札ワークスペース (JP Bids)`)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) · [プライバシーポリシー](https://mcp.bid-jp.com/privacy) · [利用規約](https://mcp.bid-jp.com/terms) · [フィードバック](https://mcp.bid-jp.com/feedback)
+- [機能仕様書](docs/FUNCTIONAL_SPEC.md) · [検証状況](docs/VERIFICATION_STATUS.md) · [Cloudflare運用プレイブック](docs/cloudflare-edge-mcp-playbook.md) · [ディレクトリ掲載状況](docs/submissions/mcp-directories.md) · [Antigravity プラグイン](plugins/antigravity/jp-bids/README.md) · [Glama MCP Server](https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp) · [Glama (`官公需入札ワークスペース (JP Bids)`)](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) · [プライバシーポリシー](https://mcp.bid-jp.com/privacy) · [利用規約](https://mcp.bid-jp.com/terms) · [フィードバック](https://mcp.bid-jp.com/feedback)
