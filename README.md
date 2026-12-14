@@ -205,7 +205,7 @@ You can view the [JP Bids MCP Server listing on Glama](https://glama.ai/mcp/serv
 
 ## Documentation
 
-- [User Guide (Japanese)](docs/USER_GUIDE.ja.md) · [Functional Spec](docs/FUNCTIONAL_SPEC.md) · [Verification Status](docs/VERIFICATION_STATUS.md)
+- [Cline / Agent Install Guide (llms-install.md)](llms-install.md) · [User Guide (Japanese)](docs/USER_GUIDE.ja.md) · [Functional Spec](docs/FUNCTIONAL_SPEC.md) · [Verification Status](docs/VERIFICATION_STATUS.md)
 - [Cloudflare Edge Playbook](docs/cloudflare-edge-mcp-playbook.md) · [Go-Live Runbook](docs/GO_LIVE_TODAY_RUNBOOK.md) · [Remote Release Checklist](docs/remote-release-checklist.md) · [Directory Submissions](docs/submissions/mcp-directories.md)
 - [Architecture](docs/architecture.md) · [MCP Apps UI](docs/mcp-apps.md) · [AI Bid Radar](docs/ai-bid-radar.md) · [Cloud Run Deployment](docs/deployment-cloud-run.md) · [OAuth Operations](docs/oauth.md) · [ADRs](docs/adr/)
 - [Glama MCP Server](https://glama.ai/mcp/servers/SUGUKURU-CO-LTD/jp-bids-mcp) · [Glama Remote Connector](https://glama.ai/mcp/connectors/io.github.sugukurukabe/jp-bids) · [Antigravity Plugin](plugins/antigravity/jp-bids/README.md) (browse tools, quality scores, and test online via MCP Inspector; Japanese display name: `官公需入札ワークスペース (JP Bids)`)
