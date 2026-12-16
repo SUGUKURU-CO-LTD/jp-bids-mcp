@@ -22,12 +22,14 @@ const CACHEABLE_EXACT_PATHS = new Set([
   "/health",
   "/llms.txt",
   "/llms-full.txt",
+  "/mcp/server-card",
   "/privacy",
   "/terms",
   "/ogp.png",
   "/favicon.ico",
   "/favicon.png",
   "/robots.txt",
+  "/sitemap.xml",
 ]);
 
 const BINARY_ASSET_PATHS = new Set(["/ogp.png", "/favicon.ico", "/favicon.png"]);
@@ -40,6 +42,8 @@ export function inferStaleFallbackContentType(pathname: string): string {
   if (
     pathname.endsWith(".json") ||
     pathname === "/health" ||
+    pathname === "/mcp/server-card" ||
+    pathname === "/.well-known/mcp-server-card" ||
     pathname === "/.well-known/oauth-authorization-server" ||
     pathname.startsWith("/.well-known/oauth-protected-resource")
   ) {
@@ -50,6 +54,9 @@ export function inferStaleFallbackContentType(pathname: string): string {
   }
   if (pathname === "/llms.txt" || pathname === "/llms-full.txt") {
     return "text/markdown; charset=utf-8";
+  }
+  if (pathname.endsWith(".xml")) {
+    return "application/xml; charset=utf-8";
   }
   return "text/plain; charset=utf-8";
 }

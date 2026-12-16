@@ -11,6 +11,8 @@ JP Bids MCP の remote endpoint (`/mcp`) は OAuth 2.0 Bearer token を受け付
 - RFC 9207: Authorization Server Issuer Identification
 - RFC 9728: Protected Resource Metadata
 
+また、認可サーバーメタデータ（`/.well-known/oauth-authorization-server`）では **Client ID Metadata Documents (SEP-991)** について `client_id_metadata_document_supported: false` を明示しており、現バージョンでは RFC 7591 Dynamic Client Registration (`/oauth/register`) + PKCE (`S256`) + RFC 8707 `resource` 束縛を正式経路としている。
+
 `/mcp` が受理するのは、`type: "access_token"`、`iss` が公開base URL、`aud` が `${base}/mcp`、`scope` に `mcp:read` を含むJWTだけである。authorization code と refresh token は `/mcp` では必ず拒否する。
 
 本番では `JP_BIDS_OAUTH_STORE=firestore` を使い、Cloud Firestore に次の5コレクションを保持する（全5コレクションで Firestore Native TTL ポリシー `ACTIVE` 化済み）。
@@ -40,6 +42,8 @@ The JP Bids MCP remote endpoint (`/mcp`) accepts OAuth 2.0 Bearer tokens. The au
 - RFC 9207: Authorization Server Issuer Identification
 - RFC 9728: Protected Resource Metadata
 
+Authorization Server Metadata (`/.well-known/oauth-authorization-server`) explicitly advertises `client_id_metadata_document_supported: false` (SEP-991 Client ID Metadata Documents are not yet enabled); remote clients authenticate via RFC 7591 Dynamic Client Registration (`/oauth/register`) with PKCE (`S256`) and RFC 8707 `resource` binding.
+
 `/mcp` accepts only JWTs with `type: "access_token"`, `iss` equal to the public base URL, `aud` equal to `${base}/mcp`, and `scope` containing `mcp:read`. Authorization codes and refresh tokens are always rejected at `/mcp`.
 
 Production uses `JP_BIDS_OAUTH_STORE=firestore` and stores the following 5 collections in Cloud Firestore (Firestore Native TTL policies are `ACTIVE` on all 5 collections).
@@ -68,6 +72,8 @@ Endpoint remote JP Bids MCP (`/mcp`) menerima OAuth 2.0 Bearer token. Authorizat
 - RFC 8707: Resource Indicators
 - RFC 9207: Authorization Server Issuer Identification
 - RFC 9728: Protected Resource Metadata
+
+Metadata server otorisasi (`/.well-known/oauth-authorization-server`) secara eksplisit menyatakan `client_id_metadata_document_supported: false` (SEP-991 Client ID Metadata Documents belum diaktifkan), sehingga klien jarak jauh memakai RFC 7591 Dynamic Client Registration (`/oauth/register`) + PKCE (`S256`) + pengikatan `resource` RFC 8707.
 
 `/mcp` hanya menerima JWT dengan `type: "access_token"`, `iss` sama dengan base URL publik, `aud` sama dengan `${base}/mcp`, dan `scope` berisi `mcp:read`. Authorization code dan refresh token selalu ditolak di `/mcp`.
 

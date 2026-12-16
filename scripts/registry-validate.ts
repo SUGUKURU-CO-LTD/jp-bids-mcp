@@ -55,6 +55,12 @@ const agentsJson = JSON.parse(
 const serverCardJson = JSON.parse(
   await readFile("public/.well-known/mcp/server-card.json", "utf8"),
 ) as { serverInfo?: { version?: string } };
+const sep2127ServerCardJson = JSON.parse(await readFile("public/.well-known/mcp.json", "utf8")) as {
+  $schema?: string;
+  name?: string;
+  version?: string;
+  remotes?: Array<{ type?: string; url?: string }>;
+};
 const smitheryManifestJson = JSON.parse(
   await readFile(".smithery/shttp/manifest.json", "utf8"),
 ) as { payload?: { serverCard?: { serverInfo?: { version?: string } } } };
@@ -87,6 +93,22 @@ if (packageJson.version !== serverCardJson.serverInfo?.version) {
   errors.push(
     `server-card version mismatch: ${packageJson.version} !== ${serverCardJson.serverInfo?.version}`,
   );
+}
+
+if (packageJson.version !== sep2127ServerCardJson.version) {
+  errors.push(
+    `public/.well-known/mcp.json version mismatch: ${packageJson.version} !== ${sep2127ServerCardJson.version}`,
+  );
+}
+
+if (serverJson.name !== sep2127ServerCardJson.name) {
+  errors.push(
+    `public/.well-known/mcp.json name mismatch: ${serverJson.name} !== ${sep2127ServerCardJson.name}`,
+  );
+}
+
+if (sep2127ServerCardJson.remotes?.[0]?.type !== "streamable-http") {
+  errors.push("public/.well-known/mcp.json must declare a streamable-http remote");
 }
 
 const smitheryVersion = smitheryManifestJson.payload?.serverCard?.serverInfo?.version;

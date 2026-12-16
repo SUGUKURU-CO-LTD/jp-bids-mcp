@@ -39,6 +39,8 @@ JP Bids（JP Bids MCP）はスグクル株式会社（Sugukuru Inc.）が独自�
 - ユースケース集: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/use-cases.md
 - Cloudflare エッジ運用プレイブック: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/docs/cloudflare-edge-mcp-playbook.md
 - API リファレンス: https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/tree/main/docs/api
+- SEP-2127 Server Card (Discovery): https://mcp.bid-jp.com/.well-known/mcp.json
+- Full Agent / IDE Install Guide (`llms-install.md`): https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp/blob/main/llms-install.md
 - Cursor / Claude セットアップ: https://mcp.bid-jp.com/#setup
 - フィードバック窓口: https://mcp.bid-jp.com/feedback
 

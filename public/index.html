@@ -375,6 +375,12 @@ footer a{color:var(--muted)}
         <pre><span class="comment"># リモート Streamable HTTP エンドポイント（OAuth 2.0 DCR + PKCE S256）</span>
 <span class="string">https://mcp.bid-jp.com/mcp</span>
 
+<span class="comment"># Claude Code CLI / VS Code (.vscode/mcp.json では "servers" + "type": "http")</span>
+<span class="string">claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp</span>
+
+<span class="comment"># SEP-2127 Server Card ディスカバリ</span>
+<span class="string">https://mcp.bid-jp.com/.well-known/mcp.json</span>
+
 <span class="comment"># ローカル stdio 起動 / CLI から直接16列CSV出力（認証不要）</span>
 <span class="string">npx --yes jp-bids-mcp</span>
 <span class="string">npx --yes jp-bids-export --prefecture 鹿児島県 --category 役務 --query システム &gt; bids.csv</span></pre>

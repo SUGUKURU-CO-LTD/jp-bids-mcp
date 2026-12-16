@@ -7,6 +7,14 @@
     "url": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
     "source": "github"
   },
+  "websiteUrl": "https://mcp.bid-jp.com",
+  "icons": [
+    {
+      "src": "https://mcp.bid-jp.com/favicon.png",
+      "mimeType": "image/png",
+      "sizes": ["128x128"]
+    }
+  ],
   "version": "0.10.3",
   "packages": [
     {

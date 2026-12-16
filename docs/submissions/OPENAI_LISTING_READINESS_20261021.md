@@ -35,7 +35,7 @@
 - **発行者**: スグクル株式会社（法人確認が完了していることが前提）
 - **説明案**: 「日本の公共調達公告を検索し、発注機関や公告情報を確認して、選択した案件を検討用CSVに整理します。参加資格や期限は発注機関の公式資料で確認してください。」
 - **接続**: `https://mcp.bid-jp.com/mcp`、OAuth、DCR候補、scope `mcp:read`
-- **website**: `https://sugu-kuru.co.jp/services/jp-bids-mcp`
+- **website**: `https://sugu-kuru.co.jp/mcp/bids`（`https://mcp.bid-jp.com` も公開）
 - **privacy**: `https://mcp.bid-jp.com/privacy`（OAI-03対応後）
 - **terms**: `https://mcp.bid-jp.com/terms`（機能表記を現行版と整合）
 - **support**: 一般技術質問は公開GitHub Issues。個人情報を含む相談の非公開窓口は管理者確認後に指定。

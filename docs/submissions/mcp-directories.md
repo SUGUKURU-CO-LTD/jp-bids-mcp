@@ -29,7 +29,7 @@ JP Bids MCP 公開版（**`v0.10.2`**・`JP_BIDS_PROFILE=public_mvp`・公開7�
 | **OpenAI ChatGPT Apps Directory** | **`SUBMITTED_IN_REVIEW`**（パッケージ **`1.0.1`** / 本番 MCP **`0.10.2`** / `2026-12-01 JST` 提出、審査ステータス: **`In review`**・公開状態: **`Not published`** / Case ID: **`C-OhjkNa7dfksZ`** / Plugin ID: `plugin_asdk_app_6ad8e8bdc3a88191936d95c86de9eedf` / Release ID: `pluginrel_ad9063c7be848191a9c186faec457d36` / Submission ID: `appsub_6ad8e8bdc3d881918b903483ed0d1b05`） | 審査結果待ち（審査完了予定目安: `2026-12-14`）。Business Verification (`Verified`)・Domain Verification (`Domain verified`)・MCP Scan (`No findings`)・Skill (`Checks passed`)・`2026-12-01 JST` 本番 ChatGPT Web 実機5シーン動画（`293.07s` / `1440x900` / `SHA-256: 8DC6325C...`、限定リンクは審査情報欄へ非公開登録）完了済み。審査中は本番ツール定義・OAuth 設定を変更しない |
 | **npm (`jp-bids-mcp`)** | **`0.10.2` 公開済み**（Sigstore SLSA Provenance v1 付き） | 完了（`npm view jp-bids-mcp@0.10.2` 反映確認済み） |
 | **MCP Official Registry** (`io.github.sugukurukabe/jp-bids`) | **`0.10.2` 公開済み** (`status: active`, `isLatest: true`) | 完了 |
-| **Smithery** | 既存掲載あり (`listed`) / `.smithery/shttp/manifest.json` 同期済み | リモート更新反映確認 |
+| **Smithery** | 既存掲載あり (`listed`, 非プロキシ登録ディレクトリ) / `.smithery/shttp/manifest.json` 同期済み | Smithery は 2026-10-31 にホスト型プロキシ・CLI・SDK を終了し、`https://mcp.bid-jp.com/mcp` への直接リンクディレクトリとして維持 |
 | **GitHub Releases (Skills ZIP)** | **`v0.10.2` 公開済み**（`searching-japanese-bids.zip` 添付済み） | 完了 |
 | **Antigravity Marketplace** | **`SUBMITTED_2026-12-05`** | Google `Antigravity Plugin Interest Form` 提出済み。Antigravity 準拠プラグインバンドルを [`plugins/antigravity/jp-bids/`](../../plugins/antigravity/jp-bids) に整備済み（審査連絡待ち） |
 | **AIエージェントナビ** | **`SUBMITTED_2026-12-05`** | 無料掲載フォーム提出完了（`https://aiagent-navi.com/thanks_mcp/` 確認済み、審査〜掲載目安1週間） |

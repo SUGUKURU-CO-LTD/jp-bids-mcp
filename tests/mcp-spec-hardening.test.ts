@@ -670,4 +670,38 @@ describe("MCP v0.10.1 specification, protocol adapter & security hardening", () 
     const ns = meta?.["io.github.sugukurukabe/jp-bids"] as Record<string, unknown> | undefined;
     expect(ns?.interoperability).toBeDefined();
   });
+
+  it("serves SEP-2127 Server Card metadata at well-known and endpoint routes", async () => {
+    const app = createHttpApp();
+    for (const route of [
+      "/.well-known/mcp-server-card",
+      "/.well-known/mcp.json",
+      "/mcp/server-card",
+    ]) {
+      const response = await request(app).get(route).set("Origin", "https://claude.ai").expect(200);
+      expect(response.headers["access-control-allow-origin"]).toBe("https://claude.ai");
+      const card = response.body as {
+        $schema?: string;
+        name?: string;
+        version?: string;
+        remotes?: Array<{ type?: string; url?: string; supportedProtocolVersions?: string[] }>;
+      };
+      expect(card.$schema).toBe(
+        "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+      );
+      expect(card.name).toBe("io.github.sugukurukabe/jp-bids");
+      expect(card.version).toBe(VERSION);
+      expect(card.remotes?.[0]?.type).toBe("streamable-http");
+      expect(card.remotes?.[0]?.url).toBe(`${BASE_URL}/mcp`);
+      expect(card.remotes?.[0]?.supportedProtocolVersions).toEqual(["2025-11-25", "2026-07-28"]);
+    }
+  });
+
+  it("serves /sitemap.xml referencing /.well-known/mcp.json and /privacy", async () => {
+    const app = createHttpApp();
+    const response = await request(app).get("/sitemap.xml").expect(200);
+    expect(response.headers["content-type"]).toContain("xml");
+    expect(response.text).toContain("https://mcp.bid-jp.com/.well-known/mcp.json");
+    expect(response.text).toContain("https://mcp.bid-jp.com/privacy");
+  });
 });

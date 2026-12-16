@@ -42,7 +42,7 @@ JP Bids MCP は、中小企業庁の官公需情報ポータルサイト（KKJ�
 
 ## 3. MCP 仕様対応 / MCP Spec Support
 
-JP Bids MCP は MCP `2025-11-25`（`@modelcontextprotocol/sdk@1.32.2` ネイティブ）とステートレス `2026-07-28` HTTP境界アダプタ、および MCP Apps `2026-01-26` に基づき、入札検索に必要な主要 primitive を実装します。Logging / Notifications / Sampling は現行公開版では宣言していません。
+JP Bids MCP は MCP `2025-11-25`（`@modelcontextprotocol/sdk@1.32.2` v1 メンテナンスラインネイティブ）とステートレス `2026-07-28` HTTP 境界アダプタ、MCP Apps `2026-01-26`、および SEP-2127 Server Card ディスカバリ（`/.well-known/mcp-server-card` / `/.well-known/mcp.json` / `/mcp/server-card`）を実装しています。Logging / Notifications / Sampling / Tasks / `server/discover` / `ttlMs` / OAuth CIMD (`client_id_metadata_document_supported: false`) は公開版では有効化していません。
 
 | プリミティブ | 実装 |
 |---|---|
@@ -72,6 +72,23 @@ JP Bids MCP は MCP `2025-11-25`（`@modelcontextprotocol/sdk@1.32.2` ネイテ�
 
 - **1クリック追加（推奨）**: Claude 公式コネクタディレクトリ https://claude.ai/directory/jp-bids-mcp-connector を開いて追加し、OAuth 2.0 同意画面で「許可する / Allow」をクリック。
 - **カスタムコネクタ追加**: Claude の「設定 → コネクタ → カスタムコネクタを追加」で URL `https://mcp.bid-jp.com/mcp` を登録。
+
+### Claude Code / VS Code / Cline / Windsurf
+
+- **Claude Code CLI**: `claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp`（プロジェクト共有 `.mcp.json` では `"type": "http"`, `"url": "https://mcp.bid-jp.com/mcp"`）
+- **VS Code / GitHub Copilot (`.vscode/mcp.json`)**:
+  ```json
+  {
+    "servers": {
+      "jp-bids": {
+        "type": "http",
+        "url": "https://mcp.bid-jp.com/mcp"
+      }
+    }
+  }
+  ```
+- **Cline (`cline_mcp_settings.json`)**: `"type": "streamableHttp"`, `"url": "https://mcp.bid-jp.com/mcp"`
+- **Windsurf (`mcp_config.json`)**: `"serverUrl": "https://mcp.bid-jp.com/mcp"`
 
 ### ChatGPT（Apps / Connectors）
 

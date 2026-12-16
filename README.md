@@ -155,6 +155,14 @@ npx --yes @modelcontextprotocol/inspector
 }
 ```
 
+Remote IDE & CLI clients (Streamable HTTP + OAuth 2.0 DCR + PKCE `S256` at `https://mcp.bid-jp.com/mcp`):
+
+- **Claude Code CLI:** `claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp` (or `.mcp.json` with `"mcpServers"` + `"type": "http"`)
+- **VS Code / GitHub Copilot (`.vscode/mcp.json`):** `{ "servers": { "jp-bids": { "type": "http", "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cursor (`.cursor/mcp.json`):** `{ "mcpServers": { "jp-bids": { "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cline (`cline_mcp_settings.json`):** `"type": "streamableHttp"`, `"url": "https://mcp.bid-jp.com/mcp"` (see [llms-install.md](llms-install.md))
+- **Windsurf (`mcp_config.json`):** `"serverUrl": "https://mcp.bid-jp.com/mcp"`
+
 ### 2. Build from Source & Optional `full_local` Developer Profile
 
 ```bash
@@ -189,10 +197,10 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 
 ### 4. Protocol, Edge Gateway & Registry Specifications (`v0.10.3`)
 
-- **MCP `2025-11-25` & Stateless `2026-07-28` HTTP Adapter**: Runs `@modelcontextprotocol/sdk@1.32.2` (`2025-11-25` native) with a stateless `2026-07-28` HTTP boundary adapter in `src/transports/http.ts` enforcing `_meta["io.modelcontextprotocol/protocolVersion"]`, `Mcp-Method`, method-aware `Mcp-Name` (`params.name` for `tools/call`/`prompts/get`, `params.uri` for `resources/read`), `Cache-Control: no-store`, and RFC 9207 `iss` ([docs/spec-notes/mcp-2026-07-28.md](docs/spec-notes/mcp-2026-07-28.md)).
+- **MCP `2025-11-25` & Stateless `2026-07-28` HTTP Adapter**: Runs `@modelcontextprotocol/sdk@1.32.2` (v1 maintenance line; upstream v2 modular line is `@modelcontextprotocol/server@2.x`) with a stateless `2026-07-28` HTTP boundary adapter in `src/transports/http.ts` enforcing `_meta["io.modelcontextprotocol/protocolVersion"]`, `Mcp-Method`, method-aware `Mcp-Name` (`params.name` for `tools/call`/`prompts/get`, `params.uri` for `resources/read`), `Cache-Control: no-store`, RFC 9207 `iss`, and `client_id_metadata_document_supported: false` (RFC 7591 DCR + PKCE `S256`) ([docs/spec-notes/mcp-2026-07-28.md](docs/spec-notes/mcp-2026-07-28.md)).
 - **Cloudflare Edge Gateway (`mcp.bid-jp.com`)**: Proxies `https://mcp.bid-jp.com/*` in front of Cloud Run with 3-class self-healing (read-only stale fallback + KKJ circuit breaker), non-PII Workers Analytics Engine telemetry, daily-salted client IP-hash OAuth rate-limit isolation, and the bilingual `/feedback` form backed by Turnstile and D1 ([docs/cloudflare-edge-mcp-playbook.md](docs/cloudflare-edge-mcp-playbook.md)).
-- **Official MCP Registry (`server.json`)**: Conforms to `2025-12-11/server.schema.json` (`io.github.sugukurukabe/jp-bids`).
-- **Server Card Discovery (`public/.well-known/mcp/server-card.json`)**: Exposes full JSON schemas and `_meta.ui` bindings for the 7 `public_mvp` tools.
+- **Official MCP Registry (`server.json`)**: Conforms to `2025-12-11/server.schema.json` (`io.github.sugukurukabe/jp-bids`, including `websiteUrl` and `icons`).
+- **SEP-2127 Server Card & Schema Discovery**: Serves static pre-connection SEP-2127 Server Cards (`v1/server-card.schema.json`) at `/.well-known/mcp-server-card`, `/.well-known/mcp.json`, and `/mcp/server-card`, alongside `public/.well-known/mcp/server-card.json` for full JSON schema and `_meta.ui` introspection.
 
 ## Glama MCP Server
 

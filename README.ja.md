@@ -147,6 +147,14 @@ npx --yes jp-bids-export --prefecture 鹿児島県 --category 役務 --query シ
 }
 ```
 
+開発者向け IDE / CLI からのリモート接続（Streamable HTTP + OAuth 2.0 DCR + PKCE `S256`、`https://mcp.bid-jp.com/mcp`）：
+
+- **Claude Code CLI**: `claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp`（プロジェクト用 `.mcp.json` では `"mcpServers"` + `"type": "http"`）
+- **VS Code / GitHub Copilot (`.vscode/mcp.json`)**: `{ "servers": { "jp-bids": { "type": "http", "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cursor (`.cursor/mcp.json`)**: `{ "mcpServers": { "jp-bids": { "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cline (`cline_mcp_settings.json`)**: `"type": "streamableHttp"`, `"url": "https://mcp.bid-jp.com/mcp"`（詳細: [llms-install.md](llms-install.md)）
+- **Windsurf (`mcp_config.json`)**: `"serverUrl": "https://mcp.bid-jp.com/mcp"`
+
 ### 2. ソースビルドとローカル開発プロファイル（`full_local`）
 
 リポジトリをクローンしてビルドする場合：
@@ -183,10 +191,10 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 
 ### 4. メタデータ・エッジ保護・仕様対応 (`v0.10.3`)
 
-1. **MCPプロトコル対応**: `@modelcontextprotocol/sdk@1.32.2`（`2025-11-25` ネイティブ）および MCP Apps (`2026-01-26` / `@modelcontextprotocol/ext-apps@1.7.4`) を基盤とし、`src/transports/http.ts` のステートレスHTTP境界アダプターにより `2026-07-28` リクエスト契約（`_meta` 版数一致・`Mcp-Method`・メソッド別 `Mcp-Name` 検証）および RFC 9207 `iss` に対応（詳細: [`docs/spec-notes/mcp-2026-07-28.md`](docs/spec-notes/mcp-2026-07-28.md)）。
+1. **MCPプロトコル対応**: `@modelcontextprotocol/sdk@1.32.2`（v1 メンテナンスライン・`2025-11-25` ネイティブ、upstream v2 は `@modelcontextprotocol/server@2.x`）および MCP Apps (`2026-01-26` / `@modelcontextprotocol/ext-apps@1.7.4`) を基盤とし、`src/transports/http.ts` のステートレスHTTP境界アダプターにより `2026-07-28` リクエスト契約（`_meta` 版数一致・`Mcp-Method`・メソッド別 `Mcp-Name` 検証）、RFC 9207 `iss`、および `client_id_metadata_document_supported: false`（RFC 7591 DCR + PKCE `S256`）に対応（詳細: [`docs/spec-notes/mcp-2026-07-28.md`](docs/spec-notes/mcp-2026-07-28.md)）。
 2. **Cloudflare エッジゲートウェイ (`mcp.bid-jp.com`)**: Cloud Run の前段に Cloudflare Workers を配置し、3区分自己修復（読取専用ステイルキャッシュ配信＋KKJサーキットブレーカー）、非PIIの Workers Analytics Engine テレメトリ、日次ソルト付きクライアントIPハッシュによるOAuthレート制限分離、および Turnstile + D1 による日英フィードバック窓口（`/feedback`）を運用（詳細: [`docs/cloudflare-edge-mcp-playbook.md`](docs/cloudflare-edge-mcp-playbook.md)）。
-3. **公式 MCP Registry 定義 (`server.json`)**: `$schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"` に準拠（`io.github.sugukurukabe/jp-bids`）。
-4. **Server Card ディスカバリ (`public/.well-known/mcp/server-card.json`)**: 公開7ツールのスキーマ・OAuth設定・`_meta.ui` バインディングを提供。
+3. **公式 MCP Registry 定義 (`server.json`)**: `$schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"` に準拠（`io.github.sugukurukabe/jp-bids`、`websiteUrl`・`icons` 定義済み）。
+4. **SEP-2127 Server Card & スキーマディスカバリ**: 静的接続前ディスカバリ用 SEP-2127 Server Card（`v1/server-card.schema.json`）を `/.well-known/mcp-server-card`・`/.well-known/mcp.json`・`/mcp/server-card` で配信し、公開7ツール詳細スキーマ用の `public/.well-known/mcp/server-card.json` も併用維持。
 
 ---
 

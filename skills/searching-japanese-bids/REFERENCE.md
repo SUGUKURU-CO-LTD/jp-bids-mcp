@@ -29,7 +29,7 @@ Full-text search across Japanese government procurement notices.
 
 ### `list_recent_bids`
 
-Shorthand for recent notices (`days`: 1–30, default 7). Accepts optional `prefecture`, `category`, and `limit` (default 20, max 1000; `structuredContent.bids` capped at 100). Does **not** accept `query` (use `search_bids` when filtering by keyword).
+Shorthand for recent notices (`days`: 1–30, default 7). Accepts optional `prefecture`, `category`, and `limit` (default 50, max 1000; `structuredContent.bids` capped at 100). Does **not** accept `query` (use `search_bids` when filtering by keyword).
 
 ### `get_bid_detail`
 
@@ -40,7 +40,7 @@ Shorthand for recent notices (`days`: 1–30, default 7). Accepts optional `pref
 
 ### `rank_bids`
 
-Scores candidate bids (either `bid_refs` selection of 1–50 items, or search filter parameters) with optional `preferred_keywords`, `avoid_keywords`, `due_within_days` (default 14), and `shortlist_limit` (default 10 in search mode; selection mode ranks all provided `bid_refs` without truncating). Returns `pursue` / `review` / `skip` priorities, scores (0–100), reasons, risks, and next actions. Do not combine `bid_refs` and search filter parameters in the same call.
+Scores candidate bids (either `bid_refs` selection of 1–50 items, or search filter parameters) with optional `preferred_keywords`, `avoid_keywords`, `due_within_days` (default 30), and `shortlist_limit` (default 10 in search mode; selection mode ranks all provided `bid_refs` without truncating). Returns `pursue` / `review` / `skip` priorities, scores (0–100), reasons, risks, and next actions. Do not combine `bid_refs` and search filter parameters in the same call.
 
 ### `search_bids_app`
 
