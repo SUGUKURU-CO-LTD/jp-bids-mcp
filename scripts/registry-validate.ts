@@ -55,9 +55,7 @@ const agentsJson = JSON.parse(
 const serverCardJson = JSON.parse(
   await readFile("public/.well-known/mcp/server-card.json", "utf8"),
 ) as { serverInfo?: { version?: string } };
-const sep2127ServerCardJson = JSON.parse(
-  await readFile("public/.well-known/mcp.json", "utf8"),
-) as {
+const sep2127ServerCardJson = JSON.parse(await readFile("public/.well-known/mcp.json", "utf8")) as {
   $schema?: string;
   name?: string;
   version?: string;

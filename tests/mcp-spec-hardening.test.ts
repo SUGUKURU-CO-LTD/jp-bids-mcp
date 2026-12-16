@@ -678,10 +678,7 @@ describe("MCP v0.10.1 specification, protocol adapter & security hardening", () 
       "/.well-known/mcp.json",
       "/mcp/server-card",
     ]) {
-      const response = await request(app)
-        .get(route)
-        .set("Origin", "https://claude.ai")
-        .expect(200);
+      const response = await request(app).get(route).set("Origin", "https://claude.ai").expect(200);
       expect(response.headers["access-control-allow-origin"]).toBe("https://claude.ai");
       const card = response.body as {
         $schema?: string;
