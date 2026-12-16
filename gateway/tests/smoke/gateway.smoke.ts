@@ -7,6 +7,15 @@ import { describe, expect, it } from "vitest";
 import { createHttpApp } from "../../src/server.js";
 
 describe("Gateway smoke test", () => {
+  it("GET / returns gateway discovery summary", async () => {
+    const app = createHttpApp();
+    const res = await request(app).get("/");
+    expect(res.status).toBe(200);
+    expect(res.body.ok).toBe(true);
+    expect(res.body.endpoints?.mcp).toBe("/mcp");
+    expect(res.body.endpoints?.serverCard).toBe("/.well-known/mcp.json");
+  });
+
   it("GET /health returns 200 with ok: true", async () => {
     const app = createHttpApp();
     const res = await request(app).get("/health");

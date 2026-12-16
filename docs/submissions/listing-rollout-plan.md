@@ -133,7 +133,7 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
 
 ### 11. LobeHub MCP Marketplace（既存掲載あり） & Smithery 同期確認
 - **LobeHub MCP Marketplace**: **`https://lobehub.com/mcp/sugukuru-co-ltd-jp-bids-mcp`** に既存掲載あり（**Grade A · PREMIUM · 96/100 点**、現在 `v0.9.0`・`Not Claimed by Owner`）。README へ LobeHub バッジを追加するか `Refresh Metadata` で最新化・Claim 可能。
-- **Smithery（`https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp`）**: 既存掲載が `v0.10.2` と `.smithery/shttp/manifest.json` に同期されているか確認。
+- **Smithery（`https://smithery.ai/servers/a-kabe-1qio/jp-bids-mcp`）**: Smithery は 2026-10-31 にホスト型プロキシ（`server.smithery.ai`）・CLI・SDK を終了し公開ディレクトリとして運用中のため、既存掲載から `https://mcp.bid-jp.com/mcp` 直結・`.smithery/shttp/manifest.json` とのメタデータ整合のみ維持。
 
 ---
 
@@ -175,7 +175,7 @@ JP Bids MCP（v0.10.2）は、中小企業庁「官公需情報ポータルサ�
 | Phase 2 | **modelcontextprotocol/servers** | GitHub PR | 掲載基準確認後 PR 作成 | 計画済み (`PLANNED`) |
 | Phase 2 | **Cursor Directory (`grok-build.directory`)** | Web Submit (GitHub自動＋MCP設定) | `https://grok-build.directory/plugins/jp-bids-mcp`（セキュリティスキャン中） | 提出済み (`SUBMITTED_2026-12-05`) |
 | Phase 2 | **Cline MCP Marketplace** | GitHub Issue | `cline/mcp-marketplace#4464` 作成済み | 提出済み (`SUBMITTED_2026-12-05`) |
-| Phase 2 | **LobeHub / Smithery同期** | 既存掲載あり | LobeHub (`sugukuru-co-ltd-jp-bids-mcp` 96/100) Claim 可 & Smithery 確認 | 既存掲載あり (`LISTED`) |
+| Phase 2 | **LobeHub / Smithery同期** | 既存掲載あり | LobeHub (`sugukuru-co-ltd-jp-bids-mcp` 96/100) Claim 可 & Smithery ディレクトリ掲載維持（プロキシは 2026-10-31 終了済み） | 既存掲載あり (`LISTED`) |
 | Phase 3 | **Anthropic Connectors** | Claude Portal | `v0.10.2` 更新再審査中 (`claude.ai/directory/jp-bids-mcp-connector`) | 再審査中 (`LIVE_WITH_EDIT_IN_REVIEW`) |
 | Phase 3 | **OpenAI ChatGPT Apps** | OpenAI Portal | Case ID `C-OhjkNa7dfksZ`（完了目安 `2026-12-14`） | 審査中 (`SUBMITTED_IN_REVIEW`) |
 | Phase 4 | **Zenn / Qiita / note** | 記事公開 | `docs/marketing/` 下書き仕上げ | 準備中 |

@@ -4,9 +4,7 @@
       "command": "node",
       "args": ["dist/server.js"],
       "env": {
-        "JP_BIDS_VERTEX_AI": "1",
-        "GOOGLE_CLOUD_PROJECT": "sugukuru-main",
-        "GOOGLE_CLOUD_LOCATION": "asia-northeast1"
+        "JP_BIDS_PROFILE": "public_mvp"
       }
     }
   }

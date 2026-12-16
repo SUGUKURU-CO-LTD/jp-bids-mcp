@@ -15,11 +15,15 @@ describe("Cloudflare jp-bids-edge-gateway core logic", () => {
     expect(classifyRequestPolicy("GET", "/.well-known/mcp/server-card.json")).toBe(
       "class_a_cacheable",
     );
+    expect(classifyRequestPolicy("GET", "/.well-known/mcp-server-card")).toBe("class_a_cacheable");
+    expect(classifyRequestPolicy("GET", "/.well-known/mcp.json")).toBe("class_a_cacheable");
+    expect(classifyRequestPolicy("GET", "/mcp/server-card")).toBe("class_a_cacheable");
     expect(classifyRequestPolicy("GET", "/.well-known/oauth-authorization-server")).toBe(
       "class_a_cacheable",
     );
     expect(classifyRequestPolicy("GET", "/health")).toBe("class_a_cacheable");
     expect(classifyRequestPolicy("GET", "/privacy")).toBe("class_a_cacheable");
+    expect(classifyRequestPolicy("GET", "/sitemap.xml")).toBe("class_a_cacheable");
 
     // Class B: idempotent local MCP metadata methods & readyz
     expect(classifyRequestPolicy("GET", "/readyz")).toBe("class_b_idempotent");
@@ -106,12 +110,22 @@ describe("Cloudflare jp-bids-edge-gateway core logic", () => {
     expect(inferStaleFallbackContentType("/.well-known/mcp/server-card.json")).toBe(
       "application/json; charset=utf-8",
     );
+    expect(inferStaleFallbackContentType("/.well-known/mcp-server-card")).toBe(
+      "application/json; charset=utf-8",
+    );
+    expect(inferStaleFallbackContentType("/.well-known/mcp.json")).toBe(
+      "application/json; charset=utf-8",
+    );
+    expect(inferStaleFallbackContentType("/mcp/server-card")).toBe(
+      "application/json; charset=utf-8",
+    );
     expect(inferStaleFallbackContentType("/health")).toBe("application/json; charset=utf-8");
     expect(inferStaleFallbackContentType("/")).toBe("text/html; charset=utf-8");
     expect(inferStaleFallbackContentType("/privacy")).toBe("text/html; charset=utf-8");
     expect(inferStaleFallbackContentType("/terms")).toBe("text/html; charset=utf-8");
     expect(inferStaleFallbackContentType("/llms.txt")).toBe("text/markdown; charset=utf-8");
     expect(inferStaleFallbackContentType("/robots.txt")).toBe("text/plain; charset=utf-8");
+    expect(inferStaleFallbackContentType("/sitemap.xml")).toBe("application/xml; charset=utf-8");
 
     expect(isTextCacheableSnapshotPath("/.well-known/oauth-authorization-server")).toBe(true);
     expect(isTextCacheableSnapshotPath("/privacy")).toBe(true);

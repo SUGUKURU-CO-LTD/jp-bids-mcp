@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { buildSep2127ServerCard } from "../src/lib/server-card.js";
 import { VERSION } from "../src/lib/version.js";
 import { createJpBidsServer } from "../src/mcp.js";
 
@@ -66,6 +67,13 @@ function formatBiomeCompatibleJson(rawJson: string): string {
 await writeFile(
   outputPath,
   `${formatBiomeCompatibleJson(JSON.stringify(card, null, 2))}\n`,
+  "utf8",
+);
+
+const sep2127Card = buildSep2127ServerCard();
+await writeFile(
+  "public/.well-known/mcp.json",
+  `${formatBiomeCompatibleJson(JSON.stringify(sep2127Card, null, 2))}\n`,
   "utf8",
 );
 

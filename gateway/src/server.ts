@@ -94,6 +94,21 @@ export function createHttpApp(): express.Express {
     }),
   );
 
+  app.get("/", (_req, res) => {
+    res.status(200).json({
+      ok: true,
+      service: "Public MCP JP Gateway",
+      version: VERSION,
+      endpoints: {
+        mcp: "/mcp",
+        readyz: "/readyz",
+        health: "/health",
+        metrics: "/metrics",
+        serverCard: "/.well-known/mcp.json",
+      },
+    });
+  });
+
   app.get("/health", (_req, res) => {
     res.status(200).json({ ok: true, service: "Public MCP JP Gateway", version: VERSION });
   });
@@ -165,11 +180,13 @@ export function createHttpApp(): express.Express {
     },
     remotes: [
       {
+        type: "streamable-http",
         transportType: "streamable-http",
         url: "https://mcp-gateway.jp/mcp",
         headers: {
           Authorization: "Bearer {api_key}",
         },
+        supportedProtocolVersions: ["2025-11-25", "2026-07-28"],
       },
     ],
   };

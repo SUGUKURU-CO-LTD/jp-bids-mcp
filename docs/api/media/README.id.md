@@ -130,6 +130,14 @@ Konfigurasi `claude_desktop_config.json` (paket npm standar):
 }
 ```
 
+Konfigurasi klien IDE / CLI jarak jauh (Streamable HTTP + OAuth 2.0 DCR + PKCE `S256` di `https://mcp.bid-jp.com/mcp`):
+
+- **Claude Code CLI**: `claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp` (atau `.mcp.json` dengan `"mcpServers"` + `"type": "http"`)
+- **VS Code / GitHub Copilot (`.vscode/mcp.json`)**: `{ "servers": { "jp-bids": { "type": "http", "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cursor (`.cursor/mcp.json`)**: `{ "mcpServers": { "jp-bids": { "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cline (`cline_mcp_settings.json`)**: `"type": "streamableHttp"`, `"url": "https://mcp.bid-jp.com/mcp"` (lihat [llms-install.md](llms-install.md))
+- **Windsurf (`mcp_config.json`)**: `"serverUrl": "https://mcp.bid-jp.com/mcp"`
+
 ### 2. Build dari Kode Sumber & Profil Pengembang `full_local`
 
 ```bash
@@ -165,8 +173,8 @@ node --import ./tests/acceptance/net-guard.mjs tests/acceptance/gate1-runner.mjs
 ### 4. Spesifikasi Metadata, Edge Gateway & Registri (`v0.10.3`)
 
 1. **Cloudflare Edge Gateway (`mcp.bid-jp.com`)**: Berjalan di depan Cloud Run untuk self-healing 3 kelas (cache stale read-only & pemutus sirkuit KKJ), telemetri non-PII melalui Workers Analytics Engine, isolasi rate-limit OAuth berbasis hash IP harian, serta formulir umpan balik dwibahasa (`/feedback`) berbasis Turnstile & D1 ([`docs/cloudflare-edge-mcp-playbook.md`](docs/cloudflare-edge-mcp-playbook.md)).
-2. **Manifes MCP Registry Resmi (`server.json`)**: Mematuhi `$schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"` (`io.github.sugukurukabe/jp-bids`).
-3. **Endpoint Server Card (`public/.well-known/mcp/server-card.json`)**: Menyediakan introspeksi skema lengkap untuk 7 alat publik serta binding `_meta.ui` MCP Apps.
+2. **Manifes MCP Registry Resmi (`server.json`)**: Mematuhi `$schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"` (`io.github.sugukurukabe/jp-bids`, lengkap dengan `websiteUrl` & `icons`).
+3. **SEP-2127 Server Card & Endpoint Skema**: Menyajikan SEP-2127 Server Card (`v1/server-card.schema.json`) di `/.well-known/mcp-server-card`, `/.well-known/mcp.json`, dan `/mcp/server-card`, serta mempertahankan `public/.well-known/mcp/server-card.json` untuk introspeksi skema 7 alat publik & `_meta.ui` MCP Apps (OAuth memakai RFC 7591 DCR + PKCE `S256` dengan `client_id_metadata_document_supported: false`).
 
 ---
 

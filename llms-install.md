@@ -47,11 +47,12 @@ Add the following entry to your Cline MCP settings file (`cline_mcp_settings.jso
 
 ## Option 2: Hosted Remote Streamable HTTP (1-Click OAuth 2.0)
 
-If your MCP client supports remote Streamable HTTP with OAuth 2.0 Dynamic Client Registration (DCR + PKCE S256):
+If your MCP client supports remote Streamable HTTP with OAuth 2.0 Dynamic Client Registration (RFC 7591 DCR + PKCE `S256`; `client_id_metadata_document_supported: false`):
 
 - **URL:** `https://mcp.bid-jp.com/mcp`
-- **Transport:** `streamableHttp`
-- **Authentication:** OAuth 2.0 DCR + PKCE S256 (`scope: mcp:read`) — 1-click Allow/Deny consent screen with no signup or API key required.
+- **Discovery (SEP-2127 Server Card):** `https://mcp.bid-jp.com/.well-known/mcp.json`, `https://mcp.bid-jp.com/.well-known/mcp-server-card`, `https://mcp.bid-jp.com/mcp/server-card`
+- **Transport in Cline:** `streamableHttp`
+- **Authentication:** OAuth 2.0 DCR + PKCE `S256` (`scope: mcp:read`) — 1-click Allow/Deny consent screen with no signup or API key required.
 
 ```json
 {
@@ -65,6 +66,17 @@ If your MCP client supports remote Streamable HTTP with OAuth 2.0 Dynamic Client
   }
 }
 ```
+
+## Other Official Client Configurations (Streamable HTTP)
+
+- **Claude Code CLI:**
+  ```bash
+  claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp
+  ```
+- **Claude Code / Portable Project Config (`.mcp.json`):** `{ "mcpServers": { "jp-bids": { "type": "http", "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **VS Code / GitHub Copilot (`.vscode/mcp.json`):** `{ "servers": { "jp-bids": { "type": "http", "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Cursor (`.cursor/mcp.json`):** `{ "mcpServers": { "jp-bids": { "url": "https://mcp.bid-jp.com/mcp" } } }`
+- **Windsurf (`mcp_config.json`):** `{ "mcpServers": { "jp-bids": { "serverUrl": "https://mcp.bid-jp.com/mcp" } } }`
 
 ## Verification Steps
 

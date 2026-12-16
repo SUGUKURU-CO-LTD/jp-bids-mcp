@@ -73,9 +73,10 @@ body {
 }
 .ws-search-form {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  flex: 1;
-  min-width: 160px;
+  flex: 1 1 min(160px, 100%);
+  min-width: 0;
   max-width: 360px;
 }
 .ws-search-input,

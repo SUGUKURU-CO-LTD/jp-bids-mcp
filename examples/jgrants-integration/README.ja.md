@@ -36,10 +36,13 @@ python -m jgrants_mcp_server.core
 
 ### 2. JP Bids MCPを接続（リモート公開7ツール、またはローカル `full_local`）
 
-JP Bids MCPは `https://mcp.bid-jp.com/mcp` でホストされており（`public_mvp`・公開7ツール、OAuth 2.0対応）、ローカル設定不要です。クライアントがStreamable HTTPに対応していない場合は `npx mcp-remote` をstdioブリッジとして使います：
+JP Bids MCPは `https://mcp.bid-jp.com/mcp` でホストされており（`public_mvp`・公開7ツール、OAuth 2.0対応）、Streamable HTTP（Claude コネクタ、Cursor、Claude Code、VS Code）で直接接続するか、ローカル stdio（`npx -y jp-bids-mcp`）で接続できます：
 
 ```bash
-npx --yes mcp-remote https://mcp.bid-jp.com/mcp
+# Claude Code（Streamable HTTP ネイティブ接続）
+claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp
+# またはローカル stdio 実行（claude_desktop_config.json で利用）
+npx -y jp-bids-mcp
 ```
 
 ローカル開発用の拡張ツール（`create_bid_review_packet` / `analyze_past_awards` 等）も使う場合は、`JP_BIDS_PROFILE=full_local npx jp-bids-mcp` でローカル起動してください。

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://mcp.bid-jp.com/</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/privacy</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/terms</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/feedback</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/llms.txt</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/llms-full.txt</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/.well-known/mcp.json</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/.well-known/mcp-server-card</loc>
+  </url>
+  <url>
+    <loc>https://mcp.bid-jp.com/.well-known/mcp/server-card.json</loc>
+  </url>
+</urlset>

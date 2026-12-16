@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "io.github.sugukurukabe/jp-bids",
+  "version": "0.10.3",
+  "title": "官公需入札ワークスペース (JP Bids)",
+  "description": "官公需入札を検索・比較・要件整理・16列CSV出力できる無料・読み取り専用MCPサーバー（7ツール＋AI Bid Workspace）。",
+  "websiteUrl": "https://mcp.bid-jp.com",
+  "icons": [
+    {
+      "src": "https://mcp.bid-jp.com/favicon.png",
+      "mimeType": "image/png",
+      "sizes": ["128x128"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/SUGUKURU-CO-LTD/jp-bids-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.bid-jp.com/mcp",
+      "supportedProtocolVersions": ["2025-11-25", "2026-07-28"]
+    }
+  ]
+}

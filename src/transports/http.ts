@@ -20,12 +20,15 @@ import {
   resolveServerProfile,
   type ServerProfile,
 } from "../lib/profile.js";
+import {
+  buildSep2127ServerCard,
+  PRIMARY_ADVERTISED_PROTOCOL_VERSIONS,
+} from "../lib/server-card.js";
 import { VERSION } from "../lib/version.js";
 import { createJpBidsServer } from "../mcp.js";
 import { createOAuthRouterWithStore } from "../oauth/router.js";
 import { createOAuthStoreFromEnv } from "../oauth/store.js";
 
-const PRIMARY_ADVERTISED_PROTOCOL_VERSIONS = ["2025-11-25", "2026-07-28"] as const;
 const LEGACY_COMPATIBLE_PROTOCOL_VERSIONS = [
   "2025-06-18",
   "2025-03-26",
@@ -780,12 +783,19 @@ export function createHttpApp(): express.Express {
   app.use("/oauth/register", publicCors);
   app.use("/oauth/token", publicCors);
   app.post("/oauth/authorize", validateOrigin(effectiveAllowedOrigins, resolveRequestSelfOrigin));
+  app.get("/mcp/server-card", publicCors, (req, res) => {
+    res.status(200).json(buildSep2127ServerCard(getBaseUrl(req)));
+  });
   app.use("/mcp", restrictedCors, validateOrigin(effectiveAllowedOrigins));
   app.use("/stats", restrictedCors, validateOrigin(effectiveAllowedOrigins));
 
   if (oauthSecret) {
     app.use(createOAuthRouterWithStore(oauthSecret, oauthStore ?? createOAuthStoreFromEnv()));
   }
+
+  app.get(["/.well-known/mcp-server-card", "/.well-known/mcp.json"], (req, res) => {
+    res.status(200).json(buildSep2127ServerCard(getBaseUrl(req)));
+  });
 
   app.use("/.well-known", express.static("public/.well-known"));
 
@@ -823,6 +833,10 @@ export function createHttpApp(): express.Express {
 
   app.get("/robots.txt", (_req, res) => {
     res.type("text/plain").sendFile("robots.txt", { root: "public" });
+  });
+
+  app.get("/sitemap.xml", (_req, res) => {
+    res.type("application/xml; charset=utf-8").sendFile("sitemap.xml", { root: "public" });
   });
 
   app.get("/llms.txt", (_req, res) => {

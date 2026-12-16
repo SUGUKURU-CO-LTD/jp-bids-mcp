@@ -365,7 +365,7 @@ export default {
         "Content-Type": inferStaleFallbackContentType(url.pathname),
         "X-Jpbids-Edge-Fallback": "stale-if-error",
       };
-      if (url.pathname.startsWith("/.well-known/")) {
+      if (url.pathname.startsWith("/.well-known/") || url.pathname === "/mcp/server-card") {
         headers["Access-Control-Allow-Origin"] = request.headers.get("Origin") ?? "*";
       }
       return new Response(cached, { status: 200, headers });

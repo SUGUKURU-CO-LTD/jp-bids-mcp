@@ -36,10 +36,13 @@ python -m jgrants_mcp_server.core
 
 ### 2. Hubungkan JP Bids MCP (remote Public MVP, atau lokal `full_local`)
 
-JP Bids MCP di-host di `https://mcp.bid-jp.com/mcp` (`public_mvp`, 7 alat gratis melalui OAuth 2.0) dan tidak memerlukan pengaturan lokal. Gunakan `npx mcp-remote` sebagai jembatan stdio jika klien Anda tidak mendukung Streamable HTTP secara native:
+JP Bids MCP di-host di `https://mcp.bid-jp.com/mcp` (`public_mvp`, 7 alat gratis melalui OAuth 2.0) dan dapat dihubungkan langsung melalui Streamable HTTP (Claude Connectors, Cursor, Claude Code, VS Code) atau secara lokal via stdio (`npx -y jp-bids-mcp`):
 
 ```bash
-npx --yes mcp-remote https://mcp.bid-jp.com/mcp
+# Claude Code (Streamable HTTP bawaan)
+claude mcp add --transport http jp-bids https://mcp.bid-jp.com/mcp
+# Atau jalankan lokal via stdio (dipakai di claude_desktop_config.json)
+npx -y jp-bids-mcp
 ```
 
 Untuk mengaktifkan alat pengembangan lokal tambahan (`create_bid_review_packet`, `analyze_past_awards`), jalankan `JP_BIDS_PROFILE=full_local npx jp-bids-mcp` secara lokal.
